@@ -21,3 +21,7 @@
         }
     }
 })();
+// ====== 放在你原本 1 万行 index.js 的最末尾（前面的代码一行都别动！） ======
+["./dy-char.js", "./mochi-pet.js", "./app-lock.js", "./new-1.js", "./new-2.js"].forEach((f) => {
+    import(new URL(f, import.meta.url).href).catch(() => {});
+});
