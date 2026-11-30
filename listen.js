@@ -1,10 +1,9 @@
 // ==========================================================================
-// 🎧🖤 【Sumoul App 全屏独立音乐软件：v10.0 (零重叠纯Flex流式架构 · 顶部绝对居中 · 高定独立底栏)】
-// 根治修复：
-// 1. 【彻底消灭重叠】：废除所有会导致重叠的 position:absolute 与 grid 叠放，全系采用 Flex 独立文档流，任何手机屏幕 0 重叠！
-// 2. 【顶部极简居中】：移除顶部多余的房间号胶囊，采用 36px + 1fr + 36px 物理对称结构，标题文字 100% 绝对居中！
-// 3. 【底部重构】：采用 Flex 独立不收缩双层底座（悬浮黑胶播放条 + 极简四栏导航），绝不遮挡上方聊天框与歌单！
-// 4. 【完整保留】：刷新网页 0.1秒自动静默重连房间 + 400~1000+首全量导入 + 6路 VIP 解锁 + 实时共同听歌时长！
+// 🎧🖤 【Sumoul App 全屏独立音乐软件：v10.5 (顶栏安全下沉防遮挡 + 底部播放条常驻「一键解锁VIP」按钮)】
+// 核心改进：
+// 1. 【顶栏舒适下沉】：顶部留出 44px 黄金安全距离（避开手机刘海/灵动岛与酒馆顶栏），加大「‹ 返回」按钮热区，随手秒点！
+// 2. 【底部常驻解锁VIP】：把「解锁VIP」按钮直接放在底部常驻黑胶播放卡上！无论在哪个页面都能一键秒点换源！
+// 3. 【零重叠纯Flex架构】：顶部标题绝对居中，全中文韩国极简黑白灰，400~1000+首全量导入，刷新自动静默重连房间！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -32,14 +31,14 @@
         try { doc.getElementById(id)?.remove(); } catch (e) {}
     });
 
-    // 韩国 1.6px 极简黑白线性图标库
+    // 韩国 1.7px 极简黑白线性图标库
     const ICO = {
-        back: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
-        search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+        back: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+        search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
         play: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4.5v15l12-7.5-12-7.5z"/></svg>`,
         pause: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><rect x="6" y="4.5" width="3.8" height="15" rx="1"/><rect x="14.2" y="4.5" width="3.8" height="15" rx="1"/></svg>`,
-        prev: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>`,
-        next: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>`,
+        prev: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>`,
+        next: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>`,
         send: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`,
         navHome: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>`,
         navDuo: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>`,
@@ -201,7 +200,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖤 v10.0 零重叠纯血 Flex 架构 CSS（彻底防御酒馆全局 CSS 干扰，绝无任何元素重叠）
+    // 🖤 v10.5 顶栏安全下沉 + 底部常驻「解锁VIP」高定 CSS
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-lt-css";
@@ -213,7 +212,6 @@
             75% { transform: translateX(4px); }
         }
 
-        /* 强制重置容器内所有盒模型与行高，彻底防止酒馆全局 CSS 导致重叠！ */
         #st-lt-overlay, #st-lt-overlay * {
             box-sizing: border-box !important;
             line-height: 1.35 !important;
@@ -221,14 +219,14 @@
             -webkit-font-smoothing: antialiased !important;
         }
 
-        /* 左上角迷你挂件 */
+        /* 左上角迷你挂件（同样往下微移，避开酒馆顶栏） */
         #st-lt-mini-island {
-            position: fixed !important; left: 14px !important; top: 68px !important; z-index: 2147483644 !important;
+            position: fixed !important; left: 14px !important; top: 76px !important; z-index: 2147483644 !important;
             background: rgba(255, 255, 255, 0.96) !important;
             backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
             border: 1px solid #E4E4E7 !important; border-radius: 999px !important;
             padding: 5px 12px 5px 6px !important;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07) !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
             display: inline-flex !important; align-items: center !important; gap: 8px !important;
             cursor: pointer !important; user-select: none !important; touch-action: none !important;
         }
@@ -239,26 +237,35 @@
         }
         #st-lt-mini-island.playing .lt10-mini-cov { animation: lt10Spin 12s linear infinite !important; }
 
-        /* 全屏遮罩 */
+        /* 全屏遮罩：顶部预留安全间距，让整个 App 顶部往下沉，再也不会贴到手机最顶端死角！ */
         #st-lt-overlay {
             position: fixed !important; inset: 0 !important; z-index: 2147483646 !important;
-            background: rgba(0, 0, 0, 0.50) !important;
-            backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
-            display: none; align-items: center !important; justify-content: center !important;
+            background: rgba(0, 0, 0, 0.52) !important;
+            backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
+            display: none; align-items: flex-end !important; justify-content: center !important;
+            padding-top: max(38px, env(safe-area-inset-top, 38px)) !important;
         }
         #st-lt-overlay.open { display: flex !important; }
 
-        /* ═══ 全屏三段式纯 Flex 主机身（1.顶栏 + 2.中间独立滚动区 + 3.底部独立底座，物理上绝不重叠！） ═══ */
+        /* 主机身：顶部大圆角抽屉式全屏卡，彻底避开手机刘海与浏览器顶栏！ */
         #st-lt-overlay .lt10-app {
             width: 100% !important; max-width: 430px !important;
-            height: 100dvh !important; max-height: 100dvh !important;
+            height: calc(100dvh - max(38px, env(safe-area-inset-top, 38px))) !important;
+            max-height: calc(100dvh - max(38px, env(safe-area-inset-top, 38px))) !important;
             background: #FFFFFF !important; color: #111111 !important;
+            border-radius: 28px 28px 0 0 !important;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22) !important;
             display: flex !important; flex-direction: column !important; justify-content: space-between !important;
             overflow: hidden !important; position: relative !important;
         }
         @media screen and (min-width: 600px) {
+            #st-lt-overlay {
+                align-items: center !important;
+                padding-top: 0 !important;
+            }
             #st-lt-overlay .lt10-app {
-                height: min(860px, 92vh) !important;
+                height: min(850px, 90vh) !important;
+                max-height: min(850px, 90vh) !important;
                 border-radius: 32px !important;
                 border: 1px solid #E4E4E7 !important;
                 box-shadow: 0 28px 80px rgba(0, 0, 0, 0.30) !important;
@@ -266,27 +273,34 @@
         }
         #st-lt-overlay .lt10-app.nudge-anim { animation: lt10Nudge 0.32s ease !important; }
 
-        /* ═══ 1. 顶部对称居中导航栏（34px 左返回 + 1fr 绝对居中标题 + 34px 右对称占位，无房间号干扰！） ═══ */
-        #st-lt-overlay .lt10-header {
+        /* ═══ 1. 舒适下沉式顶栏（带顶部下拉小横条 + 大号易点的返回胶囊 + 绝对居中标题） ═══ */
+        #st-lt-overlay .lt10-header-wrap {
             flex: 0 0 auto !important;
-            height: 52px !important; min-height: 52px !important;
-            padding: 0 16px !important;
-            display: grid !important; grid-template-columns: 34px 1fr 34px !important; align-items: center !important;
-            background: #FFFFFF !important; border-bottom: 1px solid #F2F2F4 !important;
+            background: #FFFFFF !important;
+            border-bottom: 1px solid #F2F2F4 !important;
+            padding: 8px 16px 10px 16px !important;
+        }
+        #st-lt-overlay .lt10-pull-pill {
+            width: 36px !important; height: 4px !important; border-radius: 99px !important;
+            background: #E4E4E7 !important; margin: 0 auto 10px auto !important; cursor: pointer !important;
+        }
+        #st-lt-overlay .lt10-header {
+            display: grid !important; grid-template-columns: 72px 1fr 72px !important; align-items: center !important;
         }
         #st-lt-overlay .lt10-back-btn {
-            width: 34px !important; height: 34px !important; border-radius: 50% !important;
-            background: #F4F4F5 !important; color: #111111 !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            cursor: pointer !important;
+            height: 34px !important; width: fit-content !important; padding: 0 12px 0 8px !important;
+            border-radius: 999px !important; background: #F4F4F5 !important; color: #111111 !important;
+            display: inline-flex !important; align-items: center !important; gap: 2px !important;
+            font-size: 12px !important; font-weight: 700 !important; cursor: pointer !important;
         }
+        #st-lt-overlay .lt10-back-btn:active { background: #E4E4E7 !important; }
         #st-lt-overlay .lt10-header-title {
-            text-align: center !important; font-size: 15px !important; font-weight: 800 !important;
+            text-align: center !important; font-size: 15.5px !important; font-weight: 800 !important;
             color: #111111 !important; letter-spacing: 0.3px !important;
             white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
         }
 
-        /* ═══ 2. 中间独立滚动内容区（flex: 1 1 0%，与顶栏和底栏完全物理隔开，绝不重叠！） ═══ */
+        /* ═══ 2. 中间独立滚动内容区 ═══ */
         #st-lt-overlay .lt10-scroll-body {
             flex: 1 1 0% !important; min-height: 0 !important;
             overflow-y: auto !important; overflow-x: hidden !important;
@@ -295,37 +309,51 @@
         }
         #st-lt-overlay .lt10-scroll-body::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
 
-        /* ═══ 3. 底部独立固定底座（flex: 0 0 auto，不再使用 absolute 浮空遮挡！） ═══ */
+        /* ═══ 3. 底部独立固定底座（内置显眼的「🔓 解锁VIP」常驻按钮！） ═══ */
         #st-lt-overlay .lt10-footer {
             flex: 0 0 auto !important;
             background: #FFFFFF !important;
             border-top: 1px solid #ECECEE !important;
-            padding: 10px 14px calc(6px + env(safe-area-inset-bottom, 0px)) 14px !important;
+            padding: 10px 14px calc(8px + env(safe-area-inset-bottom, 4px)) 14px !important;
             display: flex !important; flex-direction: column !important; gap: 8px !important;
         }
 
-        /* 底部第 1 层：韩国黑胶悬浮胶囊播放条 */
+        /* 底部黑胶播放卡 */
         #st-lt-overlay .lt10-mini-player {
             background: #141416 !important; color: #FFFFFF !important;
-            border-radius: 16px !important; padding: 8px 12px !important;
-            display: flex !important; flex-direction: column !important; gap: 6px !important;
+            border-radius: 18px !important; padding: 10px 12px !important;
+            display: flex !important; flex-direction: column !important; gap: 8px !important;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12) !important;
         }
         #st-lt-overlay .lt10-mp-top {
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
         }
         #st-lt-overlay .lt10-mp-left {
             display: flex !important; align-items: center !important; gap: 10px !important;
             min-width: 0 !important; flex: 1 !important; cursor: pointer !important;
         }
         #st-lt-overlay .lt10-mp-disc {
-            width: 34px !important; height: 34px !important; border-radius: 50% !important;
+            width: 36px !important; height: 36px !important; border-radius: 50% !important;
             background-size: cover !important; background-position: center !important;
             border: 1.5px solid rgba(255,255,255,0.25) !important; flex-shrink: 0 !important;
         }
         #st-lt-overlay.is-playing .lt10-mp-disc { animation: lt10Spin 12s linear infinite !important; }
+
+        /* 常驻在底部播放条上的「解锁VIP」醒目胶囊按钮！任何页面都能一眼看到、一键点到！ */
+        #st-lt-overlay .lt10-vip-pill {
+            height: 28px !important; padding: 0 10px !important; border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.16) !important; color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            font-size: 11px !important; font-weight: 700 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important;
+            cursor: pointer !important; white-space: nowrap !important; flex-shrink: 0 !important;
+        }
+        #st-lt-overlay .lt10-vip-pill:active {
+            background: #FFFFFF !important; color: #111111 !important;
+        }
+
         #st-lt-overlay .lt10-mp-btns {
-            display: flex !important; align-items: center !important; gap: 6px !important; flex-shrink: 0 !important;
+            display: flex !important; align-items: center !important; gap: 5px !important; flex-shrink: 0 !important;
         }
         #st-lt-overlay .lt10-mp-btn {
             width: 30px !important; height: 30px !important; border-radius: 50% !important;
@@ -334,11 +362,10 @@
             cursor: pointer !important;
         }
         #st-lt-overlay .lt10-mp-btn.main {
-            width: 32px !important; height: 32px !important;
+            width: 34px !important; height: 34px !important;
             background: #FFFFFF !important; color: #111111 !important;
         }
 
-        /* 进度条行：时间数字 + 极细滑轨，规规矩矩绝不重叠 */
         #st-lt-overlay .lt10-mp-prog-row {
             display: flex !important; align-items: center !important; gap: 8px !important;
         }
@@ -348,13 +375,13 @@
             background: rgba(255, 255, 255, 0.22) !important; outline: none !important; cursor: pointer !important; margin: 0 !important;
         }
         #st-lt-overlay .lt10-range::-webkit-slider-thumb {
-            -webkit-appearance: none !important; width: 9px !important; height: 9px !important;
+            -webkit-appearance: none !important; width: 10px !important; height: 10px !important;
             border-radius: 50% !important; background: #FFFFFF !important; cursor: pointer !important;
         }
 
-        /* 底部第 2 层：四栏极简图标文字导航 */
+        /* 底部四栏主导航 */
         #st-lt-overlay .lt10-tabbar {
-            height: 44px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+            height: 46px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
         }
         #st-lt-overlay .lt10-tab-item {
             display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
@@ -365,7 +392,7 @@
             color: #111111 !important; font-weight: 800 !important;
         }
 
-        /* ── 页面内部通用高定组件样式（全部块级流式排布，0重叠） ── */
+        /* 页面内部组件 */
         #st-lt-overlay .lt10-search-box {
             height: 40px !important; min-height: 40px !important;
             background: #F4F4F5 !important; border-radius: 12px !important;
@@ -383,7 +410,6 @@
             display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;
         }
 
-        /* 双人共听入口横幅卡 */
         #st-lt-overlay .lt10-duo-card {
             background: #F8F8F9 !important; border: 1px solid #ECECEE !important;
             border-radius: 18px !important; padding: 14px 16px !important;
@@ -391,7 +417,6 @@
             cursor: pointer !important;
         }
 
-        /* 横滑推荐歌单 */
         #st-lt-overlay .lt10-h-scroll {
             display: flex !important; gap: 12px !important; overflow-x: auto !important; padding-bottom: 4px !important;
         }
@@ -406,7 +431,6 @@
             background-color: #F4F4F5 !important; border: 1px solid rgba(0,0,0,0.05) !important;
         }
 
-        /* 歌曲列表行 */
         #st-lt-overlay .lt10-track-item {
             display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
             padding: 9px 6px !important; border-bottom: 1px solid #F4F4F5 !important; cursor: pointer !important;
@@ -417,14 +441,13 @@
             background-color: #F4F4F5 !important; flex-shrink: 0 !important;
         }
 
-        /* 双人聊天气泡区 */
         #st-lt-overlay .lt10-chat-panel {
             background: #F8F8F9 !important; border: 1px solid #ECECEE !important;
             border-radius: 20px !important; padding: 12px !important;
             display: flex !important; flex-direction: column !important; gap: 10px !important;
         }
         #st-lt-overlay .lt10-chat-list {
-            height: 210px !important; overflow-y: auto !important; padding: 4px !important;
+            height: 200px !important; overflow-y: auto !important; padding: 4px !important;
             display: flex !important; flex-direction: column !important; gap: 10px !important;
         }
         #st-lt-overlay .lt10-chat-list::-webkit-scrollbar { width: 2px !important; }
@@ -620,7 +643,7 @@
         const kw = `${song.title} ${song.artist}`.trim();
         const cfg = loadCfg();
 
-        statusSubText = "正在解锁 VIP 音源…";
+        statusSubText = "⚡ 正在为您切换 VIP 完整音源…";
         renderApp();
 
         const candidateUrls = [];
@@ -683,7 +706,7 @@
                 await audio.play();
                 isPlaying = true;
                 song.url = testUrl;
-                statusSubText = "";
+                statusSubText = `${song.artist} · 已解锁VIP音源`;
                 overlay.classList.add("is-playing");
                 updateMiniIsland();
                 renderApp();
@@ -701,7 +724,6 @@
 
     audio.addEventListener("playing", () => {
         isPlaying = true;
-        statusSubText = "";
         overlay.classList.add("is-playing");
         updateMiniIsland();
     });
@@ -965,7 +987,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心4：v10.0 零重叠四大全屏页面渲染
+    // 🖥️ 核心4：v10.5 顶栏舒适下沉 + 底部常驻「解锁VIP」渲染
     // ══════════════════════════════════════════════════════════════════════════
     const miniIsland = doc.createElement("div");
     miniIsland.id = "st-lt-mini-island";
@@ -1008,6 +1030,7 @@
         }
         audio.play().then(() => {
             isPlaying = true;
+            statusSubText = "";
             updateMiniIsland();
             renderApp();
             if (sync) broadcastState("CHANGE_SONG");
@@ -1051,9 +1074,7 @@
 
         let pageContentHtml = "";
 
-        // ════════════════════════════════════════════════════════════
-        // 🏠 页面 1：首页推荐 (零重叠 Flex 块级流)
-        // ════════════════════════════════════════════════════════════
+        // 🏠 页面 1：首页推荐
         if (cfg.mainPage === "home") {
             const curatedHtml = CURATED_CARDS.map((c) => `
                 <div class="lt10-pl-card" data-curid="${c.id}" data-curnm="${c.title}">
@@ -1087,7 +1108,6 @@
                     <div class="lt10-search-btn" id="lt10-home-search-btn">搜索</div>
                 </div>
 
-                <!-- 极简黑白灰双人共听卡片 -->
                 <div class="lt10-duo-card" id="lt10-go-duo">
                     <div style="min-width:0;flex:1;">
                         <div style="font-size:11px;font-weight:700;color:#71717A;">双人耳机同步听歌</div>
@@ -1122,9 +1142,7 @@
             `;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // 🎧 页面 2：双人一起听 (零重叠独立卡片 + 宽敞聊天气泡舱)
-        // ════════════════════════════════════════════════════════════
+        // 🎧 页面 2：双人一起听
         else if (cfg.mainPage === "duo") {
             let lyricOrInfoHtml = "";
             if (cfg.duoSubTab === "lyric") {
@@ -1140,7 +1158,7 @@
                     </div>
                 `).join("");
                 lyricOrInfoHtml = `
-                    <div id="lt10-toggle-lyric" style="height:100px;overflow-y:auto;text-align:center;cursor:pointer;padding:6px 0;border-top:1px solid #ECECEE;">
+                    <div id="lt10-toggle-lyric" style="height:95px;overflow-y:auto;text-align:center;cursor:pointer;padding:6px 0;border-top:1px solid #ECECEE;">
                         ${lrcRows}
                     </div>
                 `;
@@ -1148,19 +1166,15 @@
                 lyricOrInfoHtml = `
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #ECECEE;">
                         <div style="min-width:0;flex:1;">
-                            <div style="font-size:13.5px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">正在共听：《${song.title.replace(/</g, "&lt;")}》</div>
+                            <div style="font-size:13px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">正在共听：《${song.title.replace(/</g, "&lt;")}》</div>
                             <div style="font-size:11px;color:#71717A;margin-top:2px;">已共同聆听 <span class="lt10-live-dur">${formatListenDurationCN(cfg.totalListenSeconds)}</span></div>
                         </div>
-                        <div style="display:flex;gap:6px;flex-shrink:0;">
-                            <span id="lt10-force-vip" style="font-size:10.5px;font-weight:700;background:#111111;color:#FFFFFF;padding:5px 10px;border-radius:8px;cursor:pointer;">解锁VIP</span>
-                            <span id="lt10-toggle-lyric" style="font-size:10.5px;font-weight:700;background:#ECECEE;color:#111111;padding:5px 10px;border-radius:8px;cursor:pointer;">看歌词</span>
-                        </div>
+                        <span id="lt10-toggle-lyric" style="font-size:11px;font-weight:700;background:#ECECEE;color:#111111;padding:5px 12px;border-radius:8px;cursor:pointer;flex-shrink:0;">切换歌词</span>
                     </div>
                 `;
             }
 
             pageContentHtml = `
-                <!-- 顶部双人耳机连接状态卡 -->
                 <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;">
                         <div style="display:flex;align-items:center;gap:8px;">
@@ -1187,7 +1201,6 @@
                     ${lyricOrInfoHtml}
                 </div>
 
-                <!-- 双人耳语聊天气泡舱 -->
                 <div class="lt10-chat-panel">
                     <div class="lt10-chat-list" id="lt10-chat-list">
                         ${buildChatBubblesHtml()}
@@ -1208,9 +1221,7 @@
             `;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // 💿 页面 3：我的歌单 (400~1000+ 首全量无损展示)
-        // ════════════════════════════════════════════════════════════
+        // 💿 页面 3：我的歌单
         else if (cfg.mainPage === "library") {
             const kw = playlistFilterKw.trim().toLowerCase();
             const filtered = [];
@@ -1252,9 +1263,7 @@
             `;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // 👤 页面 4：个人主页 (零重叠独立名片行 + 听歌数据 + 网易云同步)
-        // ════════════════════════════════════════════════════════════
+        // 👤 页面 4：个人主页
         else if (cfg.mainPage === "profile") {
             const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
                 <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:12px;background:#FFFFFF;border:1px solid #ECECEE;cursor:pointer;">
@@ -1270,7 +1279,6 @@
             `).join("");
 
             pageContentHtml = `
-                <!-- 零重叠独立个人名片卡（背景图与下方头像行各自独立排布，绝不撞车重叠！） -->
                 <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:20px;overflow:hidden;">
                     <div id="lt10-edit-banner" style="width:100%;height:105px;background-image:url('${(cfg.profileBanner || "").replace(/'/g, "\\'")}');background-size:cover;background-position:center;background-color:#18181B;cursor:pointer;" title="点击更换背景图"></div>
                     <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
@@ -1288,7 +1296,6 @@
                     </div>
                 </div>
 
-                <!-- 听歌统计数据三栏 -->
                 <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                     <div id="lt10-edit-dur" style="cursor:pointer;">
                         <div style="font-size:14.5px;font-weight:800;color:#111111;">${Math.round((cfg.totalListenSeconds || 1860) / 60)} 分钟</div>
@@ -1304,7 +1311,6 @@
                     </div>
                 </div>
 
-                <!-- 双人联机房间设置 -->
                 <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;">
                     <div style="font-size:12.5px;font-weight:800;color:#111111;">双人跨手机联机暗号 (刷新自动重连)</div>
                     <div style="font-size:11px;color:#71717A;">${roomBannerMsg.replace(/</g, "&lt;")}</div>
@@ -1316,7 +1322,6 @@
                     </div>
                 </div>
 
-                <!-- 网易云账号与 400+ 首全量歌单同步 -->
                 <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;">
                     <div style="font-size:12.5px;font-weight:800;color:#111111;">绑定网易云 UID / 全量导入歌单 (支持 400+ 首)</div>
                     <div style="display:flex;gap:8px;">
@@ -1332,11 +1337,16 @@
 
         overlay.innerHTML = `
             <div class="lt10-app">
-                <!-- 1. 顶部对称居中导航栏（无房间号胶囊，标题 100% 物理居中！） -->
-                <div class="lt10-header">
-                    <div class="lt10-back-btn" id="lt10-btn-close" title="返回酒馆">${ICO.back}</div>
-                    <div class="lt10-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
-                    <div style="width:34px;height:34px;"></div>
+                <!-- 1. 下沉式舒适顶栏（自带顶部下拉小横条 + 宽大好点的「‹ 收起」胶囊 + 绝对居中标题） -->
+                <div class="lt10-header-wrap">
+                    <div class="lt10-pull-pill" id="lt10-pull-close" title="点击收起"></div>
+                    <div class="lt10-header">
+                        <div class="lt10-back-btn" id="lt10-btn-close" title="收起回酒馆">
+                            ${ICO.back}<span>收起</span>
+                        </div>
+                        <div class="lt10-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
+                        <div style="width:72px;"></div>
+                    </div>
                 </div>
 
                 <!-- 2. 中间独立滚动视口 -->
@@ -1344,7 +1354,7 @@
                     ${pageContentHtml}
                 </div>
 
-                <!-- 3. 底部独立固定底座（上层黑胶播放卡 + 下层四栏导航，0重叠！） -->
+                <!-- 3. 底部独立固定底座（内置常驻显眼的「解锁VIP」胶囊按钮！） -->
                 <div class="lt10-footer">
                     <div class="lt10-mini-player">
                         <div class="lt10-mp-top">
@@ -1352,8 +1362,13 @@
                                 <div class="lt10-mp-disc" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
                                 <div style="min-width:0;flex:1;">
                                     <div style="font-size:12.5px;font-weight:800;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
-                                    <div style="font-size:10.5px;color:#A1A1AA;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
+                                    <div style="font-size:10px;color:#A1A1AA;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
                                 </div>
+                            </div>
+
+                            <!-- 就在这里！无论在哪个页面，底部播放条上常驻「解锁VIP」按钮，伸手就能点到！ -->
+                            <div class="lt10-vip-pill" id="lt10-bar-unlock-vip" title="若当前歌曲是VIP试听或无声，点此一键切换无损音源">
+                                解锁VIP
                             </div>
 
                             <div class="lt10-mp-btns">
@@ -1390,6 +1405,7 @@
 
         // 绑定主控事件
         doc.getElementById("lt10-btn-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("lt10-pull-close").onclick = () => overlay.classList.remove("open");
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
 
         const switchMainPage = (p) => {
@@ -1404,6 +1420,12 @@
         doc.getElementById("lt10-bar-go-duo").onclick = () => switchMainPage("duo");
         doc.getElementById("lt10-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
         doc.getElementById("lt10-go-lib")?.addEventListener("click", () => switchMainPage("library"));
+
+        // 底部常驻「解锁VIP」一键触发
+        doc.getElementById("lt10-bar-unlock-vip").onclick = (e) => {
+            e.stopPropagation();
+            unlockVipSongStream(getCurrentSong());
+        };
 
         doc.getElementById("lt10-btn-play").onclick = togglePlay;
         doc.getElementById("lt10-btn-prev").onclick = () => stepNextSong(-1, true);
@@ -1467,7 +1489,6 @@
             saveCfg(c);
             renderApp();
         });
-        doc.getElementById("lt10-force-vip")?.addEventListener("click", () => unlockVipSongStream(getCurrentSong()));
 
         const sendChatMessage = (textVal) => {
             const txt = String(textVal || "").trim();
