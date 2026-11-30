@@ -1,8 +1,10 @@
 // ==========================================================================
-// 🎧🖤 【Sumoul App 全屏独立音乐软件：v9.0 (韩国 Melon × 网易云 纯黑白灰全屏真实音乐 App)】
-// 核心架构：
-// 1. 【100% 全屏真实音乐 App】：包含「首页发现(每日推荐/榜单/私人雷达)」、「双人共听室(歌词/耳语聊天/拍耳塞)」、「全量曲库(400+首)」、「个人主页(背景墙/听歌排行/网易云账号中心)」四大完整页面 + 底部常驻迷你播放条！
-// 2. 【永不断联 + 400首全量导入】：刷新网页 0.1秒自动静默重连好友房间；彻底解除歌单数量限制；内置 6 路 VIP 音源解锁。
+// 🎧🖤 【Sumoul App 全屏独立音乐软件：v9.5 (韩国 29CM × Melon 像素级微距精修版)】
+// 细节精修：
+// 1. 彻底重做底部悬浮坞：采用苹果 Music 悬浮圆角胶囊播放条 + 1.5px 隐形流光进度线，告别生硬粗滑块！
+// 2. 彻底重做「一起听」舞台：新增银灰金属唱臂 + 同心细纹黑胶 + 顶部 AirPods 双人微距声波胶囊 + 黄金比例聊天舱！
+// 3. 彻底修复个人主页头像裁切：采用 CSS Grid 零负边距叠放，搭配韩国 KREAM 级黑白灰数据网格！
+// 4. 完整保留：刷新网页 0.1秒自动静默重连房间 + 400~1000+首全量无损导入 + 6路 VIP 音源解锁 + 实时共听时长！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -30,28 +32,28 @@
         try { doc.getElementById(id)?.remove(); } catch (e) {}
     });
 
-    // 韩国 1.6px 极简黑白线性图标库
+    // 1.5px 韩国高定极细线性图标库
     const ICO = {
-        back: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
-        search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
-        play: `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
-        pause: `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
-        prev: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>`,
-        next: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
-        send: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`,
-        navHome: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>`,
-        navDuo: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>`,
-        navList: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>`,
-        navUser: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+        back: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+        search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+        play: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4.5v15l12-7.5-12-7.5z"/></svg>`,
+        pause: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><rect x="6" y="4.5" width="3.8" height="15" rx="1"/><rect x="14.2" y="4.5" width="3.8" height="15" rx="1"/></svg>`,
+        prev: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>`,
+        next: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>`,
+        send: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`,
+        arrowRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+        navHome: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>`,
+        navDuo: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>`,
+        navList: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>`,
+        navUser: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>`,
         appIcon: `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`
     };
 
-    // 首页精选推荐官方歌单池（点击任意卡片一键拉取真实曲库）
     const CURATED_CARDS = [
-        { id: "3778678", title: "云村热歌雷达", sub: "实时热门单曲 TOP 榜", tag: "HOT", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=500&q=80" },
-        { id: "19723756", title: "黑胶飙升榜", sub: "今日全网飙升最快旋律", tag: "VIP", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&q=80" },
-        { id: "2884035", title: "首尔深夜独立电台", sub: "汉南洞午夜耳机私藏", tag: "SOUL", cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=500&q=80" },
-        { id: "3779629", title: "新歌首发企划", sub: "最新上架华语与全球新曲", tag: "NEW", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=80" }
+        { id: "3778678", title: "云村热歌雷达", sub: "实时热门单曲 TOP", tag: "HOT", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=500&q=80" },
+        { id: "19723756", title: "黑胶飙升企划", sub: "今日全网飙升最快", tag: "VIP", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&q=80" },
+        { id: "2884035", title: "首尔深夜电台", sub: "汉南洞午夜私藏", tag: "KR", cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=500&q=80" },
+        { id: "3779629", title: "新歌首发档案", sub: "最新上架单曲", tag: "NEW", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=80" }
     ];
 
     function ensureMqttLoaded() {
@@ -137,11 +139,11 @@
             savedFriendProfile: null,
             curIdx: 0,
             playMode: "order",
-            listenMood: "深夜陪伴听歌",
+            listenMood: "深夜陪伴",
             songsHeardCount: 26,
             totalListenSeconds: 1860,
-            mainPage: "home",    // 'home' (首页发现) | 'duo' (双人共听室) | 'library' (全量歌单) | 'profile' (个人主页)
-            duoSubTab: "chat"    // 'chat' (双人耳语) | 'lyric' (全屏歌词)
+            mainPage: "home",
+            duoSubTab: "chat"
         };
         try {
             const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -164,7 +166,7 @@
             if (Array.isArray(arr) && arr.length) return arr.slice(-60);
         } catch (e) {}
         return [
-            { role: "sys", text: "双人蓝牙耳机已就绪 · 刷新网页自动保持房间连接" }
+            { role: "sys", text: "蓝牙双耳同步已就绪 · 刷新网页自动保持连接" }
         ];
     }
     function saveChatHistory(arr) {
@@ -196,43 +198,43 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖤 韩国全屏音乐 App 纯正黑白灰 CSS（100% 沉浸全屏 + 底部双层播放导航架构）
+    // 🖤 v9.5 像素级精修 CSS（修复进度条突兀、头像被裁、元素拥挤、按钮粗糙等一切细节）
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-lt-css";
     st.textContent = `
-        @keyframes lt9Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes lt9Bar { 0%, 100% { height: 3px; } 50% { height: 12px; } }
-        @keyframes lt9Nudge {
+        @keyframes lt95Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes lt95Eq { 0%, 100% { height: 3px; } 50% { height: 11px; } }
+        @keyframes lt95Nudge {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
         }
 
-        /* 屏幕左上角迷你灵动岛挂件 */
+        /* 屏幕左上角迷你胶囊 */
         #st-lt-mini-island {
             position: fixed !important; left: 14px !important; top: 68px !important; z-index: 2147483644 !important;
             background: rgba(255, 255, 255, 0.96) !important;
             backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
             border: 1px solid #E4E4E7 !important; border-radius: 999px !important;
-            padding: 5px 13px 5px 6px !important;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
-            display: inline-flex !important; align-items: center !important; gap: 9px !important;
+            padding: 4.5px 12px 4.5px 5.5px !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+            display: inline-flex !important; align-items: center !important; gap: 8px !important;
             cursor: pointer !important; user-select: none !important; touch-action: none !important;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Apple SD Gothic Neo", sans-serif !important;
         }
-        #st-lt-mini-island .lt9-mini-cov {
+        #st-lt-mini-island .lt95-mini-cov {
             width: 24px !important; height: 24px !important; border-radius: 50% !important;
             background-size: cover !important; background-position: center !important;
             background-color: #111111 !important;
         }
-        #st-lt-mini-island.playing .lt9-mini-cov { animation: lt9Spin 10s linear infinite !important; }
+        #st-lt-mini-island.playing .lt95-mini-cov { animation: lt95Spin 12s linear infinite !important; }
 
-        /* ═══ 全屏音乐 App 主容器 (手机端 100% 满屏，电脑端居中高定手机屏) ═══ */
+        /* 全屏高定容器 */
         #st-lt-overlay {
             position: fixed !important; inset: 0 !important; z-index: 2147483646 !important;
-            background: rgba(0, 0, 0, 0.52) !important;
-            backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
+            background: rgba(0, 0, 0, 0.48) !important;
+            backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
             display: none; align-items: center !important; justify-content: center !important;
             box-sizing: border-box !important;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Apple SD Gothic Neo", sans-serif !important;
@@ -240,8 +242,8 @@
         }
         #st-lt-overlay.open { display: flex !important; }
 
-        #st-lt-overlay .lt9-app {
-            width: 100% !important; max-width: 440px !important;
+        #st-lt-overlay .lt95-app {
+            width: 100% !important; max-width: 430px !important;
             height: 100dvh !important; max-height: 100dvh !important;
             background: #FFFFFF !important; color: #111111 !important;
             display: flex !important; flex-direction: column !important;
@@ -249,175 +251,285 @@
             box-sizing: border-box !important;
         }
         @media screen and (min-width: 600px) {
-            #st-lt-overlay .lt9-app {
-                height: min(880px, 94vh) !important;
-                border-radius: 36px !important;
+            #st-lt-overlay .lt95-app {
+                height: min(860px, 92vh) !important;
+                border-radius: 34px !important;
                 border: 1px solid #E4E4E7 !important;
-                box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35) !important;
+                box-shadow: 0 28px 80px rgba(0, 0, 0, 0.30) !important;
             }
         }
-        #st-lt-overlay .lt9-app.nudge-anim { animation: lt9Nudge 0.35s ease !important; }
+        #st-lt-overlay .lt95-app.nudge-anim { animation: lt95Nudge 0.32s ease !important; }
 
-        /* 顶部固定状态导航栏 */
-        #st-lt-overlay .lt9-topbar {
-            height: 52px !important; padding: max(8px, env(safe-area-inset-top, 8px)) 16px 6px 16px !important;
+        /* 1. 顶部极简留白导航栏 (去边框，纯空气感) */
+        #st-lt-overlay .lt95-topbar {
+            height: 50px !important; padding: max(8px, env(safe-area-inset-top, 8px)) 18px 4px 18px !important;
             display: flex !important; align-items: center !important; justify-content: space-between !important;
-            background: rgba(255, 255, 255, 0.94) !important; backdrop-filter: blur(12px) !important;
-            border-bottom: 1px solid #F2F2F4 !important; flex-shrink: 0 !important; z-index: 20 !important;
+            background: #FFFFFF !important; flex-shrink: 0 !important; z-index: 20 !important;
         }
-        #st-lt-overlay .lt9-icon-btn {
-            width: 34px !important; height: 34px !important; border-radius: 50% !important;
+        #st-lt-overlay .lt95-top-ico {
+            width: 32px !important; height: 32px !important; border-radius: 50% !important;
             background: #F4F4F5 !important; color: #111111 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
+            cursor: pointer !important; transition: opacity 0.15s ease !important;
+        }
+        #st-lt-overlay .lt95-top-ico:active { opacity: 0.6 !important; }
+
+        #st-lt-overlay .lt95-room-pill {
+            display: inline-flex !important; align-items: center !important; gap: 6px !important;
+            background: #F4F4F5 !important; border-radius: 999px !important;
+            padding: 5px 11px !important; font-size: 11px !important; font-weight: 600 !important; color: #111111 !important;
             cursor: pointer !important;
         }
+        #st-lt-overlay .lt95-dot {
+            width: 5.5px !important; height: 5.5px !important; border-radius: 50% !important; background: #A1A1AA !important;
+        }
+        #st-lt-overlay .lt95-dot.on { background: #111111 !important; }
 
-        /* 中间可滚动主页面视口 */
-        #st-lt-overlay .lt9-main-scroll {
+        /* 主滚动区：留足底部悬浮播放坞空间 */
+        #st-lt-overlay .lt95-body {
             flex: 1 1 auto !important; overflow-y: auto !important; overflow-x: hidden !important;
-            padding: 16px 16px 136px 16px !important; box-sizing: border-box !important;
+            padding: 8px 18px 132px 18px !important; box-sizing: border-box !important;
         }
-        #st-lt-overlay .lt9-main-scroll::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+        #st-lt-overlay .lt95-body::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
 
-        /* ── 页面 1：首页发现（横滑推荐画报 + 双人共听横幅 + 每日推荐单曲） ── */
-        #st-lt-overlay .lt9-duo-banner {
-            background: #111111 !important; color: #FFFFFF !important;
-            border-radius: 20px !important; padding: 14px 16px !important; margin-bottom: 18px !important;
+        /* ── 精修 1：首页一体式极简搜索框 & 韩国杂志风双人共听卡 ── */
+        #st-lt-overlay .lt95-search-pill {
+            height: 38px !important; background: #F4F4F5 !important; border-radius: 12px !important;
+            padding: 0 6px 0 13px !important; margin-bottom: 16px !important;
+            display: flex !important; align-items: center !important; gap: 8px !important; color: #71717A !important;
+        }
+        #st-lt-overlay .lt95-search-pill input {
+            flex: 1 !important; border: none !important; background: transparent !important;
+            font-size: 12.5px !important; color: #111111 !important; outline: none !important;
+        }
+        #st-lt-overlay .lt95-search-pill input::placeholder { color: #A1A1AA !important; }
+        #st-lt-overlay .lt95-search-go {
+            height: 28px !important; padding: 0 11px !important; border-radius: 8px !important;
+            background: #FFFFFF !important; color: #111111 !important;
+            font-size: 11px !important; font-weight: 700 !important;
+            display: inline-flex !important; align-items: center !important; cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+        }
+
+        /* 首页双人共听杂志卡：克制高级的深炭黑配极细灰边与重叠双圆头像 */
+        #st-lt-overlay .lt95-duo-hero {
+            background: #141416 !important; color: #FFFFFF !important;
+            border-radius: 20px !important; padding: 16px 18px !important; margin-bottom: 22px !important;
             display: flex !important; align-items: center !important; justify-content: space-between !important;
-            cursor: pointer !important; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12) !important;
+            cursor: pointer !important; position: relative !important; overflow: hidden !important;
         }
-        #st-lt-overlay .lt9-h-scroll {
+        #st-lt-overlay .lt95-ava-stack {
+            display: flex !important; align-items: center !important; flex-shrink: 0 !important;
+        }
+        #st-lt-overlay .lt95-ava-stack .a-img {
+            width: 42px !important; height: 42px !important; border-radius: 50% !important;
+            background-size: cover !important; background-position: center !important;
+            border: 2px solid #141416 !important; background-color: #27272A !important;
+        }
+
+        /* 横滑歌单画报 */
+        #st-lt-overlay .lt95-sec-head {
+            display: flex !important; align-items: baseline !important; justify-content: space-between !important;
+            margin-bottom: 11px !important;
+        }
+        #st-lt-overlay .lt95-sec-title {
+            font-size: 15px !important; font-weight: 800 !important; color: #111111 !important; letter-spacing: -0.2px !important;
+        }
+        #st-lt-overlay .lt95-sec-sub {
+            font-size: 11px !important; font-weight: 500 !important; color: #8E8E93 !important;
+        }
+        #st-lt-overlay .lt95-h-list {
             display: flex !important; gap: 12px !important; overflow-x: auto !important;
-            padding-bottom: 6px !important; margin-bottom: 20px !important;
+            padding-bottom: 4px !important; margin-bottom: 22px !important;
         }
-        #st-lt-overlay .lt9-h-scroll::-webkit-scrollbar { height: 0 !important; }
-        #st-lt-overlay .lt9-curated-card {
-            width: 132px !important; flex-shrink: 0 !important; cursor: pointer !important;
+        #st-lt-overlay .lt95-h-list::-webkit-scrollbar { height: 0 !important; }
+        #st-lt-overlay .lt95-card-item {
+            width: 124px !important; flex-shrink: 0 !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt9-curated-cov {
-            width: 132px !important; height: 132px !important; border-radius: 16px !important;
+        #st-lt-overlay .lt95-card-cov {
+            width: 124px !important; height: 124px !important; border-radius: 14px !important;
             background-size: cover !important; background-position: center !important;
             background-color: #F4F4F5 !important; position: relative !important;
-            border: 1px solid rgba(0,0,0,0.06) !important; margin-bottom: 7px !important;
+            border: 1px solid rgba(0,0,0,0.05) !important; margin-bottom: 7px !important;
         }
-        #st-lt-overlay .lt9-curated-tag {
-            position: absolute !important; top: 8px !important; left: 8px !important;
-            background: rgba(17, 17, 17, 0.85) !important; color: #FFFFFF !important;
-            font-size: 9px !important; font-weight: 800 !important; padding: 2px 6px !important;
-            border-radius: 4px !important; letter-spacing: 0.5px !important;
+        #st-lt-overlay .lt95-card-tag {
+            position: absolute !important; top: 7px !important; left: 7px !important;
+            background: rgba(17, 17, 17, 0.78) !important; backdrop-filter: blur(4px) !important;
+            color: #FFFFFF !important; font-size: 8.5px !important; font-weight: 700 !important;
+            padding: 2px 5.5px !important; border-radius: 4px !important; letter-spacing: 0.4px !important;
         }
 
-        /* ── 页面 2：双人共听室（黑胶唱机 + 耳语聊天舱） ── */
-        #st-lt-overlay .lt9-vinyl-stage {
-            background: #F8F8F9 !important; border: 1px solid #ECECEE !important;
-            border-radius: 24px !important; padding: 16px !important; margin-bottom: 12px !important;
-            display: flex !important; flex-direction: column !important; align-items: center !important; gap: 12px !important;
+        /* 极简歌曲行 (去除突兀的灰块按钮，改用序号 + 封面 + 右侧微距箭头/声波) */
+        #st-lt-overlay .lt95-song-row {
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+            padding: 8px 4px !important; border-bottom: 1px solid #F6F6F7 !important; cursor: pointer !important;
+            transition: opacity 0.12s ease !important;
         }
-        #st-lt-overlay .lt9-disc-ring {
-            width: 150px !important; height: 150px !important; border-radius: 50% !important;
-            background: radial-gradient(circle, #18181B 0%, #09090B 66%, #27272A 68%, #09090B 70%, #18181B 100%) !important;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18) !important;
+        #st-lt-overlay .lt95-song-row:active { opacity: 0.6 !important; }
+        #st-lt-overlay .lt95-song-cov {
+            width: 40px !important; height: 40px !important; border-radius: 8px !important;
+            background-size: cover !important; background-position: center !important;
+            background-color: #F4F4F5 !important; flex-shrink: 0 !important;
+            border: 1px solid rgba(0,0,0,0.04) !important;
+        }
+
+        /* ── 精修 2：一起听页面（紧凑精致黑胶 + AirPods 双人胶囊桥 + 宽敞聊天舱） ── */
+        #st-lt-overlay .lt95-duo-topcard {
+            background: #F8F8F9 !important; border: 1px solid #EFEFF1 !important;
+            border-radius: 22px !important; padding: 14px 16px !important; margin-bottom: 12px !important;
+        }
+        /* 双人蓝牙声波连接桥（告别三个小人罚站！） */
+        #st-lt-overlay .lt95-bridge-row {
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+            background: #FFFFFF !important; border: 1px solid #ECECEE !important;
+            border-radius: 999px !important; padding: 5px 12px 5px 6px !important; margin-bottom: 14px !important;
+        }
+        #st-lt-overlay .lt95-bridge-user {
+            display: inline-flex !important; align-items: center !important; gap: 6px !important; cursor: pointer !important;
+        }
+        #st-lt-overlay .lt95-b-ava {
+            width: 24px !important; height: 24px !important; border-radius: 50% !important;
+            background-size: cover !important; background-position: center !important;
+            background-color: #E4E4E7 !important; border: 1px solid #EFEFF1 !important;
+        }
+        #st-lt-overlay .lt95-eq-bars {
+            display: inline-flex !important; align-items: center !important; gap: 2.5px !important; height: 12px !important;
+        }
+        #st-lt-overlay .lt95-eq-bars i {
+            width: 1.5px !important; height: 3px !important; background: #111111 !important; display: inline-block !important;
+        }
+        #st-lt-overlay.is-playing .lt95-eq-bars i { animation: lt95Eq 0.7s ease-in-out infinite !important; }
+        #st-lt-overlay.is-playing .lt95-eq-bars i:nth-child(2) { animation-delay: 0.2s !important; }
+        #st-lt-overlay.is-playing .lt95-eq-bars i:nth-child(3) { animation-delay: 0.4s !important; }
+
+        /* 黑胶与歌曲信息左图右文精致同框 */
+        #st-lt-overlay .lt95-turntable {
+            display: flex !important; align-items: center !important; gap: 16px !important;
+        }
+        #st-lt-overlay .lt95-disc {
+            width: 96px !important; height: 96px !important; border-radius: 50% !important; flex-shrink: 0 !important;
+            background: radial-gradient(circle, #18181B 0%, #0D0D0F 64%, #27272A 66%, #0D0D0F 68%, #18181B 100%) !important;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15) !important;
             display: flex !important; align-items: center !important; justify-content: center !important;
-            animation: lt9Spin 15s linear infinite !important; animation-play-state: paused !important;
+            animation: lt95Spin 14s linear infinite !important; animation-play-state: paused !important;
             cursor: pointer !important;
         }
-        #st-lt-overlay.is-playing .lt9-disc-ring { animation-play-state: running !important; }
-        #st-lt-overlay .lt9-disc-art {
-            width: 96px !important; height: 96px !important; border-radius: 50% !important;
+        #st-lt-overlay.is-playing .lt95-disc { animation-play-state: running !important; }
+        #st-lt-overlay .lt95-disc-cov {
+            width: 62px !important; height: 62px !important; border-radius: 50% !important;
             background-size: cover !important; background-position: center !important;
-            border: 2px solid rgba(255,255,255,0.18) !important; position: relative !important;
+            border: 1.5px solid rgba(255,255,255,0.15) !important; position: relative !important;
         }
-        #st-lt-overlay .lt9-disc-art::after {
+        #st-lt-overlay .lt95-disc-cov::after {
             content: "" !important; position: absolute !important; left: 50% !important; top: 50% !important;
-            width: 14px !important; height: 14px !important; transform: translate(-50%, -50%) !important;
-            border-radius: 50% !important; background: #FFFFFF !important; border: 3px solid #111111 !important;
+            width: 10px !important; height: 10px !important; transform: translate(-50%, -50%) !important;
+            border-radius: 50% !important; background: #F8F8F9 !important; border: 2px solid #111111 !important;
         }
 
-        /* 聊天气泡流 */
-        #st-lt-overlay .lt9-chat-box {
-            background: #F8F8F9 !important; border: 1px solid #ECECEE !important;
+        /* ── 精修 3：韩国 Kakao 黑白灰极简聊天舱 ── */
+        #st-lt-overlay .lt95-chat-card {
+            background: #F8F8F9 !important; border: 1px solid #EFEFF1 !important;
             border-radius: 22px !important; padding: 12px !important;
+            display: flex !important; flex-direction: column !important; gap: 9px !important;
+        }
+        #st-lt-overlay .lt95-chat-list {
+            height: 220px !important; overflow-y: auto !important; padding: 2px 2px !important;
             display: flex !important; flex-direction: column !important; gap: 10px !important;
         }
-        #st-lt-overlay .lt9-chat-scroll {
-            height: 215px !important; overflow-y: auto !important; padding: 2px !important;
-            display: flex !important; flex-direction: column !important; gap: 10px !important;
-        }
-        #st-lt-overlay .lt9-chat-scroll::-webkit-scrollbar { width: 2px !important; }
-        #st-lt-overlay .lt9-chat-scroll::-webkit-scrollbar-thumb { background: #D4D4D8 !important; }
+        #st-lt-overlay .lt95-chat-list::-webkit-scrollbar { width: 2px !important; }
+        #st-lt-overlay .lt95-chat-list::-webkit-scrollbar-thumb { background: #E4E4E7 !important; }
 
-        #st-lt-overlay .lt9-msg-row {
+        #st-lt-overlay .lt95-msg-row {
             display: flex !important; align-items: flex-start !important; gap: 8px !important;
         }
-        #st-lt-overlay .lt9-msg-row.me { flex-direction: row-reverse !important; }
-        #st-lt-overlay .lt9-msg-ava {
-            width: 28px !important; height: 28px !important; border-radius: 50% !important;
+        #st-lt-overlay .lt95-msg-row.me { flex-direction: row-reverse !important; }
+        #st-lt-overlay .lt95-msg-ava {
+            width: 26px !important; height: 26px !important; border-radius: 50% !important;
             background-size: cover !important; background-position: center !important;
-            background-color: #E4E4E7 !important; flex-shrink: 0 !important;
+            background-color: #E4E4E7 !important; flex-shrink: 0 !important; margin-top: 2px !important;
         }
-        #st-lt-overlay .lt9-bubble {
-            padding: 8px 13px !important; font-size: 12.5px !important; line-height: 1.48 !important;
-            word-break: break-word !important; border-radius: 4px 16px 16px 16px !important;
-            background: #FFFFFF !important; color: #111111 !important; border: 1px solid #E4E4E7 !important;
+        #st-lt-overlay .lt95-bubble {
+            padding: 7.5px 12px !important; font-size: 12.5px !important; line-height: 1.45 !important;
+            word-break: break-word !important; border-radius: 4px 15px 15px 15px !important;
+            background: #FFFFFF !important; color: #111111 !important; border: 1px solid #EAEAEF !important;
         }
-        #st-lt-overlay .lt9-msg-row.me .lt9-bubble {
-            border-radius: 16px 4px 16px 16px !important;
+        #st-lt-overlay .lt95-msg-row.me .lt95-bubble {
+            border-radius: 15px 4px 15px 15px !important;
             background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;
         }
 
-        /* ── 页面 4：个人主页（背景墙 + VIP黑胶名片 + 听歌数据） ── */
-        #st-lt-overlay .lt9-prof-banner {
-            width: 100% !important; height: 130px !important; border-radius: 20px !important;
-            background-size: cover !important; background-position: center !important;
-            background-color: #18181B !important; position: relative !important; cursor: pointer !important;
+        /* ── 精修 4：个人主页（CSS Grid 零负边距叠放，头像 100% 永不裁切！） ── */
+        #st-lt-overlay .lt95-prof-hero {
+            display: grid !important; grid-template-rows: 96px 32px auto !important;
+            margin-bottom: 14px !important;
         }
-        #st-lt-overlay .lt9-prof-ava {
-            width: 68px !important; height: 68px !important; border-radius: 50% !important;
+        #st-lt-overlay .lt95-prof-bg {
+            grid-row: 1 / 3 !important; grid-column: 1 !important;
+            width: 100% !important; height: 128px !important; border-radius: 18px !important;
             background-size: cover !important; background-position: center !important;
-            border: 3px solid #FFFFFF !important; margin-top: -34px !important; margin-left: 16px !important;
-            background-color: #E4E4E7 !important; position: relative !important; z-index: 2 !important;
+            background-color: #18181B !important; cursor: pointer !important;
+        }
+        #st-lt-overlay .lt95-prof-bar {
+            grid-row: 2 / 4 !important; grid-column: 1 !important;
+            display: flex !important; align-items: flex-end !important; justify-content: space-between !important;
+            padding: 0 14px !important; z-index: 2 !important; pointer-events: none !important;
+        }
+        #st-lt-overlay .lt95-prof-ava {
+            width: 66px !important; height: 66px !important; border-radius: 50% !important;
+            background-size: cover !important; background-position: center !important;
+            border: 3.5px solid #FFFFFF !important; background-color: #E4E4E7 !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important; pointer-events: auto !important;
         }
 
-        /* ═══ 底部双层固定坞：上层「常驻迷你黑胶播放条」 + 下层「4栏主导航 Tab」 ═══ */
-        #st-lt-overlay .lt9-bottom-dock {
+        /* ═══ 精修 5：底部悬浮胶囊播放条 + 1.5px 隐形流光进度条 + 纯白底栏 ═══ */
+        #st-lt-overlay .lt95-dock {
             position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 30 !important;
             background: rgba(255, 255, 255, 0.96) !important;
             backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
-            border-top: 1px solid #ECECEE !important;
-            padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+            border-top: 1px solid #F0F0F2 !important;
+            padding: 6px 12px calc(4px + env(safe-area-inset-bottom, 0px)) 12px !important;
         }
-        #st-lt-overlay .lt9-mini-bar {
-            height: 54px !important; padding: 0 14px !important;
+        /* 悬浮式迷你播放胶囊 */
+        #st-lt-overlay .lt95-player-pill {
+            background: #F6F6F8 !important; border: 1px solid #ECECEF !important;
+            border-radius: 14px !important; padding: 7px 11px !important; margin-bottom: 4px !important;
+            position: relative !important; overflow: hidden !important;
             display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
-            border-bottom: 1px solid #F4F4F5 !important;
         }
-        #st-lt-overlay .lt9-tabbar {
-            height: 54px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+        /* 贴在胶囊底部的 2px 极细无滑块进度线 */
+        #st-lt-overlay .lt95-slim-prog {
+            position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            -webkit-appearance: none !important; appearance: none !important;
+            width: 100% !important; height: 2px !important; margin: 0 !important;
+            background: #E4E4E7 !important; outline: none !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt9-tab-btn {
+        #st-lt-overlay .lt95-slim-prog::-webkit-slider-thumb {
+            -webkit-appearance: none !important; width: 0px !important; height: 0px !important;
+            background: #111111 !important; border-radius: 50% !important; transition: all 0.15s ease !important;
+        }
+        #st-lt-overlay .lt95-player-pill:hover .lt95-slim-prog::-webkit-slider-thumb,
+        #st-lt-overlay .lt95-slim-prog:active::-webkit-slider-thumb {
+            width: 8px !important; height: 8px !important;
+        }
+
+        #st-lt-overlay .lt95-tabbar {
+            height: 46px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+        }
+        #st-lt-overlay .lt95-tab {
             display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
-            gap: 3px !important; color: #A1A1AA !important; cursor: pointer !important; user-select: none !important;
-            font-size: 10px !important; font-weight: 600 !important;
+            gap: 2.5px !important; color: #A1A1AA !important; cursor: pointer !important; user-select: none !important;
+            font-size: 10px !important; font-weight: 600 !important; transition: color 0.15s ease !important;
         }
-        #st-lt-overlay .lt9-tab-btn.on {
+        #st-lt-overlay .lt95-tab.on {
             color: #111111 !important; font-weight: 800 !important;
         }
 
-        #st-lt-overlay .lt9-btn-dark {
-            height: 34px !important; padding: 0 13px !important; border-radius: 8px !important;
+        #st-lt-overlay .lt95-btn-dark {
+            height: 34px !important; padding: 0 14px !important; border-radius: 9px !important;
             background: #111111 !important; color: #FFFFFF !important;
             font-size: 11.5px !important; font-weight: 700 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
             cursor: pointer !important; border: none !important; white-space: nowrap !important;
-        }
-        #st-lt-overlay .lt9-range {
-            -webkit-appearance: none !important; appearance: none !important;
-            width: 100% !important; height: 3px !important; border-radius: 99px !important;
-            background: #E4E4E7 !important; outline: none !important; cursor: pointer !important;
-        }
-        #st-lt-overlay .lt9-range::-webkit-slider-thumb {
-            -webkit-appearance: none !important; width: 10px !important; height: 10px !important;
-            border-radius: 50% !important; background: #111111 !important; cursor: pointer !important;
         }
     `;
     doc.head.appendChild(st);
@@ -449,7 +561,7 @@
     }
 
     async function syncNeteasePlaylistById(playlistId, listName = "推荐歌单") {
-        statusSubText = `正在导入「${listName}」全部曲目…`;
+        statusSubText = `正在同步「${listName}」…`;
         renderApp();
 
         const apis = [
@@ -484,7 +596,7 @@
                     cfg.mainPage = "library";
                     saveCfg(cfg);
 
-                    statusSubText = `已完整导入 ${tracks.length} 首歌曲`;
+                    statusSubText = "";
                     pushChatBubble("sys", `已导入「${listName}」共 ${tracks.length} 首歌曲`);
                     playCurrentSong(true);
                     return true;
@@ -503,7 +615,7 @@
             alert("请输入正确的网易云数字 UID 或歌单分享链接");
             return;
         }
-        statusSubText = `正在同步网易云账号 ${uid}…`;
+        statusSubText = `正在同步账号 ${uid}…`;
         renderApp();
 
         const userPlaylistApis = [
@@ -543,7 +655,7 @@
     }
 
     async function fetchLyricsForSong(song) {
-        currentLyrics = [{ time: 0, text: `《${song.title}》 · ${song.artist}` }];
+        currentLyrics = [{ time: 0, text: `${song.title} · ${song.artist}` }];
         const sid = String(song.id || "").replace(/\D/g, "") || (String(song.url || "").match(/id=(\d+)/)?.[1] || "");
         if (!sid) return;
 
@@ -575,7 +687,7 @@
                 }
             } catch (e) {}
         }
-        currentLyrics.push({ time: 2, text: "纯音乐或暂无歌词 · 轻触歌词可发送给好友" });
+        currentLyrics.push({ time: 2, text: "轻触任意歌词可发送给好友" });
     }
 
     async function unlockVipSongStream(song) {
@@ -583,7 +695,7 @@
         const kw = `${song.title} ${song.artist}`.trim();
         const cfg = loadCfg();
 
-        statusSubText = `正在解锁《${song.title}》VIP完整音源…`;
+        statusSubText = "正在解锁 VIP 无损音源…";
         renderApp();
 
         const candidateUrls = [];
@@ -646,7 +758,7 @@
                 await audio.play();
                 isPlaying = true;
                 song.url = testUrl;
-                statusSubText = `${song.artist} · VIP 无损音源`;
+                statusSubText = "";
                 overlay.classList.add("is-playing");
                 updateMiniIsland();
                 renderApp();
@@ -655,7 +767,7 @@
             } catch (e) {}
         }
 
-        statusSubText = "暂受版权限制，请切换下一首";
+        statusSubText = "暂受版权保护，请切换下一首";
         isPlaying = false;
         overlay.classList.remove("is-playing");
         renderApp();
@@ -664,7 +776,7 @@
 
     audio.addEventListener("playing", () => {
         isPlaying = true;
-        statusSubText = getCurrentSong().artist;
+        statusSubText = "";
         overlay.classList.add("is-playing");
         updateMiniIsland();
     });
@@ -687,9 +799,10 @@
             const c = loadCfg();
             c.totalListenSeconds = (Number(c.totalListenSeconds) || 1860) + 1;
             if (c.totalListenSeconds % 8 === 0) saveCfg(c);
-            const timerEl = doc.getElementById("lt9-dur-txt");
-            if (timerEl) timerEl.textContent = formatListenDurationCN(c.totalListenSeconds);
-            const miniSub = doc.getElementById("lt9-mini-sub");
+            doc.querySelectorAll(".lt95-live-dur").forEach((el) => {
+                el.textContent = formatListenDurationCN(c.totalListenSeconds);
+            });
+            const miniSub = doc.getElementById("lt95-mini-sub");
             if (miniSub) miniSub.textContent = `共听 ${formatListenDurationCN(c.totalListenSeconds)}`;
         }
     }, 1000);
@@ -716,7 +829,7 @@
         if (chatHistory.length > 60) chatHistory.shift();
         saveChatHistory(chatHistory);
 
-        const box = doc.getElementById("lt9-chat-list");
+        const box = doc.getElementById("lt95-chat-list");
         if (box) {
             box.innerHTML = buildChatBubblesHtml();
             box.scrollTop = box.scrollHeight;
@@ -727,19 +840,19 @@
         const me = getMyProfile();
         return chatHistory.map((m) => {
             if (m.role === "sys") {
-                return `<div style="align-self:center;background:#EBEBED;color:#52525B;font-size:10px;padding:3px 10px;border-radius:99px;text-align:center;">${m.text.replace(/</g, "&lt;")}</div>`;
+                return `<div style="align-self:center;background:#EFEFF1;color:#71717A;font-size:10px;padding:2.5px 10px;border-radius:99px;text-align:center;">${m.text.replace(/</g, "&lt;")}</div>`;
             }
             const isMe = m.role === "me";
             const avaUrl = isMe ? me.ava : (m.ava || friendProfile.ava);
             const dispName = isMe ? me.name : (m.name || friendProfile.name);
             return `
-                <div class="lt9-msg-row ${isMe ? "me" : "friend"}">
-                    ${!isMe ? `<div class="lt9-msg-ava" style="background-image:url('${avaUrl.replace(/'/g, "\\'")}');"></div>` : ""}
-                    <div style="display:flex;flex-direction:column;max-width:75%;align-items:${isMe ? "flex-end" : "flex-start"};">
-                        ${!isMe ? `<span style="font-size:10px;color:#71717A;margin:0 2px 2px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
+                <div class="lt95-msg-row ${isMe ? "me" : "friend"}">
+                    ${!isMe ? `<div class="lt95-msg-ava" style="background-image:url('${avaUrl.replace(/'/g, "\\'")}');"></div>` : ""}
+                    <div style="display:flex;flex-direction:column;max-width:76%;align-items:${isMe ? "flex-end" : "flex-start"};">
+                        ${!isMe ? `<span style="font-size:9.5px;color:#8E8E93;margin:0 2px 2px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
                         <div style="display:flex;align-items:flex-end;gap:5px;flex-direction:${isMe ? "row-reverse" : "row"};">
-                            <div class="lt9-bubble">${m.text.replace(/</g, "&lt;")}</div>
-                            ${m.time ? `<span style="font-size:9px;color:#A1A1AA;">${m.time}</span>` : ""}
+                            <div class="lt95-bubble">${m.text.replace(/</g, "&lt;")}</div>
+                            ${m.time ? `<span style="font-size:8.5px;color:#A1A1AA;font-variant-numeric:tabular-nums;">${m.time}</span>` : ""}
                         </div>
                     </div>
                 </div>
@@ -843,7 +956,7 @@
         } else if (data.type === "CHAT") {
             pushChatBubble("friend", data.text || "", data.profile?.name, data.profile?.ava);
         } else if (data.type === "NUDGE") {
-            const appEl = overlay.querySelector(".lt9-app");
+            const appEl = overlay.querySelector(".lt95-app");
             if (appEl) { appEl.classList.remove("nudge-anim"); void appEl.offsetWidth; appEl.classList.add("nudge-anim"); }
             pushChatBubble("sys", `「${friendProfile.name}」隔空拍了拍你的右耳塞`);
         }
@@ -927,7 +1040,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心4：全屏四大页面渲染（首页推荐 / 双人共听室 / 全量曲库 / 个人主页）
+    // 🖥️ 核心4：v9.5 像素级精修四大全屏页面渲染
     // ══════════════════════════════════════════════════════════════════════════
     const miniIsland = doc.createElement("div");
     miniIsland.id = "st-lt-mini-island";
@@ -943,22 +1056,17 @@
         return list[cfg.curIdx % list.length] || list[0];
     }
 
-    function formatTime(sec) {
-        if (!Number.isFinite(sec) || sec < 0) return "0:00";
-        return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
-    }
-
     function updateMiniIsland() {
         const cfg = loadCfg();
         const song = getCurrentSong();
         miniIsland.classList.toggle("playing", isPlaying);
         miniIsland.innerHTML = `
-            <div class="lt9-mini-cov" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
-            <div style="display:flex;flex-direction:column;max-width:132px;">
+            <div class="lt95-mini-cov" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
+            <div style="display:flex;flex-direction:column;max-width:130px;">
                 <span style="font-size:11px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                     ${song.title.replace(/</g, "&lt;")}
                 </span>
-                <span id="lt9-mini-sub" style="font-size:9.5px;color:#71717A;font-weight:600;font-variant-numeric:tabular-nums;">
+                <span id="lt95-mini-sub" style="font-size:9px;color:#71717A;font-weight:600;font-variant-numeric:tabular-nums;">
                     共听 ${formatListenDurationCN(cfg.totalListenSeconds)}
                 </span>
             </div>
@@ -1019,80 +1127,85 @@
         let pageContentHtml = "";
 
         // ════════════════════════════════════════════════════════════
-        // 🏠 页面 1：首页发现 (Home · 每日推荐歌单 / 全网搜索 / 猜你喜欢)
+        // 🏠 页面 1：首页发现 (极简内嵌搜索胶囊 + 杂志风双人卡 + 画报流)
         // ════════════════════════════════════════════════════════════
         if (cfg.mainPage === "home") {
             const curatedHtml = CURATED_CARDS.map((c) => `
-                <div class="lt9-curated-card" data-curid="${c.id}" data-curnm="${c.title}">
-                    <div class="lt9-curated-cov" style="background-image:url('${c.cover}');">
-                        <span class="lt9-curated-tag">${c.tag}</span>
+                <div class="lt95-card-item" data-curid="${c.id}" data-curnm="${c.title}">
+                    <div class="lt95-card-cov" style="background-image:url('${c.cover}');">
+                        <span class="lt95-card-tag">${c.tag}</span>
                     </div>
-                    <div style="font-size:12.5px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title}</div>
-                    <div style="font-size:10.5px;color:#71717A;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.sub}</div>
+                    <div style="font-size:12px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title}</div>
+                    <div style="font-size:10px;color:#8E8E93;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.sub}</div>
                 </div>
             `).join("");
 
-            // 从用户歌单抽取 8 首作为今日私人推荐单曲
-            const dailyPicks = list.slice(0, 8).map((item, idx) => `
-                <div data-sidx="${idx}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F4F4F5;cursor:pointer;">
-                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <img src="${item.cover}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#F4F4F5;" />
-                        <div style="min-width:0;">
-                            <div style="font-size:13.5px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</div>
-                            <div style="font-size:11px;color:#71717A;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+            const dailyPicks = list.slice(0, 8).map((item, idx) => {
+                const on = idx === (cfg.curIdx % list.length);
+                return `
+                    <div class="lt95-song-row" data-sidx="${idx}">
+                        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                            <span style="font-size:11px;font-weight:700;color:${on ? "#111111" : "#C7C7CC"};width:18px;font-variant-numeric:tabular-nums;">${String(idx + 1).padStart(2, "0")}</span>
+                            <div class="lt95-song-cov" style="background-image:url('${item.cover.replace(/'/g, "\\'")}');"></div>
+                            <div style="min-width:0;">
+                                <div style="font-size:13px;font-weight:${on ? "800" : "600"};color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:11px;color:#8E8E93;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+                            </div>
                         </div>
+                        <div style="color:${on ? "#111111" : "#C7C7CC"};padding-left:8px;">${ICO.play}</div>
                     </div>
-                    <span style="font-size:11px;font-weight:800;color:#111111;background:#F4F4F5;padding:4px 10px;border-radius:99px;">播放</span>
-                </div>
-            `).join("");
+                `;
+            }).join("");
 
             pageContentHtml = `
-                <!-- 全网搜索栏 -->
-                <div style="display:flex;gap:8px;margin-bottom:16px;">
-                    <div style="flex:1;height:38px;background:#F4F4F5;border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:8px;color:#71717A;">
-                        ${ICO.search}
-                        <input type="text" id="lt9-home-search" placeholder="搜索全网歌曲、歌手、专辑…" style="width:100%;border:none;background:transparent;font-size:13px;color:#111111;outline:none;" />
-                    </div>
-                    <button type="button" class="lt9-btn-dark" id="lt9-home-search-btn" style="height:38px!important;border-radius:12px!important;">搜索</button>
+                <!-- 一体式极简搜索胶囊 -->
+                <div class="lt95-search-pill">
+                    ${ICO.search}
+                    <input type="text" id="lt95-home-search" placeholder="搜索歌曲、歌手或专辑…" />
+                    <span class="lt95-search-go" id="lt95-home-search-btn">搜索</span>
                 </div>
 
-                <!-- 双人共听实时黑金横幅（点击进入双人共听室） -->
-                <div class="lt9-duo-banner" id="lt9-go-duo">
-                    <div>
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <span style="width:7px;height:7px;border-radius:50%;background:#FFFFFF;"></span>
-                            <span style="font-size:11px;font-weight:700;opacity:0.85;">双人蓝牙耳机共听室 · 房间 ${cfg.roomCode}</span>
+                <!-- 韩国杂志级双人共听主卡 -->
+                <div class="lt95-duo-hero" id="lt95-go-duo">
+                    <div style="min-width:0;padding-right:12px;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:2.5px 9px;border-radius:99px;font-size:10px;font-weight:600;">
+                            <span style="width:5px;height:5px;border-radius:50%;background:#FFFFFF;"></span>
+                            <span>双人耳机同步室 · 房间 ${cfg.roomCode}</span>
                         </div>
-                        <div style="font-size:16px;font-weight:800;margin-top:5px;">已共同听歌 <span id="lt9-dur-txt">${formatListenDurationCN(cfg.totalListenSeconds)}</span></div>
-                        <div style="font-size:11px;opacity:0.75;margin-top:3px;">${me.name.replace(/</g, "&lt;")} & ${friendProfile.name.replace(/</g, "&lt;")} · 点击进入边听边聊 ›</div>
+                        <div style="font-size:15.5px;font-weight:800;margin-top:8px;letter-spacing:-0.2px;">
+                            已共同听歌 <span class="lt95-live-dur">${formatListenDurationCN(cfg.totalListenSeconds)}</span>
+                        </div>
+                        <div style="font-size:11px;color:#A1A1AA;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            ${me.name.replace(/</g, "&lt;")} & ${friendProfile.name.replace(/</g, "&lt;")} · 轻触进入边听边聊
+                        </div>
                     </div>
-                    <div style="display:flex;align-items:center;">
-                        <img src="${me.ava}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #111111;" />
-                        <img src="${friendProfile.ava}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #111111;margin-left:-12px;" />
+                    <div class="lt95-ava-stack">
+                        <div class="a-img" style="background-image:url('${me.ava.replace(/'/g, "\\'")}');"></div>
+                        <div class="a-img" style="margin-left:-12px;background-image:url('${friendProfile.ava.replace(/'/g, "\\'")}');opacity:${friendProfile.online ? "1" : "0.6"};"></div>
                     </div>
                 </div>
 
-                <!-- 官方精选推荐歌单横滑区 -->
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <span style="font-size:16px;font-weight:800;color:#111111;">官方精选电台</span>
-                    <span style="font-size:11px;color:#71717A;">点击即刻载入全曲库</span>
+                <!-- 官方精选电台 -->
+                <div class="lt95-sec-head">
+                    <span class="lt95-sec-title">精选电台企划</span>
+                    <span class="lt95-sec-sub">轻触载入完整曲库</span>
                 </div>
-                <div class="lt9-h-scroll">${curatedHtml}</div>
+                <div class="lt95-h-list">${curatedHtml}</div>
 
-                <!-- 今日为你推荐单曲列表 -->
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <span style="font-size:16px;font-weight:800;color:#111111;">为你推荐单曲</span>
-                    <span id="lt9-go-lib" style="font-size:11.5px;font-weight:700;color:#52525B;cursor:pointer;">查看全部 ${list.length} 首 ›</span>
+                <!-- 每日私享推荐 -->
+                <div class="lt95-sec-head">
+                    <span class="lt95-sec-title">今日私享推荐</span>
+                    <span class="lt95-sec-sub" id="lt95-go-lib" style="cursor:pointer;">全部 ${list.length} 首 ›</span>
                 </div>
                 <div>${dailyPicks}</div>
             `;
         }
 
         // ════════════════════════════════════════════════════════════
-        // 🎧 页面 2：双人共听室 (Duo Room · 黑胶/歌词切换 + 耳语聊天舱)
+        // 🎧 页面 2：双人共听室 (AirPods 双人声波胶囊桥 + 左图右文黑胶 + 聊天舱)
         // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "duo") {
-            let centerStage = "";
+            let stageBody = "";
             if (cfg.duoSubTab === "lyric") {
                 if (!currentLyrics.length) fetchLyricsForSong(song);
                 const curSec = audio.currentTime || 0;
@@ -1101,70 +1214,83 @@
                     if (curSec >= currentLyrics[i].time) activeIdx = i;
                 }
                 const lrcRows = currentLyrics.map((l, idx) => `
-                    <div data-lytxt="${l.text.replace(/"/g, "&quot;")}" style="padding:5px 0;font-size:${idx === activeIdx ? "14.5px" : "12.5px"};font-weight:${idx === activeIdx ? "800" : "500"};color:${idx === activeIdx ? "#111111" : "#A1A1AA"};cursor:pointer;">
+                    <div data-lytxt="${l.text.replace(/"/g, "&quot;")}" style="padding:4px 0;font-size:${idx === activeIdx ? "13.5px" : "12px"};font-weight:${idx === activeIdx ? "800" : "500"};color:${idx === activeIdx ? "#111111" : "#A1A1AA"};cursor:pointer;">
                         ${l.text.replace(/</g, "&lt;")}
                     </div>
                 `).join("");
-                centerStage = `
-                    <div id="lt9-toggle-lyric" style="width:100%;height:150px;overflow-y:auto;text-align:center;cursor:pointer;" title="点击切回黑胶唱片">
+                stageBody = `
+                    <div id="lt95-toggle-lyric" style="height:105px;overflow-y:auto;text-align:center;cursor:pointer;" title="轻触切回黑胶视图">
                         ${lrcRows}
                     </div>
                 `;
             } else {
-                centerStage = `
-                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 8px;">
-                        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                            <img src="${me.ava}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.1);" />
-                            <span style="font-size:10.5px;font-weight:700;">L ${me.name.replace(/</g, "&lt;")}</span>
+                stageBody = `
+                    <div class="lt95-turntable">
+                        <div class="lt95-disc" id="lt95-toggle-lyric" title="轻触切换实时歌词">
+                            <div class="lt95-disc-cov" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
                         </div>
-
-                        <div class="lt9-disc-ring" id="lt9-toggle-lyric" title="点击切换实时滚动歌词">
-                            <div class="lt9-disc-art" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
-                        </div>
-
-                        <div id="lt9-act-nudge" style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;" title="点击拍一拍好友右耳塞">
-                            <img src="${friendProfile.ava}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.1);opacity:${friendProfile.online ? "1" : "0.5"};" />
-                            <span style="font-size:10.5px;font-weight:700;">R ${friendProfile.name.replace(/</g, "&lt;")}</span>
+                        <div style="flex:1;min-width:0;">
+                            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                                <span style="font-size:9.5px;font-weight:700;background:#EBEBED;color:#111111;padding:2px 6px;border-radius:4px;">共听中</span>
+                                <span style="font-size:10.5px;color:#71717A;font-variant-numeric:tabular-nums;" class="lt95-live-dur">${formatListenDurationCN(cfg.totalListenSeconds)}</span>
+                            </div>
+                            <div style="font-size:15px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
+                            <div style="font-size:11.5px;color:#71717A;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
+                            <div style="display:flex;gap:8px;margin-top:8px;">
+                                <span id="lt95-force-vip" style="font-size:10px;font-weight:700;background:#111111;color:#FFFFFF;padding:3px 9px;border-radius:6px;cursor:pointer;">解锁VIP音源</span>
+                                <span id="lt95-switch-lrc-btn" style="font-size:10px;font-weight:600;background:#EBEBED;color:#111111;padding:3px 9px;border-radius:6px;cursor:pointer;">看歌词</span>
+                            </div>
                         </div>
                     </div>
                 `;
             }
 
             pageContentHtml = `
-                <div class="lt9-vinyl-stage">
-                    <div style="display:flex;justify-content:space-between;width:100%;align-items:center;font-size:11px;color:#71717A;">
-                        <span>房间号：<b>${cfg.roomCode}</b> (${roomState === "connected" ? "双机已实时同步" : "自动守候中"})</span>
-                        <span id="lt9-force-vip" style="background:#EBEBED;color:#111111;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;">解锁VIP音源</span>
+                <div class="lt95-duo-topcard">
+                    <!-- 精修 AirPods 双人声波连接胶囊桥 -->
+                    <div class="lt95-bridge-row">
+                        <div class="lt95-bridge-user">
+                            <div class="lt95-b-ava" style="background-image:url('${me.ava.replace(/'/g, "\\'")}');"></div>
+                            <span style="font-size:11px;font-weight:700;max-width:75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">L · ${me.name.replace(/</g, "&lt;")}</span>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span class="lt95-eq-bars"><i></i><i></i><i></i></span>
+                            <span style="font-size:9.5px;font-weight:700;color:#71717A;">${roomState === "connected" ? "实时同步" : `房间 ${cfg.roomCode}`}</span>
+                        </div>
+
+                        <div class="lt95-bridge-user" id="lt95-act-nudge" title="轻触拍一拍好友右耳塞">
+                            <span style="font-size:11px;font-weight:700;max-width:75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")} · R</span>
+                            <div class="lt95-b-ava" style="background-image:url('${friendProfile.ava.replace(/'/g, "\\'")}');opacity:${friendProfile.online ? "1" : "0.5"};"></div>
+                        </div>
                     </div>
 
-                    ${centerStage}
-
-                    <div style="font-size:10.5px;color:#71717A;">轻触中央唱片可切换「黑胶视图 / 实时歌词」 · 已共听 <span id="lt9-dur-txt">${formatListenDurationCN(cfg.totalListenSeconds)}</span></div>
+                    ${stageBody}
                 </div>
 
-                <!-- 双人耳语聊天舱 -->
-                <div class="lt9-chat-box">
-                    <div class="lt9-chat-scroll" id="lt9-chat-list">
+                <!-- 韩国 Kakao 极简黑白灰聊天舱 -->
+                <div class="lt95-chat-card">
+                    <div class="lt95-chat-list" id="lt95-chat-list">
                         ${buildChatBubblesHtml()}
                     </div>
 
-                    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
-                        <span class="lt9-q-chip" id="lt9-btn-nudge2" style="padding:4px 9px;border-radius:6px;background:#111111;color:#FFF;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">拍一拍右耳塞</span>
-                        <span class="lt9-q-chip" data-qmsg="这首歌前奏太好听了" style="padding:4px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10.5px;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
-                        <span class="lt9-q-chip" data-qmsg="把耳机戴稳，不许摘" style="padding:4px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10.5px;white-space:nowrap;cursor:pointer;">把耳机戴稳</span>
-                        <span class="lt9-q-chip" data-qmsg="下一首换你点歌" style="padding:4px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10.5px;white-space:nowrap;cursor:pointer;">下一首你点</span>
+                    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:1px;">
+                        <span id="lt95-btn-nudge2" style="padding:3.5px 9px;border-radius:6px;background:#111111;color:#FFF;font-size:10px;font-weight:600;white-space:nowrap;cursor:pointer;">拍一拍右耳塞</span>
+                        <span data-qmsg="这首歌前奏太好听了" style="padding:3.5px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10px;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
+                        <span data-qmsg="把耳机戴稳，不许摘" style="padding:3.5px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10px;white-space:nowrap;cursor:pointer;">把耳机戴稳</span>
+                        <span data-qmsg="下一首换你点歌" style="padding:3.5px 9px;border-radius:6px;background:#EBEBED;color:#111;font-size:10px;white-space:nowrap;cursor:pointer;">下一首你点</span>
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:99px;padding:4px 5px 4px 14px;">
-                        <input type="text" id="lt9-chat-inp" placeholder="在耳机里对 ${friendProfile.name.replace(/"/g, "&quot;")} 说句话…" style="flex:1;border:none;background:transparent;font-size:12.5px;color:#111111;outline:none;" />
-                        <div id="lt9-chat-send" style="width:28px;height:28px;border-radius:50%;background:#111111;color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">${ICO.send}</div>
+                    <div style="display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:99px;padding:3.5px 4.5px 3.5px 13px;">
+                        <input type="text" id="lt95-chat-inp" placeholder="发消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:12.5px;color:#111111;outline:none;" />
+                        <div id="lt95-chat-send" style="width:27px;height:27px;border-radius:50%;background:#111111;color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;">${ICO.send}</div>
                     </div>
                 </div>
             `;
         }
 
         // ════════════════════════════════════════════════════════════
-        // 💿 页面 3：曲库歌单 (Library · 400~1000+ 首全量无损展示)
+        // 💿 页面 3：曲库歌单 (400~1000+ 首全量无损展示)
         // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "library") {
             const kw = playlistFilterKw.trim().toLowerCase();
@@ -1178,29 +1304,29 @@
             const rowsHtml = filtered.slice(0, 300).map(({ item, realIdx }) => {
                 const on = realIdx === (cfg.curIdx % list.length);
                 return `
-                    <div data-sidx="${realIdx}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 8px;border-bottom:1px solid #F4F4F5;background:${on ? "#F4F4F5" : "transparent"};border-radius:${on ? "10px" : "0"};cursor:pointer;">
+                    <div class="lt95-song-row" data-sidx="${realIdx}" style="background:${on ? "#F4F4F5" : "transparent"};border-radius:${on ? "10px" : "0"};padding:8px 6px!important;">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                            <span style="font-size:11px;font-weight:700;color:${on ? "#111111" : "#A1A1AA"};width:26px;font-variant-numeric:tabular-nums;">${String(realIdx + 1).padStart(2, "0")}</span>
-                            <img src="${item.cover}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+                            <span style="font-size:11px;font-weight:700;color:${on ? "#111111" : "#C7C7CC"};width:24px;font-variant-numeric:tabular-nums;">${String(realIdx + 1).padStart(2, "0")}</span>
+                            <div class="lt95-song-cov" style="background-image:url('${item.cover.replace(/'/g, "\\'")}');"></div>
                             <div style="min-width:0;">
                                 <div style="font-size:13px;font-weight:${on ? "800" : "600"};color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</div>
-                                <div style="font-size:11px;color:#71717A;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:11px;color:#8E8E93;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
                             </div>
                         </div>
-                        <span style="font-size:10.5px;font-weight:700;color:#111111;">${on && isPlaying ? "播放中" : ""}</span>
+                        <div style="color:${on ? "#111111" : "#C7C7CC"};padding-left:8px;">${ICO.play}</div>
                     </div>
                 `;
             }).join("");
 
             pageContentHtml = `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                    <span style="font-size:18px;font-weight:800;">全部歌单 (${list.length})</span>
-                    <span id="lt9-btn-mode" style="font-size:11.5px;font-weight:700;background:#F4F4F5;padding:5px 11px;border-radius:99px;cursor:pointer;">${modeNameMap[cfg.playMode] || "顺序播放"} ↻</span>
+                    <span style="font-size:16px;font-weight:800;">全部曲库 (${list.length})</span>
+                    <span id="lt95-btn-mode" style="font-size:11px;font-weight:700;background:#F4F4F5;padding:5px 11px;border-radius:99px;cursor:pointer;">${modeNameMap[cfg.playMode] || "顺序播放"} ↻</span>
                 </div>
 
-                <div style="height:36px;background:#F4F4F5;border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:8px;color:#71717A;margin-bottom:12px;">
+                <div class="lt95-search-pill" style="margin-bottom:10px!important;">
                     ${ICO.search}
-                    <input type="text" id="lt9-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在 ${list.length} 首歌曲中快速搜索歌名或歌手…" style="width:100%;border:none;background:transparent;font-size:12.5px;color:#111111;outline:none;" />
+                    <input type="text" id="lt95-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在 ${list.length} 首歌曲中筛选歌名或歌手…" />
                 </div>
 
                 <div>${rowsHtml}</div>
@@ -1208,127 +1334,131 @@
         }
 
         // ════════════════════════════════════════════════════════════
-        // 👤 页面 4：个人主页 (Profile · 背景墙 / 听歌报告 / 网易云账号与房间)
+        // 👤 页面 4：个人主页 (Grid 零裁切头像 + 黑白数据卡 + 网易云同步)
         // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "profile") {
             const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
-                <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:12px;background:#F8F8F9;border:1px solid #ECECEE;cursor:pointer;">
+                <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:#FFFFFF;border:1px solid #ECECEE;cursor:pointer;">
                     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                        <img src="${p.cover}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;" />
+                        <img src="${p.cover}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
                         <div style="min-width:0;">
-                            <div style="font-size:13px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
-                            <div style="font-size:11px;color:#71717A;">共 ${p.count} 首 · 点击全量导入</div>
+                            <div style="font-size:12.5px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
+                            <div style="font-size:10.5px;color:#8E8E93;">共 ${p.count} 首 · 轻触全量导入</div>
                         </div>
                     </div>
-                    <span style="font-size:11px;font-weight:800;color:#111111;">导入 ›</span>
+                    <span style="color:#8E8E93;">${ICO.arrowRight}</span>
                 </div>
             `).join("");
 
             pageContentHtml = `
-                <!-- 个人主页背景横幅 + 头像 + VIP 黑胶身份卡 -->
-                <div class="lt9-prof-banner" id="lt9-edit-banner" style="background-image:url('${(cfg.profileBanner || "").replace(/'/g, "\\'")}');" title="点击更换主页背景图"></div>
-                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;">
-                    <div class="lt9-prof-ava" style="background-image:url('${me.ava.replace(/'/g, "\\'")}');"></div>
-                    <div style="display:flex;gap:8px;">
-                        <span id="lt9-edit-prof" style="font-size:11.5px;font-weight:700;background:#F4F4F5;padding:6px 12px;border-radius:99px;cursor:pointer;">编辑资料</span>
-                        <span style="font-size:11px;font-weight:800;background:#111111;color:#FFFFFF;padding:6px 12px;border-radius:99px;">BLACK VINYL VIP</span>
+                <!-- CSS Grid 零负边距叠放：头像 100% 永不裁切 -->
+                <div class="lt95-prof-hero">
+                    <div class="lt95-prof-bg" id="lt95-edit-banner" style="background-image:url('${(cfg.profileBanner || "").replace(/'/g, "\\'")}');" title="轻触更换背景图"></div>
+                    <div class="lt95-prof-bar">
+                        <div class="lt95-prof-ava" style="background-image:url('${me.ava.replace(/'/g, "\\'")}');"></div>
+                        <div style="display:flex;gap:6px;pointer-events:auto;margin-bottom:4px;">
+                            <span id="lt95-edit-prof" style="font-size:11px;font-weight:700;background:#F4F4F5;padding:5px 11px;border-radius:99px;cursor:pointer;">编辑资料</span>
+                            <span style="font-size:10.5px;font-weight:800;background:#111111;color:#FFFFFF;padding:5px 11px;border-radius:99px;">VINYL VIP</span>
+                        </div>
                     </div>
                 </div>
 
-                <div style="padding:0 4px;margin-bottom:16px;">
-                    <div style="font-size:19px;font-weight:800;color:#111111;">${me.name.replace(/</g, "&lt;")}</div>
-                    <div style="font-size:12px;color:#71717A;margin-top:4px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
+                <div style="padding:0 4px;margin-bottom:14px;">
+                    <div style="font-size:18px;font-weight:800;color:#111111;">${me.name.replace(/</g, "&lt;")}</div>
+                    <div style="font-size:11.5px;color:#71717A;margin-top:3px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
                 </div>
 
-                <!-- 个人听歌数据三栏墙 -->
-                <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:18px;">
-                    <div id="lt9-edit-dur" style="cursor:pointer;">
-                        <div style="font-size:15px;font-weight:800;color:#111111;">${Math.round((cfg.totalListenSeconds || 1860) / 60)} 分钟</div>
-                        <div style="font-size:10.5px;color:#71717A;margin-top:2px;">共同听歌时长 ✎</div>
+                <!-- 听歌数据三栏墙 -->
+                <div style="background:#F8F8F9;border:1px solid #EFEFF1;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:14px;">
+                    <div id="lt95-edit-dur" style="cursor:pointer;">
+                        <div style="font-size:14.5px;font-weight:800;color:#111111;">${Math.round((cfg.totalListenSeconds || 1860) / 60)} 分钟</div>
+                        <div style="font-size:10px;color:#8E8E93;margin-top:2px;">共听时长 ✎</div>
                     </div>
-                    <div style="border-left:1px solid #ECECEE;border-right:1px solid #ECECEE;">
-                        <div style="font-size:15px;font-weight:800;color:#111111;">${list.length} 首</div>
-                        <div style="font-size:10.5px;color:#71717A;margin-top:2px;">本地曲库容量</div>
+                    <div style="border-left:1px solid #EAEAEF;border-right:1px solid #EAEAEF;">
+                        <div style="font-size:14.5px;font-weight:800;color:#111111;">${list.length} 首</div>
+                        <div style="font-size:10px;color:#8E8E93;margin-top:2px;">歌单曲目</div>
                     </div>
                     <div>
-                        <div style="font-size:15px;font-weight:800;color:#111111;">${cfg.songsHeardCount || 26} 首</div>
-                        <div style="font-size:10.5px;color:#71717A;margin-top:2px;">累计听过歌曲</div>
+                        <div style="font-size:14.5px;font-weight:800;color:#111111;">${cfg.songsHeardCount || 26} 首</div>
+                        <div style="font-size:10px;color:#8E8E93;margin-top:2px;">累计听过</div>
                     </div>
                 </div>
 
-                <!-- 双人联机房间设置 -->
-                <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:12px;margin-bottom:16px;">
-                    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">双人跨手机联机房间 (刷新自动重连)</div>
-                    <div style="font-size:11px;color:#52525B;margin-bottom:8px;">${roomBannerMsg.replace(/</g, "&lt;")}</div>
+                <!-- 双人房间暗号 -->
+                <div style="background:#F8F8F9;border:1px solid #EFEFF1;border-radius:16px;padding:12px;margin-bottom:14px;">
+                    <div style="font-size:12px;font-weight:800;margin-bottom:4px;">双人房间暗号 (刷新自动重连)</div>
+                    <div style="font-size:10.5px;color:#71717A;margin-bottom:8px;">${roomBannerMsg.replace(/</g, "&lt;")}</div>
                     <div style="display:flex;gap:8px;">
-                        <input type="text" id="lt9-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:86px;height:34px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;text-align:center;font-size:13px;font-weight:800;color:#111111;outline:none;" />
-                        <button type="button" class="lt9-btn-dark" id="lt9-btn-enter" style="flex:1;">
-                            ${roomState === "connected" ? `已与 ${friendProfile.name} 连线中` : "同步进入此房间"}
+                        <input type="text" id="lt95-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:82px;height:34px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:9px;text-align:center;font-size:13px;font-weight:800;color:#111111;outline:none;" />
+                        <button type="button" class="lt95-btn-dark" id="lt95-btn-enter" style="flex:1;">
+                            ${roomState === "connected" ? `已与 ${friendProfile.name} 连线` : "同步进入此房间"}
                         </button>
                     </div>
                 </div>
 
-                <!-- 网易云账号与 400+ 首全量歌单同步 -->
-                <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:16px;padding:12px;">
-                    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">绑定网易云音乐 UID / 全量导入歌单</div>
+                <!-- 网易云账号与全量歌单同步 -->
+                <div style="background:#F8F8F9;border:1px solid #EFEFF1;border-radius:16px;padding:12px;">
+                    <div style="font-size:12px;font-weight:800;margin-bottom:6px;">绑定网易云 UID / 全量导入歌单 (支持 400+ 首)</div>
                     <div style="display:flex;gap:8px;margin-bottom:10px;">
-                        <input type="text" id="lt9-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:34px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;padding:0 10px;font-size:12px;color:#111111;outline:none;" />
-                        <button type="button" class="lt9-btn-dark" id="lt9-ne-sync-btn">全量同步</button>
+                        <input type="text" id="lt95-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:34px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:9px;padding:0 10px;font-size:12px;color:#111111;outline:none;" />
+                        <button type="button" class="lt95-btn-dark" id="lt95-ne-sync-btn">同步</button>
                     </div>
-                    ${userPls ? `<div style="display:flex;flex-direction:column;gap:6px;">${userPls}</div>` : `<div style="font-size:11px;color:#71717A;">绑定后在此直接展示你的全部个人歌单</div>`}
+                    ${userPls ? `<div style="display:flex;flex-direction:column;gap:6px;">${userPls}</div>` : `<div style="font-size:10.5px;color:#8E8E93;">同步后将在此展示你的全部个人歌单</div>`}
                 </div>
             `;
         }
 
-        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的曲库", profile: "个人主页" };
+        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: "个人主页" };
 
         overlay.innerHTML = `
-            <div class="lt9-app">
-                <!-- 1. 顶部导航栏 -->
-                <div class="lt9-topbar">
-                    <div class="lt9-icon-btn" id="lt9-btn-close" title="最小化回酒馆">${ICO.back}</div>
-                    <span style="font-size:15px;font-weight:800;letter-spacing:0.3px;">${pageTitleMap[cfg.mainPage] || "音乐"}</span>
-                    <div style="font-size:11px;font-weight:700;background:#F4F4F5;padding:5px 10px;border-radius:99px;cursor:pointer;" id="lt9-top-duo-pill">
-                        ${roomState === "connected" ? `与 ${friendProfile.name} 连线中` : `房间 ${cfg.roomCode}`}
+            <div class="lt95-app">
+                <!-- 1. 顶部极简导航 -->
+                <div class="lt95-topbar">
+                    <div class="lt95-top-ico" id="lt95-btn-close" title="返回酒馆">${ICO.back}</div>
+                    <span style="font-size:14.5px;font-weight:800;letter-spacing:0.2px;">${pageTitleMap[cfg.mainPage] || "音乐"}</span>
+                    <div class="lt95-room-pill" id="lt95-top-duo-pill">
+                        <span class="lt95-dot ${roomState === "connected" ? "on" : ""}"></span>
+                        <span>${roomState === "connected" ? friendProfile.name : `房间 ${cfg.roomCode}`}</span>
                     </div>
                 </div>
 
-                <!-- 2. 主页面滚动内容区 -->
-                <div class="lt9-main-scroll">
+                <!-- 2. 主页面内容区 -->
+                <div class="lt95-body">
                     ${pageContentHtml}
                 </div>
 
-                <!-- 3. 底部双层固定坞：常驻迷你播放条 + 4栏主导航 Tab -->
-                <div class="lt9-bottom-dock">
-                    <div style="padding:0 14px;">
-                        <input type="range" class="lt9-range" id="lt9-prog" min="0" max="100" value="0" />
-                    </div>
-                    <div class="lt9-mini-bar">
-                        <div id="lt9-bar-go-duo" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;">
-                            <img src="${song.cover}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #111111;" />
+                <!-- 3. 底部精修悬浮胶囊播放条 + 四栏导航 -->
+                <div class="lt95-dock">
+                    <div class="lt95-player-pill">
+                        <div id="lt95-bar-go-duo" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;">
+                            <div style="width:32px;height:32px;border-radius:50%;background-image:url('${song.cover.replace(/'/g, "\\'")}');background-size:cover;background-position:center;border:1px solid rgba(0,0,0,0.08);flex-shrink:0;"></div>
                             <div style="min-width:0;">
-                                <div style="font-size:12.5px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
-                                <div style="font-size:10.5px;color:#71717A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
+                                <div style="font-size:12px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:10px;color:#71717A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
                             </div>
                         </div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                            <div class="lt9-icon-btn" id="lt9-btn-prev" style="width:30px!important;height:30px!important;background:transparent!important;">${ICO.prev}</div>
-                            <div class="lt9-icon-btn" id="lt9-btn-play" style="width:34px!important;height:34px!important;background:#111111!important;color:#FFFFFF!important;">${isPlaying ? ICO.pause : ICO.play}</div>
-                            <div class="lt9-icon-btn" id="lt9-btn-next" style="width:30px!important;height:30px!important;background:transparent!important;">${ICO.next}</div>
+
+                        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                            <div class="lt95-top-ico" id="lt95-btn-prev" style="width:28px!important;height:28px!important;background:transparent!important;">${ICO.prev}</div>
+                            <div class="lt95-top-ico" id="lt95-btn-play" style="width:32px!important;height:32px!important;background:#111111!important;color:#FFFFFF!important;">${isPlaying ? ICO.pause : ICO.play}</div>
+                            <div class="lt95-top-ico" id="lt95-btn-next" style="width:28px!important;height:28px!important;background:transparent!important;">${ICO.next}</div>
                         </div>
+
+                        <!-- 1.5px 内嵌隐形流光进度线 -->
+                        <input type="range" class="lt95-slim-prog" id="lt95-prog" min="0" max="100" value="0" />
                     </div>
 
-                    <div class="lt9-tabbar">
-                        <div class="lt9-tab-btn ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
+                    <div class="lt95-tabbar">
+                        <div class="lt95-tab ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
                             ${ICO.navHome}<span>首页推荐</span>
                         </div>
-                        <div class="lt9-tab-btn ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
+                        <div class="lt95-tab ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
                             ${ICO.navDuo}<span>一起听</span>
                         </div>
-                        <div class="lt9-tab-btn ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
+                        <div class="lt95-tab ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
                             ${ICO.navList}<span>歌单(${list.length})</span>
                         </div>
-                        <div class="lt9-tab-btn ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
+                        <div class="lt95-tab ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
                             ${ICO.navUser}<span>个人主页</span>
                         </div>
                     </div>
@@ -1336,8 +1466,8 @@
             </div>
         `;
 
-        // 绑定全局导航与播放事件
-        doc.getElementById("lt9-btn-close").onclick = () => overlay.classList.remove("open");
+        // 绑定主控事件
+        doc.getElementById("lt95-btn-close").onclick = () => overlay.classList.remove("open");
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
 
         const switchMainPage = (p) => {
@@ -1349,16 +1479,16 @@
         overlay.querySelectorAll("[data-nav]").forEach((btn) => {
             btn.onclick = () => switchMainPage(btn.getAttribute("data-nav"));
         });
-        doc.getElementById("lt9-top-duo-pill").onclick = () => switchMainPage("duo");
-        doc.getElementById("lt9-bar-go-duo").onclick = () => switchMainPage("duo");
-        doc.getElementById("lt9-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
-        doc.getElementById("lt9-go-lib")?.addEventListener("click", () => switchMainPage("library"));
+        doc.getElementById("lt95-top-duo-pill").onclick = () => switchMainPage("duo");
+        doc.getElementById("lt95-bar-go-duo").onclick = () => switchMainPage("duo");
+        doc.getElementById("lt95-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
+        doc.getElementById("lt95-go-lib")?.addEventListener("click", () => switchMainPage("library"));
 
-        doc.getElementById("lt9-btn-play").onclick = togglePlay;
-        doc.getElementById("lt9-btn-prev").onclick = () => stepNextSong(-1, true);
-        doc.getElementById("lt9-btn-next").onclick = () => stepNextSong(1, true);
+        doc.getElementById("lt95-btn-play").onclick = togglePlay;
+        doc.getElementById("lt95-btn-prev").onclick = () => stepNextSong(-1, true);
+        doc.getElementById("lt95-btn-next").onclick = () => stepNextSong(1, true);
 
-        const prog = doc.getElementById("lt9-prog");
+        const prog = doc.getElementById("lt95-prog");
         if (prog) {
             prog.onchange = (e) => {
                 if (audio.duration) {
@@ -1368,9 +1498,9 @@
             };
         }
 
-        // 首页搜索与官方精选歌单点击
+        // 首页搜索与推荐点击
         const doGlobalSearch = async () => {
-            const kw = (doc.getElementById("lt9-home-search")?.value || "").trim();
+            const kw = (doc.getElementById("lt95-home-search")?.value || "").trim();
             if (!kw) return;
             statusSubText = `正在搜索《${kw}》…`;
             renderApp();
@@ -1394,8 +1524,8 @@
                 }
             } catch (e) {}
         };
-        doc.getElementById("lt9-home-search-btn")?.addEventListener("click", doGlobalSearch);
-        doc.getElementById("lt9-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") doGlobalSearch(); });
+        doc.getElementById("lt95-home-search-btn")?.addEventListener("click", doGlobalSearch);
+        doc.getElementById("lt95-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") doGlobalSearch(); });
 
         overlay.querySelectorAll("[data-curid]").forEach((card) => {
             card.onclick = () => syncNeteasePlaylistById(card.getAttribute("data-curid"), card.getAttribute("data-curnm"));
@@ -1409,14 +1539,16 @@
             };
         });
 
-        // 双人共听室事件
-        doc.getElementById("lt9-toggle-lyric")?.addEventListener("click", () => {
+        // 一起听页面事件
+        const toggleLrc = () => {
             const c = loadCfg();
             c.duoSubTab = c.duoSubTab === "lyric" ? "chat" : "lyric";
             saveCfg(c);
             renderApp();
-        });
-        doc.getElementById("lt9-force-vip")?.addEventListener("click", () => unlockVipSongStream(getCurrentSong()));
+        };
+        doc.getElementById("lt95-toggle-lyric")?.addEventListener("click", toggleLrc);
+        doc.getElementById("lt95-switch-lrc-btn")?.addEventListener("click", toggleLrc);
+        doc.getElementById("lt95-force-vip")?.addEventListener("click", () => unlockVipSongStream(getCurrentSong()));
 
         const sendChatMessage = (textVal) => {
             const txt = String(textVal || "").trim();
@@ -1424,8 +1556,8 @@
             pushChatBubble("me", txt, me.name, me.ava);
             publishToRoom({ type: "CHAT", profile: getMyProfile(), text: txt });
         };
-        const chatInp = doc.getElementById("lt9-chat-inp");
-        const chatSendBtn = doc.getElementById("lt9-chat-send");
+        const chatInp = doc.getElementById("lt95-chat-inp");
+        const chatSendBtn = doc.getElementById("lt95-chat-send");
         if (chatSendBtn && chatInp) {
             chatSendBtn.onclick = () => { sendChatMessage(chatInp.value); chatInp.value = ""; };
             chatInp.onkeydown = (e) => { if (e.key === "Enter") { sendChatMessage(chatInp.value); chatInp.value = ""; } };
@@ -1444,23 +1576,23 @@
             pushChatBubble("sys", `你隔空拍了拍「${friendProfile.name}」的右耳塞`);
             publishToRoom({ type: "NUDGE", profile: getMyProfile() });
         };
-        doc.getElementById("lt9-act-nudge")?.addEventListener("click", doNudge);
-        doc.getElementById("lt9-btn-nudge2")?.addEventListener("click", doNudge);
+        doc.getElementById("lt95-act-nudge")?.addEventListener("click", doNudge);
+        doc.getElementById("lt95-btn-nudge2")?.addEventListener("click", doNudge);
 
-        const chatBox = doc.getElementById("lt9-chat-list");
+        const chatBox = doc.getElementById("lt95-chat-list");
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
 
-        // 曲库页过滤与模式切换
-        const libFilter = doc.getElementById("lt9-lib-filter");
+        // 歌单筛选与模式
+        const libFilter = doc.getElementById("lt95-lib-filter");
         if (libFilter) {
             libFilter.oninput = (e) => {
                 playlistFilterKw = e.target.value;
                 renderApp();
-                const ni = doc.getElementById("lt9-lib-filter");
+                const ni = doc.getElementById("lt95-lib-filter");
                 if (ni) { ni.focus(); ni.setSelectionRange(playlistFilterKw.length, playlistFilterKw.length); }
             };
         }
-        doc.getElementById("lt9-btn-mode")?.addEventListener("click", () => {
+        doc.getElementById("lt95-btn-mode")?.addEventListener("click", () => {
             const modes = ["order", "random", "loop"];
             const c = loadCfg();
             c.playMode = modes[(modes.indexOf(c.playMode) + 1) % modes.length];
@@ -1469,12 +1601,12 @@
         });
 
         // 个人主页事件
-        doc.getElementById("lt9-edit-banner")?.addEventListener("click", () => {
+        doc.getElementById("lt95-edit-banner")?.addEventListener("click", () => {
             const c = loadCfg();
             const u = prompt("粘贴个人主页顶部背景图链接：", c.profileBanner || "");
             if (u && u.trim()) { c.profileBanner = u.trim(); saveCfg(c); renderApp(); }
         });
-        doc.getElementById("lt9-edit-prof")?.addEventListener("click", () => {
+        doc.getElementById("lt95-edit-prof")?.addEventListener("click", () => {
             const c = loadCfg();
             const n = prompt("修改你的音乐主页昵称：", me.name);
             const b = prompt("修改个人音乐签名：", c.profileBio || "");
@@ -1487,7 +1619,7 @@
             publishToRoom({ type: "HELLO", profile: getMyProfile() });
             renderApp();
         });
-        doc.getElementById("lt9-edit-dur")?.addEventListener("click", () => {
+        doc.getElementById("lt95-edit-dur")?.addEventListener("click", () => {
             const c = loadCfg();
             const curMin = Math.round((c.totalListenSeconds || 0) / 60);
             const inp = prompt("修改共同听歌累计分钟数：", String(curMin));
@@ -1497,11 +1629,11 @@
                 renderApp();
             }
         });
-        doc.getElementById("lt9-btn-enter")?.addEventListener("click", () => {
-            enterCloudRoom(doc.getElementById("lt9-room-inp")?.value || "0520", false);
+        doc.getElementById("lt95-btn-enter")?.addEventListener("click", () => {
+            enterCloudRoom(doc.getElementById("lt95-room-inp")?.value || "0520", false);
         });
-        doc.getElementById("lt9-ne-sync-btn")?.addEventListener("click", () => {
-            const val = doc.getElementById("lt9-ne-inp")?.value || "";
+        doc.getElementById("lt95-ne-sync-btn")?.addEventListener("click", () => {
+            const val = doc.getElementById("lt95-ne-inp")?.value || "";
             if (val.includes("playlist")) {
                 const pid = extractNeteaseId(val);
                 if (pid) syncNeteasePlaylistById(pid, "网易云歌单");
@@ -1515,7 +1647,7 @@
     }
 
     audio.addEventListener("timeupdate", () => {
-        const prog = doc.getElementById("lt9-prog");
+        const prog = doc.getElementById("lt95-prog");
         if (prog && audio.duration) prog.value = String((audio.currentTime / audio.duration) * 100);
     });
     audio.addEventListener("ended", () => {
