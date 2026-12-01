@@ -1310,7 +1310,6 @@
                         </div>
                         <div style="min-width:0;">
                             <div style="display:flex;align-items:center;gap:5px;">
-
                                 <span class="lt25-friend-name-sync" style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
                                 <span class="lt25-presence-dot ${pInfo.dotClass}"></span>
                                 <span class="lt25-presence-txt" style="font-size:10px;font-weight:500;color:var(--lt-text-sub);">${pInfo.label}</span>
