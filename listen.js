@@ -1,9 +1,9 @@
 // ==========================================================================
-// 🎧🤍 【Sumoul App 全屏音乐软件：v24.0 (0.3秒五路并发极速解锁 · 长按删除好友 · 韩国Melon一线式极简底栏)】
+// 🎧🤍 【Sumoul App 全屏音乐软件：v25.0 (点击好友进对方主页 · 特别关注置顶/底部删除 · 0.3秒并发解锁 · Melon极简底栏)】
 // 核心升级：
-// 1. 【0.3秒并发极速解锁】：废除慢速排队与预加载！采用 Promise.any 五路音源同毫秒并发竞速 + 5线程批量解锁，点歌0.3秒即响！
-// 2. 【长按删除共听好友】：个人主页好友头像圈支持「长按 0.5秒」或点右上角「×」直接删除好友记录！
-// 3. 【韩国 Melon 极简一线式播放栏】：砍掉臃肿双层灰盒，重做为 48px 单行留白播放栏 + 2px 底部流光进度线 + 无框极细图标！
+// 1. 【点击好友头像进入「对方的主页」】：移除头像上难看的 × 与易误触的长按！点击好友圆头像直接打开她的专属主页（展示对方大头像、在线状态、共听默契度、呼叫共听、修改备注头像）！
+// 2. 【特别关注置顶 & 底部安全删除】：在对方主页最底部设有「★ 设为特别关注(自动置顶首位)」与「🗑️ 删除该好友」，美观且零误删！
+// 3. 【完整保留】：0.3秒五路并发极速解锁 + 韩国Melon 48px一线式播放栏 + 0阴影全扁平白灰 + 600P超清头像 + 切后台不断音！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -76,6 +76,7 @@
         bolt: `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
         plus: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
         refresh: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+        star: `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
         modeOrder: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
         modeRandom: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
         modeLoop: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><text x="10" y="15" fill="currentColor" stroke="none" font-size="8" font-weight="900">1</text></svg>`,
@@ -95,20 +96,14 @@
 
     function ensureMqttLoaded() {
         if (win.mqtt) return Promise.resolve(win.mqtt);
-        const cdns = [
-            "https://lf9-cdn-tos.bytecdntp.com/cdn/expire-1-M/mqtt/4.3.7/mqtt.min.js",
-            "https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js",
-            "https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"
-        ];
+        const cdns = ["https://lf9-cdn-tos.bytecdntp.com/cdn/expire-1-M/mqtt/4.3.7/mqtt.min.js", "https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js", "https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"];
         return new Promise((resolve, reject) => {
             let idx = 0;
             function tryNext() {
                 if (win.mqtt) return resolve(win.mqtt);
-                if (idx >= cdns.length) return reject(new Error("联机组件加载超时"));
-                const sc = doc.createElement("script");
-                sc.src = cdns[idx++];
-                sc.onload = () => win.mqtt ? resolve(win.mqtt) : tryNext();
-                sc.onerror = tryNext;
+                if (idx >= cdns.length) return reject(new Error("timeout"));
+                const sc = doc.createElement("script"); sc.src = cdns[idx++];
+                sc.onload = () => win.mqtt ? resolve(win.mqtt) : tryNext(); sc.onerror = tryNext;
                 doc.head.appendChild(sc);
             }
             tryNext();
@@ -131,12 +126,10 @@
                     t.cover = cleanImageUrl(t.cover, "cover");
                     if (t.url && (t.url.includes("music.163.com/song/media/outer/url") || t.url.includes("itunes.apple.com"))) t.vipUnlocked = false;
                 });
-                cachedPlaylist = p;
-                return cachedPlaylist;
+                cachedPlaylist = p; return cachedPlaylist;
             }
         } catch (e) {}
-        cachedPlaylist = DEFAULT_TRACKS;
-        return cachedPlaylist;
+        cachedPlaylist = DEFAULT_TRACKS; return cachedPlaylist;
     }
     function savePlaylist(list) {
         cachedPlaylist = list;
@@ -148,15 +141,25 @@
         }
     }
 
+    // 好友数据库管理（支持 isSpecial 特别关注自动置顶排序！）
+    letselectedFriendDetail = null; // 当前点开正在查看「对方主页」的好友对象
     function getSavedFriends() {
         try {
             const arr = JSON.parse(localStorage.getItem(FRIENDS_DB_KEY) || "[]");
-            if (Array.isArray(arr)) { arr.forEach((f) => { f.ava = cleanImageUrl(f.ava, "friend"); }); return arr; }
+            if (Array.isArray(arr)) {
+                arr.forEach((f) => { f.ava = cleanImageUrl(f.ava, "friend"); });
+                // 特别关注的好友永远自动排在最前面！
+                arr.sort((a, b) => (b.isSpecial ? 1 : 0) - (a.isSpecial ? 1 : 0));
+                return arr;
+            }
         } catch (e) {}
         return [];
     }
     function saveFriendsList(arr) {
-        try { localStorage.setItem(FRIENDS_DB_KEY, JSON.stringify(arr.slice(0, 15))); } catch (e) {}
+        try {
+            arr.sort((a, b) => (b.isSpecial ? 1 : 0) - (a.isSpecial ? 1 : 0));
+            localStorage.setItem(FRIENDS_DB_KEY, JSON.stringify(arr.slice(0, 20)));
+        } catch (e) {}
     }
     function upsertFriendToHistory(profileObj, roomCodeStr) {
         if (!profileObj || !profileObj.name || profileObj.name === "未连线好友" || profileObj.name === "等待好友") return;
@@ -164,29 +167,42 @@
         const existingIdx = list.findIndex((f) => f.name === profileObj.name);
         const validNewAva = (profileObj.ava && profileObj.ava.length > 50 && !profileObj.ava.includes("postimg.cc"))
             ? cleanImageUrl(profileObj.ava, "friend") : "";
+        const prev = existingIdx !== -1 ? list[existingIdx] : {};
         const entry = {
             name: profileObj.name,
-            ava: validNewAva || (existingIdx !== -1 ? list[existingIdx].ava : FALLBACK_AVA_FRIEND),
-            roomCode: roomCodeStr || loadCfg().roomCode || "0520",
+            ava: validNewAva || prev.ava || FALLBACK_AVA_FRIEND,
+            roomCode: roomCodeStr || prev.roomCode || loadCfg().roomCode || "0520",
+            bio: profileObj.bio || prev.bio || "与你共享同一副蓝牙耳机 · 默契满分",
+            isSpecial: Boolean(prev.isSpecial),
             lastSeen: Date.now()
         };
         if (existingIdx !== -1) list.splice(existingIdx, 1);
         list.unshift(entry);
         saveFriendsList(list);
     }
-    // 🔥 删除指定好友
+    function toggleFriendSpecialFollow(targetName) {
+        const list = getSavedFriends();
+        const item = list.find((f) => f.name === targetName);
+        if (item) {
+            item.isSpecial = !item.isSpecial;
+            saveFriendsList(list);
+            if (letselectedFriendDetail && letselectedFriendDetail.name === targetName) {
+                letselectedFriendDetail.isSpecial = item.isSpecial;
+            }
+            showSimpleNotice(item.isSpecial ? `★ 已将「${targetName}」设为特别关注并置顶` : `已取消「${targetName}」的特别关注`);
+            renderApp();
+        }
+    }
     function deleteFriendByName(targetName) {
         const list = getSavedFriends().filter((f) => f.name !== targetName);
         saveFriendsList(list);
         const c = loadCfg();
-        if (c.savedFriendProfile && c.savedFriendProfile.name === targetName) {
-            c.savedFriendProfile = null;
-            saveCfg(c);
-        }
+        if (c.savedFriendProfile && c.savedFriendProfile.name === targetName) { c.savedFriendProfile = null; saveCfg(c); }
         if (friendProfile.name === targetName && !friendProfile.online) {
             friendProfile = { name: "未连线好友", ava: FALLBACK_AVA_FRIEND, online: false };
         }
-        showSimpleNotice(`✓ 已删除好友「${targetName}」`);
+        letselectedFriendDetail = null;
+        showSimpleNotice(`✓ 已从好友圈移除「${targetName}」`);
         renderApp();
     }
 
@@ -287,13 +303,13 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🤍 v24.0 韩国 Melon 极简一线式底栏 + 0 阴影扁平白灰 CSS
+    // 🤍 v25.0 韩国全扁平无阴影白灰 CSS
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-lt-css";
     st.textContent = `
-        @keyframes lt24Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes lt24ToastIn { 0% { opacity: 0; transform: translate(-50%, -16px); } 100% { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes lt25Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes lt25ToastIn { 0% { opacity: 0; transform: translate(-50%, -16px); } 100% { opacity: 1; transform: translate(-50%, 0); } }
 
         #st-lt-overlay {
             --lt-bg-main: #FFFFFF; --lt-bg-sub: #F6F7F9; --lt-bg-soft: #EFF1F5; --lt-border: #E8EBEF;
@@ -307,11 +323,11 @@
             scrollbar-width: none !important; -ms-overflow-style: none !important;
         }
         #st-lt-overlay *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
-        #st-lt-overlay img.lt24-ava-img { display: block !important; object-fit: cover !important; border-radius: 50% !important; flex-shrink: 0 !important; background-color: var(--lt-bg-soft) !important; margin: 0 !important; padding: 0 !important; }
+        #st-lt-overlay img.lt25-ava-img { display: block !important; object-fit: cover !important; border-radius: 50% !important; flex-shrink: 0 !important; background-color: var(--lt-bg-soft) !important; margin: 0 !important; padding: 0 !important; }
 
-        .lt24-presence-dot { display: inline-block !important; width: 7px !important; height: 7px !important; border-radius: 50% !important; background: #CFD4DC !important; flex-shrink: 0 !important; }
-        .lt24-presence-dot.online { background: #34C78A !important; }
-        .lt24-presence-dot.away { background: #F5A623 !important; }
+        .lt25-presence-dot { display: inline-block !important; width: 7px !important; height: 7px !important; border-radius: 50% !important; background: #CFD4DC !important; flex-shrink: 0 !important; }
+        .lt25-presence-dot.online { background: #34C78A !important; }
+        .lt25-presence-dot.away { background: #F5A623 !important; }
 
         #st-lt-msg-toast {
             position: fixed !important; left: 50% !important; top: max(14px, env(safe-area-inset-top, 14px)) !important;
@@ -321,7 +337,7 @@
             padding: 10px 14px !important; display: none; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
             cursor: pointer !important; user-select: none !important;
         }
-        #st-lt-msg-toast.show { display: flex !important; animation: lt24ToastIn 0.22s ease forwards !important; }
+        #st-lt-msg-toast.show { display: flex !important; animation: lt25ToastIn 0.22s ease forwards !important; }
 
         #st-lt-mini-island {
             position: fixed !important; z-index: 2147483644 !important; background: #FFFFFF !important;
@@ -330,9 +346,9 @@
             cursor: grab !important; user-select: none !important; touch-action: none !important;
         }
         #st-lt-mini-island.hidden-island { display: none !important; }
-        #st-lt-mini-island .lt24-mini-cov { width: 26px !important; height: 26px !important; border-radius: 50% !important; object-fit: cover !important; border: 1px solid #E8EBEF !important; flex-shrink: 0 !important; pointer-events: none !important; display: block !important; }
-        #st-lt-mini-island.playing .lt24-mini-cov { animation: lt24Spin 12s linear infinite !important; }
-        #st-lt-mini-island .lt24-unread-dot {
+        #st-lt-mini-island .lt25-mini-cov { width: 26px !important; height: 26px !important; border-radius: 50% !important; object-fit: cover !important; border: 1px solid #E8EBEF !important; flex-shrink: 0 !important; pointer-events: none !important; display: block !important; }
+        #st-lt-mini-island.playing .lt25-mini-cov { animation: lt25Spin 12s linear infinite !important; }
+        #st-lt-mini-island .lt25-unread-dot {
             position: absolute !important; right: -4px !important; top: -4px !important;
             min-width: 17px !important; height: 17px !important; padding: 0 4px !important;
             border-radius: 999px !important; background: #5A6575 !important; color: #FFFFFF !important;
@@ -347,7 +363,7 @@
             padding-top: max(36px, env(safe-area-inset-top, 36px)) !important;
         }
         #st-lt-overlay.open { display: flex !important; }
-        #st-lt-overlay .lt24-app {
+        #st-lt-overlay .lt25-app {
             width: 100% !important; max-width: 430px !important;
             height: calc(100dvh - max(36px, env(safe-area-inset-top, 36px))) !important;
             max-height: calc(100dvh - max(36px, env(safe-area-inset-top, 36px))) !important;
@@ -357,122 +373,87 @@
         }
         @media screen and (min-width: 600px) {
             #st-lt-overlay { align-items: center !important; padding-top: 0 !important; }
-            #st-lt-overlay .lt24-app { height: min(850px, 91vh) !important; max-height: min(850px, 91vh) !important; border-radius: 28px !important; border: 1px solid var(--lt-border) !important; }
+            #st-lt-overlay .lt25-app { height: min(850px, 91vh) !important; max-height: min(850px, 91vh) !important; border-radius: 28px !important; border: 1px solid var(--lt-border) !important; }
         }
 
-        #st-lt-overlay .lt24-header-wrap { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; padding: 8px 16px 10px 16px !important; }
-        #st-lt-overlay .lt24-pull-pill { width: 34px !important; height: 3.5px !important; border-radius: 99px !important; background: var(--lt-border) !important; margin: 0 auto 8px auto !important; cursor: pointer !important; }
-        #st-lt-overlay .lt24-header { display: grid !important; grid-template-columns: 78px 1fr 78px !important; align-items: center !important; }
-        #st-lt-overlay .lt24-back-btn, #st-lt-overlay .lt24-quit-btn {
+        #st-lt-overlay .lt25-header-wrap { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; padding: 8px 16px 10px 16px !important; }
+        #st-lt-overlay .lt25-pull-pill { width: 34px !important; height: 3.5px !important; border-radius: 99px !important; background: var(--lt-border) !important; margin: 0 auto 8px auto !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-header { display: grid !important; grid-template-columns: 78px 1fr 78px !important; align-items: center !important; }
+        #st-lt-overlay .lt25-back-btn, #st-lt-overlay .lt25-quit-btn {
             height: 30px !important; width: fit-content !important; padding: 0 10px !important;
             border-radius: 8px !important; background: var(--lt-bg-sub) !important; color: var(--lt-text-main) !important;
             border: 1px solid var(--lt-border) !important; display: inline-flex !important; align-items: center !important; gap: 3px !important;
             font-size: 11px !important; font-weight: 600 !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt24-quit-btn { margin-left: auto !important; color: var(--lt-text-sub) !important; }
-        #st-lt-overlay .lt24-header-title { text-align: center !important; font-size: 14.5px !important; font-weight: 700 !important; color: var(--lt-text-main) !important; }
+        #st-lt-overlay .lt25-quit-btn { margin-left: auto !important; color: var(--lt-text-sub) !important; }
+        #st-lt-overlay .lt25-header-title { text-align: center !important; font-size: 14.5px !important; font-weight: 700 !important; color: var(--lt-text-main) !important; }
 
-        #st-lt-overlay .lt24-scroll-body { flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 14px 16px 18px 16px !important; display: flex !important; flex-direction: column !important; gap: 14px !important; }
-        #st-lt-overlay .lt24-scroll-body.duo-mode { overflow: hidden !important; padding: 0 !important; gap: 0 !important; }
+        #st-lt-overlay .lt25-scroll-body { flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 14px 16px 18px 16px !important; display: flex !important; flex-direction: column !important; gap: 14px !important; }
+        #st-lt-overlay .lt25-scroll-body.duo-mode { overflow: hidden !important; padding: 0 !important; gap: 0 !important; }
 
-        #st-lt-overlay .lt24-search-bar { height: 38px !important; min-height: 38px !important; background: var(--lt-bg-sub) !important; border: 1px solid var(--lt-border) !important; border-radius: 10px !important; padding: 0 5px 0 12px !important; display: flex !important; align-items: center !important; gap: 8px !important; color: var(--lt-text-sub) !important; }
-        #st-lt-overlay .lt24-search-bar input { flex: 1 !important; border: none !important; background: transparent !important; font-size: 12.5px !important; color: var(--lt-text-main) !important; outline: none !important; }
-        #st-lt-overlay .lt24-search-go { height: 28px !important; padding: 0 11px !important; border-radius: 7px !important; background: var(--lt-bg-main) !important; border: 1px solid var(--lt-border) !important; color: var(--lt-text-main) !important; font-size: 11px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-search-bar { height: 38px !important; min-height: 38px !important; background: var(--lt-bg-sub) !important; border: 1px solid var(--lt-border) !important; border-radius: 10px !important; padding: 0 5px 0 12px !important; display: flex !important; align-items: center !important; gap: 8px !important; color: var(--lt-text-sub) !important; }
+        #st-lt-overlay .lt25-search-bar input { flex: 1 !important; border: none !important; background: transparent !important; font-size: 12.5px !important; color: var(--lt-text-main) !important; outline: none !important; }
+        #st-lt-overlay .lt25-search-go { height: 28px !important; padding: 0 11px !important; border-radius: 7px !important; background: var(--lt-bg-main) !important; border: 1px solid var(--lt-border) !important; color: var(--lt-text-main) !important; font-size: 11px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; cursor: pointer !important; }
 
-        #st-lt-overlay .lt24-duo-hero { background: var(--lt-bg-sub) !important; border: 1px solid var(--lt-border) !important; border-radius: 16px !important; padding: 14px 16px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; cursor: pointer !important; }
-        #st-lt-overlay .lt24-h-scroll { display: flex !important; gap: 10px !important; overflow-x: auto !important; }
-        #st-lt-overlay .lt24-pl-card { width: 112px !important; flex: 0 0 112px !important; cursor: pointer !important; display: flex !important; flex-direction: column !important; gap: 5px !important; }
-        #st-lt-overlay .lt24-pl-cov { width: 112px !important; height: 112px !important; border-radius: 12px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; display: block !important; }
-        #st-lt-overlay .lt24-track-item { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 8px 6px !important; border-bottom: 1px solid var(--lt-border) !important; cursor: pointer !important; }
-        #st-lt-overlay .lt24-track-cov { width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; border-radius: 8px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; flex-shrink: 0 !important; display: block !important; }
+        #st-lt-overlay .lt25-duo-hero { background: var(--lt-bg-sub) !important; border: 1px solid var(--lt-border) !important; border-radius: 16px !important; padding: 14px 16px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-h-scroll { display: flex !important; gap: 10px !important; overflow-x: auto !important; }
+        #st-lt-overlay .lt25-pl-card { width: 112px !important; flex: 0 0 112px !important; cursor: pointer !important; display: flex !important; flex-direction: column !important; gap: 5px !important; }
+        #st-lt-overlay .lt25-pl-cov { width: 112px !important; height: 112px !important; border-radius: 12px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; display: block !important; }
+        #st-lt-overlay .lt25-track-item { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 8px 6px !important; border-bottom: 1px solid var(--lt-border) !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-track-cov { width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important; border-radius: 8px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; flex-shrink: 0 !important; display: block !important; }
 
-        #st-lt-overlay .lt24-kakao-top { flex: 0 0 auto !important; padding: 10px 16px !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
-        #st-lt-overlay .lt24-kakao-room { flex: 1 1 0% !important; min-height: 0 !important; background: var(--lt-bg-sub) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
-        #st-lt-overlay .lt24-chat-list { flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; padding: 14px 16px !important; display: flex !important; flex-direction: column !important; gap: 12px !important; }
-        #st-lt-overlay .lt24-msg-row { display: flex !important; align-items: flex-start !important; gap: 8px !important; }
-        #st-lt-overlay .lt24-msg-row.me { flex-direction: row-reverse !important; }
-        #st-lt-overlay .lt24-bubble { padding: 8px 12px !important; font-size: 12.5px !important; font-weight: 500 !important; word-break: break-word !important; border-radius: 4px 14px 14px 14px !important; background: var(--lt-bg-main) !important; color: var(--lt-text-main) !important; border: 1px solid var(--lt-border) !important; }
-        #st-lt-overlay .lt24-msg-row.me .lt24-bubble { border-radius: 14px 4px 14px 14px !important; background: var(--lt-my-bub) !important; color: var(--lt-my-bub-txt) !important; border: 1px solid var(--lt-border) !important; }
-        #st-lt-overlay .lt24-kakao-bottom { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 8px 14px 10px 14px !important; display: flex !important; flex-direction: column !important; gap: 7px !important; }
+        #st-lt-overlay .lt25-kakao-top { flex: 0 0 auto !important; padding: 10px 16px !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
+        #st-lt-overlay .lt25-kakao-room { flex: 1 1 0% !important; min-height: 0 !important; background: var(--lt-bg-sub) !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
+        #st-lt-overlay .lt25-chat-list { flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; padding: 14px 16px !important; display: flex !important; flex-direction: column !important; gap: 12px !important; }
+        #st-lt-overlay .lt25-msg-row { display: flex !important; align-items: flex-start !important; gap: 8px !important; }
+        #st-lt-overlay .lt25-msg-row.me { flex-direction: row-reverse !important; }
+        #st-lt-overlay .lt25-bubble { padding: 8px 12px !important; font-size: 12.5px !important; font-weight: 500 !important; word-break: break-word !important; border-radius: 4px 14px 14px 14px !important; background: var(--lt-bg-main) !important; color: var(--lt-text-main) !important; border: 1px solid var(--lt-border) !important; }
+        #st-lt-overlay .lt25-msg-row.me .lt25-bubble { border-radius: 14px 4px 14px 14px !important; background: var(--lt-my-bub) !important; color: var(--lt-my-bub-txt) !important; border: 1px solid var(--lt-border) !important; }
+        #st-lt-overlay .lt25-kakao-bottom { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 8px 14px 10px 14px !important; display: flex !important; flex-direction: column !important; gap: 7px !important; }
 
-        /* X × IG 个人主页 + 长按删除好友角标 */
-        #st-lt-overlay .lt24-x-hero { position: relative !important; width: 100% !important; height: 148px !important; min-height: 148px !important; flex-shrink: 0 !important; }
-        #st-lt-overlay .lt24-x-banner { width: 100% !important; height: 106px !important; border-radius: 16px !important; object-fit: cover !important; background-color: var(--lt-bg-soft) !important; border: 1px solid var(--lt-border) !important; display: block !important; cursor: pointer !important; }
-        #st-lt-overlay .lt24-x-ava-wrap { position: absolute !important; left: 16px !important; top: 68px !important; width: 76px !important; height: 76px !important; border-radius: 50% !important; background: var(--lt-bg-main) !important; padding: 3.5px !important; cursor: pointer !important; z-index: 6 !important; }
-        #st-lt-overlay .lt24-x-actions { position: absolute !important; right: 4px !important; top: 114px !important; display: flex !important; align-items: center !important; gap: 6px !important; z-index: 6 !important; }
+        /* X × IG 个人主页 & 好友专属主页 */
+        #st-lt-overlay .lt25-x-hero { position: relative !important; width: 100% !important; height: 148px !important; min-height: 148px !important; flex-shrink: 0 !important; }
+        #st-lt-overlay .lt25-x-banner { width: 100% !important; height: 106px !important; border-radius: 16px !important; object-fit: cover !important; background-color: var(--lt-bg-soft) !important; border: 1px solid var(--lt-border) !important; display: block !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-x-ava-wrap { position: absolute !important; left: 16px !important; top: 68px !important; width: 76px !important; height: 76px !important; border-radius: 50% !important; background: var(--lt-bg-main) !important; padding: 3.5px !important; cursor: pointer !important; z-index: 6 !important; }
+        #st-lt-overlay .lt25-x-actions { position: absolute !important; right: 4px !important; top: 114px !important; display: flex !important; align-items: center !important; gap: 6px !important; z-index: 6 !important; }
 
-        #st-lt-overlay .lt24-ig-stories { display: flex !important; align-items: flex-start !important; gap: 14px !important; overflow-x: auto !important; padding: 6px 2px 4px 2px !important; }
-        #st-lt-overlay .lt24-story-item { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important; width: 62px !important; flex: 0 0 62px !important; cursor: pointer !important; user-select: none !important; -webkit-user-select: none !important; }
-        #st-lt-overlay .lt24-story-ring { width: 58px !important; height: 58px !important; border-radius: 50% !important; padding: 2.5px !important; border: 1.5px solid var(--lt-border) !important; background: var(--lt-bg-main) !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; }
-        #st-lt-overlay .lt24-story-ring.online { border-color: #34C78A !important; }
-        /* 好友头像右上角微距删除钮 */
-        #st-lt-overlay .lt24-del-friend {
-            position: absolute !important; top: -2px !important; right: 1px !important; z-index: 12 !important;
+        /* 干净无 × 的好友圆头像圈（特别关注带 ★ 角标） */
+        #st-lt-overlay .lt25-ig-stories { display: flex !important; align-items: flex-start !important; gap: 14px !important; overflow-x: auto !important; padding: 6px 2px 4px 2px !important; }
+        #st-lt-overlay .lt25-story-item { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important; width: 62px !important; flex: 0 0 62px !important; cursor: pointer !important; user-select: none !important; }
+        #st-lt-overlay .lt25-story-ring { width: 58px !important; height: 58px !important; border-radius: 50% !important; padding: 2.5px !important; border: 1.5px solid var(--lt-border) !important; background: var(--lt-bg-main) !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+        #st-lt-overlay .lt25-story-ring.online { border-color: #34C78A !important; }
+        #st-lt-overlay .lt25-story-ring.special { border-color: var(--lt-accent-bg) !important; }
+        #st-lt-overlay .lt25-star-badge {
+            position: absolute !important; right: -1px !important; bottom: -1px !important; z-index: 11 !important;
             width: 17px !important; height: 17px !important; border-radius: 50% !important;
-            background: var(--lt-bg-sub) !important; border: 1px solid var(--lt-border) !important; color: var(--lt-text-sub) !important;
-            font-size: 11px !important; font-weight: 700 !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
+            background: var(--lt-accent-bg) !important; color: #FFFFFF !important; border: 1.5px solid #FFFFFF !important;
+            font-size: 9px !important; display: flex !important; align-items: center !important; justify-content: center !important;
         }
 
-        #st-lt-overlay .lt24-prof-tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; border-bottom: 1px solid var(--lt-border) !important; text-align: center !important; }
-        #st-lt-overlay .lt24-ptab { padding: 8px 0 !important; font-size: 12px !important; font-weight: 600 !important; color: var(--lt-text-sub) !important; cursor: pointer !important; position: relative !important; }
-        #st-lt-overlay .lt24-ptab.on { color: var(--lt-text-main) !important; font-weight: 800 !important; }
-        #st-lt-overlay .lt24-ptab.on::after { content: "" !important; position: absolute !important; left: 22% !important; right: 22% !important; bottom: -1px !important; height: 2px !important; background: var(--lt-accent-bg) !important; }
+        #st-lt-overlay .lt25-prof-tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; border-bottom: 1px solid var(--lt-border) !important; text-align: center !important; }
+        #st-lt-overlay .lt25-ptab { padding: 8px 0 !important; font-size: 12px !important; font-weight: 600 !important; color: var(--lt-text-sub) !important; cursor: pointer !important; position: relative !important; }
+        #st-lt-overlay .lt25-ptab.on { color: var(--lt-text-main) !important; font-weight: 800 !important; }
+        #st-lt-overlay .lt25-ptab.on::after { content: "" !important; position: absolute !important; left: 22% !important; right: 22% !important; bottom: -1px !important; height: 2px !important; background: var(--lt-accent-bg) !important; }
 
-        /* ═══ 核心美化：韩国 Melon / Apple Music 极简一线式播放底栏（彻底告别臃肿双层灰盒！） ═══ */
-        #st-lt-overlay .lt24-footer {
-            flex: 0 0 auto !important; background: var(--lt-bg-main) !important;
-            border-top: 1px solid var(--lt-border) !important;
-            padding: 0 0 calc(4px + env(safe-area-inset-bottom, 4px)) 0 !important;
-            display: flex !important; flex-direction: column !important;
-        }
-        #st-lt-overlay .lt24-sleek-bar {
-            position: relative !important; height: 52px !important; padding: 0 16px !important;
-            background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important;
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
-        }
-        #st-lt-overlay .lt24-sb-left {
-            display: flex !important; align-items: center !important; gap: 11px !important;
-            min-width: 0 !important; flex: 1 !important; cursor: pointer !important;
-        }
-        #st-lt-overlay .lt24-sb-cov {
-            width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
-            border-radius: 8px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; display: block !important;
-        }
-        #st-lt-overlay .lt24-sb-controls {
-            display: flex !important; align-items: center !important; gap: 14px !important; flex-shrink: 0 !important;
-            color: var(--lt-text-main) !important;
-        }
-        #st-lt-overlay .lt24-sb-ico {
-            display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            cursor: pointer !important; color: var(--lt-text-main) !important; opacity: 0.85 !important;
-            padding: 4px !important;
-        }
-        #st-lt-overlay .lt24-sb-ico.sub { color: var(--lt-text-sub) !important; }
-        /* 贴在播放条底沿的 2px 无感极细进度线 */
-        #st-lt-overlay .lt24-hairline-prog {
-            position: absolute !important; left: 0 !important; right: 0 !important; bottom: -1px !important;
-            -webkit-appearance: none !important; appearance: none !important;
-            width: 100% !important; height: 2px !important; margin: 0 !important;
-            background: transparent !important; outline: none !important; cursor: pointer !important; z-index: 5 !important;
-        }
-        #st-lt-overlay .lt24-hairline-prog::-webkit-slider-thumb {
-            -webkit-appearance: none !important; width: 6px !important; height: 6px !important;
-            border-radius: 50% !important; background: var(--lt-accent-bg) !important; cursor: pointer !important;
-        }
-        #st-lt-overlay .lt24-hairline-fill {
-            position: absolute !important; left: 0 !important; bottom: -1px !important; height: 2px !important;
-            background: var(--lt-accent-bg) !important; pointer-events: none !important; z-index: 4 !important;
-            width: 0%; transition: width 0.2s linear !important;
-        }
+        /* 韩国 Melon 极简一线式播放底栏 */
+        #st-lt-overlay .lt25-footer { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 0 0 calc(4px + env(safe-area-inset-bottom, 4px)) 0 !important; display: flex !important; flex-direction: column !important; }
+        #st-lt-overlay .lt25-sleek-bar { position: relative !important; height: 52px !important; padding: 0 16px !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; }
+        #st-lt-overlay .lt25-sb-left { display: flex !important; align-items: center !important; gap: 11px !important; min-width: 0 !important; flex: 1 !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-sb-cov { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; border-radius: 8px !important; object-fit: cover !important; border: 1px solid var(--lt-border) !important; display: block !important; }
+        #st-lt-overlay .lt25-sb-controls { display: flex !important; align-items: center !important; gap: 14px !important; flex-shrink: 0 !important; color: var(--lt-text-main) !important; }
+        #st-lt-overlay .lt25-sb-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; color: var(--lt-text-main) !important; opacity: 0.85 !important; padding: 4px !important; }
+        #st-lt-overlay .lt25-sb-ico.sub { color: var(--lt-text-sub) !important; }
+        #st-lt-overlay .lt25-hairline-prog { position: absolute !important; left: 0 !important; right: 0 !important; bottom: -1px !important; -webkit-appearance: none !important; appearance: none !important; width: 100% !important; height: 2px !important; margin: 0 !important; background: transparent !important; outline: none !important; cursor: pointer !important; z-index: 5 !important; }
+        #st-lt-overlay .lt25-hairline-prog::-webkit-slider-thumb { -webkit-appearance: none !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: var(--lt-accent-bg) !important; cursor: pointer !important; }
+        #st-lt-overlay .lt25-hairline-fill { position: absolute !important; left: 0 !important; bottom: -1px !important; height: 2px !important; background: var(--lt-accent-bg) !important; pointer-events: none !important; z-index: 4 !important; width: 0%; transition: width 0.2s linear !important; }
 
-        #st-lt-overlay .lt24-tabbar { height: 46px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important; padding-top: 2px !important; }
-        #st-lt-overlay .lt24-tab-item { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; color: var(--lt-text-sub) !important; cursor: pointer !important; user-select: none !important; font-size: 10px !important; font-weight: 500 !important; position: relative !important; }
-        #st-lt-overlay .lt24-tab-item.on { color: var(--lt-text-main) !important; font-weight: 700 !important; }
-        #st-lt-overlay .lt24-tab-badge { position: absolute !important; top: 2px !important; right: 22% !important; min-width: 15px !important; height: 15px !important; padding: 0 4px !important; border-radius: 99px !important; background: var(--lt-accent-bg) !important; color: #FFFFFF !important; font-size: 9px !important; font-weight: 700 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+        #st-lt-overlay .lt25-tabbar { height: 46px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important; padding-top: 2px !important; }
+        #st-lt-overlay .lt25-tab-item { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; color: var(--lt-text-sub) !important; cursor: pointer !important; user-select: none !important; font-size: 10px !important; font-weight: 500 !important; position: relative !important; }
+        #st-lt-overlay .lt25-tab-item.on { color: var(--lt-text-main) !important; font-weight: 700 !important; }
+        #st-lt-overlay .lt25-tab-badge { position: absolute !important; top: 2px !important; right: 22% !important; min-width: 15px !important; height: 15px !important; padding: 0 4px !important; border-radius: 99px !important; background: var(--lt-accent-bg) !important; color: #FFFFFF !important; font-size: 9px !important; font-weight: 700 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
 
-        #st-lt-overlay .lt24-btn-slate { height: 34px !important; padding: 0 13px !important; border-radius: 8px !important; background: var(--lt-accent-bg) !important; color: var(--lt-accent-fg) !important; font-size: 11.5px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; cursor: pointer !important; border: none !important; white-space: nowrap !important; }
-        #st-lt-overlay .lt24-btn-soft { height: 30px !important; padding: 0 11px !important; border-radius: 999px !important; background: var(--lt-bg-sub) !important; color: var(--lt-text-main) !important; border: 1px solid var(--lt-border) !important; font-size: 11px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; white-space: nowrap !important; }
+        #st-lt-overlay .lt25-btn-slate { height: 34px !important; padding: 0 13px !important; border-radius: 8px !important; background: var(--lt-accent-bg) !important; color: var(--lt-accent-fg) !important; font-size: 11.5px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; cursor: pointer !important; border: none !important; white-space: nowrap !important; }
+        #st-lt-overlay .lt25-btn-soft { height: 30px !important; padding: 0 11px !important; border-radius: 999px !important; background: var(--lt-bg-sub) !important; color: var(--lt-text-main) !important; border: 1px solid var(--lt-border) !important; font-size: 11px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; cursor: pointer !important; white-space: nowrap !important; }
     `;
     doc.head.appendChild(st);
 
@@ -491,7 +472,6 @@
         overlay.style.setProperty("--lt-my-bub-txt", cfg.customBubbleColor ? "#FFFFFF" : t.myBubbleTxt);
     }
 
-    // 顶部通知横幅
     let unreadChatCount = 0, toastTimer = null;
     const msgToast = doc.createElement("div");
     msgToast.id = "st-lt-msg-toast";
@@ -552,10 +532,7 @@
         saveCfg(c); updateMiniIsland(); renderApp(); overlay.classList.add("open");
     };
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // ⚡ 核心突破 1：0.3 秒五路音源同毫秒并发竞速引擎 (`Promise.any`)！
-    // 废除一切慢速排队和预加载耗时！点歌瞬间 5 条线路同时起跑，谁最快返回直接播谁！
-    // ══════════════════════════════════════════════════════════════════════════
+    // 0.3 秒五路音源同毫秒并发竞速引擎
     let searchResultsList = [], isSearchingNow = false, lastSearchKeyword = "";
 
     async function performMultiSourceSearch(rawKw) {
@@ -622,7 +599,6 @@
     doc.addEventListener("touchstart", autoUnlockFriendAudioOnGesture, { passive: true });
     doc.addEventListener("click", autoUnlockFriendAudioOnGesture, { passive: true });
 
-    // 如果加载出来发现是 <68秒 的 30秒试听片，立刻标记此源不可用并秒切跨平台源！
     audio.addEventListener("loadedmetadata", () => {
         const dur = audio.duration, song = getCurrentSong();
         if (song && Number.isFinite(dur) && dur > 0 && dur < 68 && !song.__fullTrackForced) {
@@ -632,16 +608,13 @@
         }
     });
 
-    // ⚡ 并发竞速解析函数：5 路 API 同时发出，最快拿到有效直链的那一路直接胜出（仅需 0.25 秒！）
     async function fastRaceResolveUrl(song, skipNeteaseDirect = false) {
         const sid = String(song.id || "").replace(/\D/g, "") || (String(song.url || "").match(/id=(\d+)/)?.[1] || "");
         const cleanTitle = String(song.title || "").replace(/（.*?）|\(.*?\)/g, "").trim() || song.title;
         const firstArtist = String(song.artist || "").split(/[\/&,、]/)[0].trim();
         const kw = `${cleanTitle} ${firstArtist}`.trim(), cfg = loadCfg();
-
         const racers = [];
 
-        // 竞速道 1 & 2：酷我全曲库 + 咪咕全曲库（同时并发！）
         ["kuwo", "migu"].forEach((platform) => {
             racers.push((async () => {
                 const sRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=${platform}&name=${encodeURIComponent(kw)}&count=1&pages=1`);
@@ -654,7 +627,6 @@
             })());
         });
 
-        // 竞速道 3：用户 VIP Cookie
         if (sid && cfg.vipCookie) {
             const ck = cfg.vipCookie.includes("MUSIC_U=") ? cfg.vipCookie : `MUSIC_U=${cfg.vipCookie}`;
             racers.push((async () => {
@@ -665,7 +637,6 @@
             })());
         }
 
-        // 竞速道 4 & 5：网易云 320K 解析池 + 落月 VIP 解析池
         if (sid && !skipNeteaseDirect) {
             racers.push((async () => {
                 const r5 = await fetch(`https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=${sid}&br=320`);
@@ -683,20 +654,14 @@
         }
 
         try {
-            // Promise.any 会在第一条成功的线路返回的那一毫秒立刻结束等待！
             const winnerUrl = await Promise.any(racers);
-            if (winnerUrl) {
-                song.url = winnerUrl;
-                song.vipUnlocked = true;
-                return winnerUrl;
-            }
+            if (winnerUrl) { song.url = winnerUrl; song.vipUnlocked = true; return winnerUrl; }
         } catch (e) {}
         return "";
     }
 
     async function prefetchUpcomingTracks() {
-        const list = getPlaylist(), cfg = loadCfg();
-        const tasks = [];
+        const list = getPlaylist(), cfg = loadCfg(), tasks = [];
         for (let offset = 1; offset <= 3; offset++) {
             const nextSong = list[(cfg.curIdx + offset) % list.length];
             if (nextSong && !nextSong.vipUnlocked) tasks.push(fastRaceResolveUrl(nextSong, false));
@@ -704,7 +669,6 @@
         if (tasks.length) { await Promise.allSettled(tasks); savePlaylist(list); }
     }
 
-    // 5 线程并发批量解锁整张歌单（比原来快 8 倍！）
     async function startBatchUnlockAllPlaylist() {
         if (isBatchUnlocking) { isBatchUnlocking = false; renderApp(); return; }
         const list = getPlaylist();
@@ -712,14 +676,12 @@
         batchUnlockedCount = list.filter((t) => t.vipUnlocked).length; renderApp();
 
         const pending = list.filter((item) => !item.vipUnlocked || !item.url || item.url.includes("music.163.com/song/media/outer/url"));
-        const chunkSize = 5;
-        for (let i = 0; i < pending.length; i += chunkSize) {
+        for (let i = 0; i < pending.length; i += 5) {
             if (!isBatchUnlocking) break;
-            const chunk = pending.slice(i, i + chunkSize);
-            await Promise.allSettled(chunk.map((item) => fastRaceResolveUrl(item, false)));
+            await Promise.allSettled(pending.slice(i, i + 5).map((item) => fastRaceResolveUrl(item, false)));
             batchUnlockedCount = list.filter((t) => t.vipUnlocked).length;
             savePlaylist(list);
-            const btnEl = doc.getElementById("lt24-batch-unlock-btn");
+            const btnEl = doc.getElementById("lt25-batch-unlock-btn");
             if (btnEl) btnEl.innerHTML = `${ICO.bolt}<span>极速解锁中 (${batchUnlockedCount}/${batchTotalCount})</span>`;
         }
         savePlaylist(list); isBatchUnlocking = false; renderApp();
@@ -732,16 +694,11 @@
         if (fastUrl) {
             savePlaylist(getPlaylist());
             try {
-                keepAudioChannelAlive();
-                audio.src = fastUrl;
-                audio.play().catch(() => {});
-                isPlaying = true; userWantsPlay = true; consecutiveFailCount = 0;
-                statusSubText = "";
-                overlay.classList.add("is-playing");
-                updateSystemMediaSession(); updateMiniIsland(); renderApp();
+                keepAudioChannelAlive(); audio.src = fastUrl; audio.play().catch(() => {});
+                isPlaying = true; userWantsPlay = true; consecutiveFailCount = 0; statusSubText = "";
+                overlay.classList.add("is-playing"); updateSystemMediaSession(); updateMiniIsland(); renderApp();
                 if (broadcastAfterUnlock) broadcastState("CHANGE_SONG");
-                prefetchUpcomingTracks();
-                return true;
+                prefetchUpcomingTracks(); return true;
             } catch (e) {}
         }
         statusSubText = "正为您跳至下一首…"; renderApp();
@@ -857,7 +814,6 @@
         }
     });
 
-    // 计时器 + MQTT
     let liveTotalSeconds = Number(loadCfg().totalListenSeconds) || 1860;
     let lastTickTimestamp = Date.now(), friendLastSeenTs = 0, friendPresence = "offline";
 
@@ -870,8 +826,8 @@
 
     function refreshFriendPresenceUI() {
         const pInfo = getFriendPresenceInfo();
-        doc.querySelectorAll(".lt24-presence-dot").forEach((el) => { el.className = `lt24-presence-dot ${pInfo.dotClass}`; });
-        doc.querySelectorAll(".lt24-presence-txt").forEach((el) => { el.textContent = pInfo.label; });
+        doc.querySelectorAll(".lt25-presence-dot").forEach((el) => { el.className = `lt25-presence-dot ${pInfo.dotClass}`; });
+        doc.querySelectorAll(".lt25-presence-txt").forEach((el) => { el.textContent = pInfo.label; });
         updateMiniIsland();
     }
 
@@ -885,8 +841,8 @@
         liveTotalSeconds += deltaSec;
         const c = loadCfg(); c.totalListenSeconds = liveTotalSeconds; saveCfg(c);
         const formattedStr = formatListenDurationCN(liveTotalSeconds);
-        doc.querySelectorAll(".lt24-live-dur").forEach((el) => { el.textContent = formattedStr; });
-        const miniSub = doc.getElementById("lt24-mini-sub");
+        doc.querySelectorAll(".lt25-live-dur").forEach((el) => { el.textContent = formattedStr; });
+        const miniSub = doc.getElementById("lt25-mini-sub");
         if (miniSub) miniSub.textContent = `${getFriendPresenceInfo().short} · ${formattedStr}`;
         if (userWantsPlay && audio.duration > 5 && (audio.ended || audio.currentTime >= audio.duration - 0.5)) triggerAutoNextTrack();
     }, 1000);
@@ -923,7 +879,7 @@
         chatHistory.push({ role, text, name: senderName, ava: senderAva, time: nowStr });
         if (chatHistory.length > 60) chatHistory.shift();
         saveChatHistory(chatHistory);
-        const box = doc.getElementById("lt24-chat-list");
+        const box = doc.getElementById("lt25-chat-list");
         if (box) { box.innerHTML = buildChatBubblesHtml(); box.scrollTop = box.scrollHeight; }
     }
 
@@ -935,12 +891,12 @@
             const avaUrl = isMe ? me.ava : cleanImageUrl(friendProfile.ava || m.ava, "friend");
             const dispName = isMe ? me.name : (friendProfile.name || m.name);
             return `
-                <div class="lt24-msg-row ${isMe ? "me" : "friend"}">
-                    ${!isMe ? `<img class="lt24-ava-img lt24-friend-ava-sync" src="${avaUrl}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border:1px solid var(--lt-border)!important;" />` : ""}
+                <div class="lt25-msg-row ${isMe ? "me" : "friend"}">
+                    ${!isMe ? `<img class="lt25-ava-img lt25-friend-ava-sync" src="${avaUrl}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border:1px solid var(--lt-border)!important;" />` : ""}
                     <div style="display:flex;flex-direction:column;max-width:76%;align-items:${isMe ? "flex-end" : "flex-start"};">
-                        ${!isMe ? `<span class="lt24-friend-name-sync" style="font-size:10px;font-weight:600;color:var(--lt-text-sub);margin:0 2px 3px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
+                        ${!isMe ? `<span class="lt25-friend-name-sync" style="font-size:10px;font-weight:600;color:var(--lt-text-sub);margin:0 2px 3px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
                         <div style="display:flex;align-items:flex-end;gap:5px;flex-direction:${isMe ? "row-reverse" : "row"};">
-                            <div class="lt24-bubble">${m.text.replace(/</g, "&lt;")}</div>
+                            <div class="lt25-bubble">${m.text.replace(/</g, "&lt;")}</div>
                             ${m.time ? `<span style="font-size:9px;font-weight:500;color:var(--lt-text-sub);font-variant-numeric:tabular-nums;margin-bottom:1px;">${m.time}</span>` : ""}
                         </div>
                     </div>
@@ -997,11 +953,11 @@
 
             if (wasOffline || profileChanged || prevPresence !== friendPresence || data.type === "HELLO") {
                 roomBannerMsg = `已与好友「${friendProfile.name}」在房间【${c.roomCode}】实时连线`;
-                doc.querySelectorAll(".lt24-friend-ava-sync").forEach((imgEl) => {
+                doc.querySelectorAll(".lt25-friend-ava-sync").forEach((imgEl) => {
                     if (imgEl.src !== friendProfile.ava) imgEl.src = friendProfile.ava;
                     imgEl.style.opacity = "1";
                 });
-                doc.querySelectorAll(".lt24-friend-name-sync").forEach((txtEl) => { txtEl.textContent = friendProfile.name; });
+                doc.querySelectorAll(".lt25-friend-name-sync").forEach((txtEl) => { txtEl.textContent = friendProfile.name; });
                 refreshFriendPresenceUI();
                 if (wasOffline && overlay.classList.contains("open") && loadCfg().mainPage === "profile") renderApp();
             }
@@ -1067,7 +1023,7 @@
             pushChatBubble("friend", msgText, friendProfile.name, friendProfile.ava);
             showIncomingMessageToast(friendProfile.name, friendProfile.ava, msgText, "耳语消息 · 刚刚");
         } else if (data.type === "NUDGE") {
-            const appEl = overlay.querySelector(".lt24-app");
+            const appEl = overlay.querySelector(".lt25-app");
             if (appEl) { appEl.classList.remove("nudge-anim"); void appEl.offsetWidth; appEl.classList.add("nudge-anim"); }
             pushChatBubble("sys", `「${friendProfile.name}」隔空拍了拍你的右耳塞`);
             showIncomingMessageToast(friendProfile.name, friendProfile.ava, "👋 隔空拍了拍你的右耳塞！", "互动提醒 · 刚刚");
@@ -1135,7 +1091,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心5：界面渲染（含韩国 Melon 极简一线式播放底栏 & 长按删除好友）
+    // 🖥️ 核心5：界面渲染（点击好友圆头像打开「对方的主页」，底部设特别关注与删除）
     // ══════════════════════════════════════════════════════════════════════════
     const miniIsland = doc.createElement("div");
     miniIsland.id = "st-lt-mini-island";
@@ -1161,15 +1117,15 @@
         const song = getCurrentSong(), pInfo = getFriendPresenceInfo();
         miniIsland.classList.toggle("playing", isPlaying);
         miniIsland.innerHTML = `
-            <img class="lt24-mini-cov" src="${song.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+            <img class="lt25-mini-cov" src="${song.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
             <div style="display:flex;flex-direction:column;max-width:132px;pointer-events:none;">
                 <div style="display:flex;align-items:center;gap:4px;">
-                    <span class="lt24-presence-dot ${pInfo.dotClass}" style="width:6px!important;height:6px!important;"></span>
+                    <span class="lt25-presence-dot ${pInfo.dotClass}" style="width:6px!important;height:6px!important;"></span>
                     <span style="font-size:11px;font-weight:700;color:#38404A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</span>
                 </div>
-                <span id="lt24-mini-sub" style="font-size:9px;color:#8E97A4;font-weight:600;font-variant-numeric:tabular-nums;">${pInfo.short} · ${formatListenDurationCN(liveTotalSeconds)}</span>
+                <span id="lt25-mini-sub" style="font-size:9px;color:#8E97A4;font-weight:600;font-variant-numeric:tabular-nums;">${pInfo.short} · ${formatListenDurationCN(liveTotalSeconds)}</span>
             </div>
-            ${unreadChatCount > 0 ? `<span class="lt24-unread-dot">${unreadChatCount}</span>` : ""}
+            ${unreadChatCount > 0 ? `<span class="lt25-unread-dot">${unreadChatCount}</span>` : ""}
         `;
     }
 
@@ -1242,9 +1198,9 @@
                 searchResultSectionHtml = `<div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:14px;text-align:center;font-size:12px;color:var(--lt-text-sub);">正在搜索「${lastSearchKeyword.replace(/</g, "&lt;")}」的完整音源…</div>`;
             } else if (searchResultsList.length > 0) {
                 const sRows = searchResultsList.map((item, idx) => `
-                    <div class="lt24-track-item" data-searchidx="${idx}" style="background:var(--lt-bg-main)!important;padding:7px 10px!important;border:1px solid var(--lt-border)!important;border-radius:10px!important;">
+                    <div class="lt25-track-item" data-searchidx="${idx}" style="background:var(--lt-bg-main)!important;padding:7px 10px!important;border:1px solid var(--lt-border)!important;border-radius:10px!important;">
                         <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                            <img class="lt24-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" style="width:36px!important;height:36px!important;" />
+                            <img class="lt25-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" style="width:36px!important;height:36px!important;" />
                             <div style="min-width:0;flex:1;">
                                 <div style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</div>
                                 <div style="font-size:10.5px;color:var(--lt-text-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
@@ -1257,7 +1213,7 @@
                     <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <span style="font-size:12px;font-weight:700;color:var(--lt-text-main);">「${lastSearchKeyword.replace(/</g, "&lt;")}」搜索结果 (${searchResultsList.length})</span>
-                            <span id="lt24-close-search" style="font-size:11px;color:var(--lt-text-sub);cursor:pointer;display:inline-flex;align-items:center;gap:3px;">关闭 ${ICO.close}</span>
+                            <span id="lt25-close-search" style="font-size:11px;color:var(--lt-text-sub);cursor:pointer;display:inline-flex;align-items:center;gap:3px;">关闭 ${ICO.close}</span>
                         </div>
                         <div style="max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">${sRows}</div>
                     </div>
@@ -1265,8 +1221,8 @@
             }
 
             const curatedHtml = CURATED_CARDS.map((c) => `
-                <div class="lt24-pl-card" data-curid="${c.id}" data-curnm="${c.title}">
-                    <img class="lt24-pl-cov" src="${c.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+                <div class="lt25-pl-card" data-curid="${c.id}" data-curnm="${c.title}">
+                    <img class="lt25-pl-cov" src="${c.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
                     <div style="font-size:12px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title}</div>
                     <div style="font-size:10px;color:var(--lt-text-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.sub}</div>
                 </div>
@@ -1275,10 +1231,10 @@
             const dailyPicks = list.slice(0, 8).map((item, idx) => {
                 const on = idx === (cfg.curIdx % list.length);
                 return `
-                    <div class="lt24-track-item" data-sidx="${idx}" style="background:${on ? "var(--lt-bg-sub)" : "transparent"};border-radius:${on ? "10px" : "0"};">
+                    <div class="lt25-track-item" data-sidx="${idx}" style="background:${on ? "var(--lt-bg-sub)" : "transparent"};border-radius:${on ? "10px" : "0"};">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
                             <span style="font-size:11.5px;font-weight:700;color:${on ? "var(--lt-text-main)" : "var(--lt-text-sub)"};width:18px;flex-shrink:0;font-variant-numeric:tabular-nums;">${String(idx + 1).padStart(2, "0")}</span>
-                            <img class="lt24-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+                            <img class="lt25-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;gap:5px;">
                                     <span style="font-size:13px;font-weight:${on ? "700" : "500"};color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
@@ -1293,24 +1249,24 @@
             }).join("");
 
             pageContentHtml = `
-                <div class="lt24-search-bar">
+                <div class="lt25-search-bar">
                     ${ICO.search}
-                    <input type="text" id="lt24-home-search" value="${lastSearchKeyword.replace(/"/g, "&quot;")}" placeholder="输入歌名或歌手，搜索全网完整版…" />
-                    <span class="lt24-search-go" id="lt24-home-search-btn">搜索</span>
+                    <input type="text" id="lt25-home-search" value="${lastSearchKeyword.replace(/"/g, "&quot;")}" placeholder="输入歌名或歌手，搜索全网完整版…" />
+                    <span class="lt25-search-go" id="lt25-home-search-btn">搜索</span>
                 </div>
                 ${searchResultSectionHtml}
-                <div class="lt24-duo-hero" id="lt24-go-duo">
+                <div class="lt25-duo-hero" id="lt25-go-duo">
                     <div style="min-width:0;flex:1;">
                         <div style="display:inline-flex;align-items:center;gap:6px;background:var(--lt-bg-main);border:1px solid var(--lt-border);padding:2.5px 9px;border-radius:99px;">
-                            <span class="lt24-presence-dot ${pInfo.dotClass}"></span>
-                            <span class="lt24-presence-txt" style="font-size:10px;font-weight:600;color:var(--lt-text-main);">${pInfo.label}</span>
+                            <span class="lt25-presence-dot ${pInfo.dotClass}"></span>
+                            <span class="lt25-presence-txt" style="font-size:10px;font-weight:600;color:var(--lt-text-main);">${pInfo.label}</span>
                         </div>
-                        <div style="font-size:15.5px;font-weight:700;color:var(--lt-text-main);margin-top:7px;font-variant-numeric:tabular-nums;">已共听 <span class="lt24-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span></div>
-                        <div style="font-size:11px;color:var(--lt-text-sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${me.name.replace(/</g, "&lt;")} & <span class="lt24-friend-name-sync">${friendProfile.name.replace(/</g, "&lt;")}</span> · 进入双人耳语聊天室 ›</div>
+                        <div style="font-size:15.5px;font-weight:700;color:var(--lt-text-main);margin-top:7px;font-variant-numeric:tabular-nums;">已共听 <span class="lt25-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span></div>
+                        <div style="font-size:11px;color:var(--lt-text-sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${me.name.replace(/</g, "&lt;")} & <span class="lt25-friend-name-sync">${friendProfile.name.replace(/</g, "&lt;")}</span> · 进入双人耳语聊天室 ›</div>
                     </div>
                     <div style="display:flex;align-items:center;flex-shrink:0;">
-                        <img class="lt24-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:1.5px solid var(--lt-bg-main)!important;" />
-                        <img class="lt24-ava-img lt24-friend-ava-sync" src="${friendProfile.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:1.5px solid var(--lt-bg-main)!important;margin-left:-10px!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
+                        <img class="lt25-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:1.5px solid var(--lt-bg-main)!important;" />
+                        <img class="lt25-ava-img lt25-friend-ava-sync" src="${friendProfile.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:1.5px solid var(--lt-bg-main)!important;margin-left:-10px!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
                     </div>
                 </div>
                 <div>
@@ -1318,12 +1274,12 @@
                         <span style="font-size:14px;font-weight:700;color:var(--lt-text-main);">官方推荐歌单</span>
                         <span style="font-size:10.5px;color:var(--lt-text-sub);">轻触即刻导入</span>
                     </div>
-                    <div class="lt24-h-scroll">${curatedHtml}</div>
+                    <div class="lt25-h-scroll">${curatedHtml}</div>
                 </div>
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                         <span style="font-size:14px;font-weight:700;color:var(--lt-text-main);">为你推荐单曲</span>
-                        <span id="lt24-go-lib" style="font-size:11px;font-weight:600;color:var(--lt-text-sub);cursor:pointer;">全部 ${list.length} 首 ›</span>
+                        <span id="lt25-go-lib" style="font-size:11px;font-weight:600;color:var(--lt-text-sub);cursor:pointer;">全部 ${list.length} 首 ›</span>
                     </div>
                     <div>${dailyPicks}</div>
                 </div>
@@ -1339,47 +1295,47 @@
                 let activeIdx = 0;
                 for (let i = 0; i < currentLyrics.length; i++) { if (curSec >= currentLyrics[i].time) activeIdx = i; }
                 const lrcRows = currentLyrics.map((l, idx) => `<div data-lytxt="${l.text.replace(/"/g, "&quot;")}" style="padding:4px 0;font-size:${idx === activeIdx ? "13px" : "11.5px"};font-weight:${idx === activeIdx ? "700" : "400"};color:${idx === activeIdx ? "var(--lt-text-main)" : "var(--lt-text-sub)"};cursor:pointer;">${l.text.replace(/</g, "&lt;")}</div>`).join("");
-                lyricOverlayHtml = `<div id="lt24-toggle-lyric" style="flex:0 0 auto;height:80px;overflow-y:auto;text-align:center;cursor:pointer;background:var(--lt-bg-main);border-bottom:1px solid var(--lt-border);padding:8px 14px;">${lrcRows}</div>`;
+                lyricOverlayHtml = `<div id="lt25-toggle-lyric" style="flex:0 0 auto;height:80px;overflow-y:auto;text-align:center;cursor:pointer;background:var(--lt-bg-main);border-bottom:1px solid var(--lt-border);padding:8px 14px;">${lrcRows}</div>`;
             }
 
             pageContentHtml = `
-                <div class="lt24-kakao-top">
+                <div class="lt25-kakao-top">
                     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                         <div style="display:flex;align-items:center;flex-shrink:0;">
                             <label title="点击更换我的超清头像" style="cursor:pointer;">
-                                <img class="lt24-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1px solid var(--lt-border)!important;" />
-                                <input type="file" id="lt24-duo-ava-inp" accept="image/*" style="display:none;" />
+                                <img class="lt25-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1px solid var(--lt-border)!important;" />
+                                <input type="file" id="lt25-duo-ava-inp" accept="image/*" style="display:none;" />
                             </label>
-                            <img class="lt24-ava-img lt24-friend-ava-sync 这一行直接替换接上即可：
-                            <img class="lt24-ava-img lt24-friend-ava-sync" id="lt24-act-nudge" src="${friendProfile.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" title="点击拍一拍好友" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1px solid var(--lt-bg-main)!important;margin-left:-8px!important;cursor:pointer!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
+                            <img class="lt25-ava-img lt25-friend-ava-sync" id="lt25-act-nudge" src="${friendProfile.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" title="点击拍一拍好友" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1px solid var(--lt-bg-main)!important;margin-left:-8px!important;cursor:pointer!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
                         </div>
                         <div style="min-width:0;">
                             <div style="display:flex;align-items:center;gap:5px;">
-                                <span class="lt24-friend-name-sync" style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
-                                <span class="lt24-presence-dot ${pInfo.dotClass}"></span>
-                                <span class="lt24-presence-txt" style="font-size:10px;font-weight:500;color:var(--lt-text-sub);">${pInfo.label}</span>
+
+                                <span class="lt25-friend-name-sync" style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
+                                <span class="lt25-presence-dot ${pInfo.dotClass}"></span>
+                                <span class="lt25-presence-txt" style="font-size:10px;font-weight:500;color:var(--lt-text-sub);">${pInfo.label}</span>
                             </div>
                             <div style="font-size:10px;color:var(--lt-text-sub);font-variant-numeric:tabular-nums;">
-                                共听 <span class="lt24-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span>
+                                共听 <span class="lt25-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span>
                             </div>
                         </div>
                     </div>
 
                     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                        <span id="lt24-btn-nudge2" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">拍一拍</span>
-                        <span id="lt24-toggle-lyric" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">${cfg.duoSubTab === "lyric" ? "收起" : "歌词"}</span>
-                        ${roomState !== "idle" ? `<span id="lt24-duo-leave-btn" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-sub);padding:4px 8px;border-radius:7px;cursor:pointer;">退房</span>` : ""}
+                        <span id="lt25-btn-nudge2" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">拍一拍</span>
+                        <span id="lt25-toggle-lyric" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">${cfg.duoSubTab === "lyric" ? "收起" : "歌词"}</span>
+                        ${roomState !== "idle" ? `<span id="lt25-duo-leave-btn" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-sub);padding:4px 8px;border-radius:7px;cursor:pointer;">退房</span>` : ""}
                     </div>
                 </div>
 
                 ${lyricOverlayHtml}
 
-                <div class="lt24-kakao-room">
-                    <div class="lt24-chat-list" id="lt24-chat-list">
+                <div class="lt25-kakao-room">
+                    <div class="lt25-chat-list" id="lt25-chat-list">
                         ${buildChatBubblesHtml()}
                     </div>
 
-                    <div class="lt24-kakao-bottom">
+                    <div class="lt25-kakao-bottom">
                         <div style="display:flex;gap:6px;overflow-x:auto;">
                             <span data-qmsg="这首歌前奏太好听了" style="padding:3.5px 9px;border-radius:6px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);font-size:10.5px;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
                             <span data-qmsg="把耳机戴稳，不许摘" style="padding:3.5px 9px;border-radius:6px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);font-size:10.5px;white-space:nowrap;cursor:pointer;">把耳机戴稳</span>
@@ -1388,8 +1344,8 @@
                         </div>
 
                         <div style="display:flex;align-items:center;gap:8px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:99px;padding:3.5px 4.5px 3.5px 13px;">
-                            <input type="text" id="lt24-chat-inp" placeholder="发送消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:12.5px;color:var(--lt-text-main);outline:none;" />
-                            <div id="lt24-chat-send" style="width:28px;height:28px;border-radius:50%;background:var(--lt-accent-bg);color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${ICO.send}</div>
+                            <input type="text" id="lt25-chat-inp" placeholder="发送消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:12.5px;color:var(--lt-text-main);outline:none;" />
+                            <div id="lt25-chat-send" style="width:28px;height:28px;border-radius:50%;background:var(--lt-accent-bg);color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${ICO.send}</div>
                         </div>
                     </div>
                 </div>
@@ -1411,10 +1367,10 @@
             const rowsHtml = filtered.slice(0, 300).map(({ item, realIdx }) => {
                 const on = realIdx === (cfg.curIdx % list.length);
                 return `
-                    <div class="lt24-track-item" data-sidx="${realIdx}" style="background:${on ? "var(--lt-bg-sub)" : "transparent"};border-radius:${on ? "8px" : "0"};">
+                    <div class="lt25-track-item" data-sidx="${realIdx}" style="background:${on ? "var(--lt-bg-sub)" : "transparent"};border-radius:${on ? "8px" : "0"};">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
                             <span style="font-size:11.5px;font-weight:700;color:${on ? "var(--lt-text-main)" : "var(--lt-text-sub)"};width:24px;flex-shrink:0;">${String(realIdx + 1).padStart(2, "0")}</span>
-                            <img class="lt24-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+                            <img class="lt25-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;gap:5px;">
                                     <span style="font-size:12.5px;font-weight:${on ? "700" : "500"};color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
@@ -1434,212 +1390,281 @@
                         <div style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">共 ${list.length} 首 (已解锁 ${unlockedTotal} 首全曲)</div>
                         <div style="font-size:10px;color:var(--lt-text-sub);margin-top:2px;">5线程并发引擎 · 点右侧秒级批量解锁全歌单</div>
                     </div>
-                    <button type="button" class="lt24-btn-slate" id="lt24-batch-unlock-btn" style="height:30px!important;font-size:11px!important;">
+                    <button type="button" class="lt25-btn-slate" id="lt25-batch-unlock-btn" style="height:30px!important;font-size:11px!important;">
                         ${ICO.bolt}<span>${isBatchUnlocking ? `极速解锁中(${batchUnlockedCount}/${batchTotalCount})` : "一键全量解锁"}</span>
                     </button>
                 </div>
 
-                <div class="lt24-search-bar">
+                <div class="lt25-search-bar">
                     ${ICO.search}
-                    <input type="text" id="lt24-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在当前 ${list.length} 首歌曲中筛选，或点右侧搜全网…" />
-                    <span class="lt24-search-go" id="lt24-lib-global-search">搜全网</span>
+                    <input type="text" id="lt25-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在当前 ${list.length} 首歌曲中筛选，或点右侧搜全网…" />
+                    <span class="lt25-search-go" id="lt25-lib-global-search">搜全网</span>
                 </div>
 
                 <div>${rowsHtml}</div>
             `;
         }
 
-        // 👤 页面 4：个人主页（支持长按 0.5 秒或点右上角 × 删除好友！）
+        // ════════════════════════════════════════════════════════════
+        // 👤 页面 4：个人主页 & 点击好友头像进入「对方的主页 (Friend Profile View)」
+        // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "profile") {
             const bannerSrc = cleanImageUrl(cfg.profileBanner, "banner");
             const savedFriends = getSavedFriends();
             if (friendProfile.name && friendProfile.name !== "未连线好友" && friendProfile.name !== "等待好友" && !savedFriends.some((f) => f.name === friendProfile.name)) {
-                savedFriends.unshift({ name: friendProfile.name, ava: friendProfile.ava, roomCode: cfg.roomCode });
+                savedFriends.unshift({ name: friendProfile.name, ava: friendProfile.ava, roomCode: cfg.roomCode, isSpecial: false });
             }
 
-            const igCirclesHtml = savedFriends.map((f, fIdx) => {
-                const isOn = (f.name === friendProfile.name) && (friendPresence !== "offline");
-                return `
-                    <div class="lt24-story-item" data-froom="${(f.roomCode || cfg.roomCode).replace(/"/g, "&quot;")}" data-fname="${f.name.replace(/"/g, "&quot;")}" data-fava="${cleanImageUrl(f.ava, "friend").replace(/"/g, "&quot;")}" data-fidx="${fIdx}" title="轻触呼叫 · 长按0.5秒删除">
-                        <span class="lt24-del-friend" data-delfname="${f.name.replace(/"/g, "&quot;")}" title="删除此好友">×</span>
-                        <div class="lt24-story-ring ${isOn ? "online" : ""}">
-                            <img class="lt24-ava-img" src="${cleanImageUrl(f.ava, "friend")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:49px!important;height:49px!important;min-width:49px!important;min-height:49px!important;" />
-                            <span class="lt24-presence-dot ${isOn ? "online" : ""}" style="position:absolute!important;right:1px!important;bottom:1px!important;z-index:10!important;border:1.5px solid #FFF!important;width:10px!important;height:10px!important;"></span>
+            // 🔥 如果当前点开了某位好友的头像，直接展示「对方的主页」（顶部背景墙+对方大头像+呼叫共听+最底部设特别关注与删除好友）！
+            if (letselectedFriendDetail) {
+                const fd = letselectedFriendDetail;
+                const isFdOnline = (fd.name === friendProfile.name) && (friendPresence !== "offline");
+                pageContentHtml = `
+                    <!-- 返回我的主页顶条 -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--lt-border);">
+                        <span class="lt25-btn-soft" id="lt25-back-my-prof" style="height:28px!important;padding:0 10px 0 6px!important;">
+                            ${ICO.back}<span>返回我的主页</span>
+                        </span>
+                        <span style="font-size:12px;font-weight:700;color:var(--lt-text-sub);">好友主页 · FRIEND PROFILE</span>
+                    </div>
+
+                    <!-- 对方的 X 风格背景墙 + 大圆头像 -->
+                    <div class="lt25-x-hero">
+                        <img class="lt25-x-banner" src="${bannerSrc}" referrerpolicy="no-referrer" />
+                        <div class="lt25-x-ava-wrap">
+                            <img class="lt25-ava-img" src="${cleanImageUrl(fd.ava, "friend")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:100%!important;height:100%!important;border:1px solid var(--lt-border)!important;" />
                         </div>
-                        <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name.replace(/</g, "&lt;")}</span>
+                        <div class="lt25-x-actions">
+                            <button type="button" class="lt25-btn-soft" id="lt25-edit-friend-info">修改备注/头像</button>
+                            <button type="button" class="lt25-btn-slate" id="lt25-call-this-friend" style="height:30px!important;border-radius:999px!important;">🔔 呼叫TA共听</button>
+                        </div>
+                    </div>
+
+                    <!-- 对方的昵称、在线状态与简介 -->
+                    <div style="padding:2px 4px 12px 4px;border-bottom:1px solid var(--lt-border);">
+                        <div style="display:flex;align-items:center;gap:7px;">
+                            <span style="font-size:18px;font-weight:800;color:var(--lt-text-main);">${fd.name.replace(/</g, "&lt;")}</span>
+                            ${fd.isSpecial ? `<span style="font-size:9.5px;font-weight:700;background:var(--lt-accent-bg);color:#FFFFFF;padding:1.5px 7px;border-radius:99px;display:inline-flex;align-items:center;gap:3px;">${ICO.star} 特别关注</span>` : ""}
+                            <span class="lt25-presence-dot ${isFdOnline ? "online" : ""}"></span>
+                            <span style="font-size:10.5px;color:var(--lt-text-sub);">${isFdOnline ? "当前在线" : "离线守候"}</span>
+                        </div>
+                        <div style="font-size:11.5px;color:var(--lt-text-sub);margin-top:2px;">@room_${(fd.roomCode || "0520").replace(/</g, "&lt;")} · 专属联机暗号</div>
+                        <div style="font-size:12.5px;color:var(--lt-text-main);margin-top:8px;">${(fd.bio || "与你共享同一副蓝牙耳机 · 默契满分").replace(/</g, "&lt;")}</div>
+                    </div>
+
+                    <!-- 我们俩的共听纪念数据卡片 -->
+                    <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;">
+                        <div>
+                            <div class="lt25-live-dur" style="font-size:13.5px;font-weight:800;color:var(--lt-text-main);font-variant-numeric:tabular-nums;">${formatListenDurationCN(liveTotalSeconds)}</div>
+                            <div style="font-size:10px;color:var(--lt-text-sub);margin-top:3px;">累计共听时长</div>
+                        </div>
+                        <div style="border-left:1px solid var(--lt-border);border-right:1px solid var(--lt-border);">
+                            <div style="font-size:14px;font-weight:800;color:var(--lt-text-main);">房间 ${fd.roomCode || "0520"}</div>
+                            <div style="font-size:10px;color:var(--lt-text-sub);margin-top:3px;">常驻配对房间</div>
+                        </div>
+                        <div>
+                            <div style="font-size:14px;font-weight:800;color:var(--lt-text-main);">99.9%</div>
+                            <div style="font-size:10px;color:var(--lt-text-sub);margin-top:3px;">听歌合拍默契</div>
+                        </div>
+                    </div>
+
+                    <!-- 最底部：设为特别关注 & 删除该好友（安全不误触！） -->
+                    <div style="margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <button type="button" class="${fd.isSpecial ? "lt25-btn-slate" : "lt25-btn-soft"}" id="lt25-toggle-special-btn" style="height:38px!important;border-radius:10px!important;font-size:12px!important;">
+                            ${ICO.star}<span>${fd.isSpecial ? "已设为特别关注" : "设为特别关注"}</span>
+                        </button>
+                        <button type="button" class="lt25-btn-soft" id="lt25-delete-friend-btn" style="height:38px!important;border-radius:10px!important;font-size:12px!important;color:#D6455D!important;">
+                            <span>删除该好友</span>
+                        </button>
                     </div>
                 `;
-            }).join("");
-
-            const subTab = cfg.profileSubTab || "playlists";
-            let subTabBodyHtml = "";
-
-            if (subTab === "playlists") {
-                const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
-                    <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--lt-border);cursor:pointer;">
-                        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                            <img class="lt24-track-cov" src="${cleanImageUrl(p.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
-                            <div style="min-width:0;flex:1;">
-                                <div style="font-size:12.5px;font-weight:600;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
-                                <div style="font-size:10.5px;color:var(--lt-text-sub);margin-top:2px;">${p.count} 首曲目 · 点击全量载入</div>
-                            </div>
-                        </div>
-                        <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);background:var(--lt-bg-sub);border:1px solid var(--lt-border);padding:3px 9px;border-radius:6px;flex-shrink:0;">载入</span>
-                    </div>
-                `).join("");
-                subTabBodyHtml = userPls
-                    ? `<div style="display:flex;flex-direction:column;">${userPls}</div>`
-                    : `<div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:16px;text-align:center;font-size:11.5px;color:var(--lt-text-sub);">切到右侧「房间与绑定」输入网易云 UID，你的所有收藏歌单都会展示在这里</div>`;
-            } else if (subTab === "room") {
-                subTabBodyHtml = `
-                    <div style="display:flex;flex-direction:column;gap:12px;">
-                        <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;">
-                                <span style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">双人跨手机联机房间</span>
-                                <div style="display:flex;align-items:center;gap:5px;">
-                                    <span class="lt24-presence-dot ${pInfo.dotClass}"></span>
-                                    <span class="lt24-presence-txt" style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);">${pInfo.label}</span>
-                                </div>
-                            </div>
-                            <div style="font-size:10.5px;color:var(--lt-text-sub);">${roomBannerMsg.replace(/</g, "&lt;")}</div>
-                            <div style="display:flex;gap:6px;">
-                                <input type="text" id="lt24-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:74px;height:34px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--lt-text-main);outline:none;" />
-                                <button type="button" class="lt24-btn-slate" id="lt24-btn-enter" style="flex:1;">
-                                    ${roomState === "connected" ? `已连线 (${friendProfile.name})` : "进入房间"}
-                                </button>
-                                <button type="button" class="lt24-btn-soft" id="lt24-btn-exit-room" style="height:34px!important;border-radius:8px!important;padding:0 11px!important;">
-                                    ${roomState === "idle" ? "✓ 已退出" : "退出房间"}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-                            <div style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">绑定网易云 UID / 导入歌单</div>
-                            <div style="display:flex;gap:6px;">
-                                <input type="text" id="lt24-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:34px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;padding:0 10px;font-size:11.5px;color:var(--lt-text-main);outline:none;" />
-                                <button type="button" class="lt24-btn-slate" id="lt24-ne-sync-btn">同步</button>
-                            </div>
-                            <div style="display:flex;gap:6px;">
-                                <input type="password" id="lt24-vip-ck" value="${(cfg.vipCookie || "").replace(/"/g, "&quot;")}" placeholder="可选：粘贴黑胶VIP Cookie (MUSIC_U)" style="flex:1;height:32px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;padding:0 10px;font-size:11px;color:var(--lt-text-main);outline:none;" />
-                                <button type="button" class="lt24-btn-soft" id="lt24-ck-save-btn" style="border-radius:8px!important;">保存VIP</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (subTab === "theme") {
-                const themeSwatchesHtml = Object.keys(THEMES).map((k) => {
-                    const tObj = THEMES[k], isAct = (cfg.themeKey || "snow") === k && !cfg.customBubbleColor;
+            } else {
+                // 展示我的主页（干净无 × 的好友圆头像圈，特别关注带 ★ 角标排最前）
+                const igCirclesHtml = savedFriends.map((f, fIdx) => {
+                    const isOn = (f.name === friendProfile.name) && (friendPresence !== "offline");
                     return `
-                        <div data-tkey="${k}" style="background:var(--lt-bg-sub);border:${isAct ? "1.5px solid var(--lt-accent-bg)" : "1px solid var(--lt-border)"};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
-                            <span style="width:20px;height:20px;border-radius:50%;background:${tObj.dot};border:1px solid var(--lt-border);"></span>
-                            <span style="font-size:9.5px;font-weight:${isAct ? "700" : "500"};color:var(--lt-text-main);">${tObj.name}</span>
+                        <div class="lt25-story-item" data-openfidx="${fIdx}" title="点击查看「${f.name}」的主页">
+                            <div class="lt25-story-ring ${isOn ? "online" : (f.isSpecial ? "special" : "")}">
+                                <img class="lt25-ava-img" src="${cleanImageUrl(f.ava, "friend")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:49px!important;height:49px!important;min-width:49px!important;min-height:49px!important;" />
+                                ${f.isSpecial
+                                    ? `<span class="lt25-star-badge">★</span>`
+                                    : `<span class="lt25-presence-dot ${isOn ? "online" : ""}" style="position:absolute!important;right:1px!important;bottom:1px!important;z-index:10!important;border:1.5px solid #FFF!important;width:10px!important;height:10px!important;"></span>`
+                                }
+                            </div>
+                            <span style="font-size:10.5px;font-weight:${f.isSpecial ? "700" : "600"};color:var(--lt-text-main);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name.replace(/</g, "&lt;")}</span>
                         </div>
                     `;
                 }).join("");
 
-                subTabBodyHtml = `
-                    <div style="display:flex;flex-direction:column;gap:12px;">
-                        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${themeSwatchesHtml}</div>
-                        <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            <div>
-                                <div style="font-size:12px;font-weight:700;color:var(--lt-text-main);">自定义主题色 & 聊天气泡色</div>
-                                <div style="font-size:10px;color:var(--lt-text-sub);margin-top:2px;">点击右侧色块可自由调配你喜欢的颜色</div>
+                const subTab = cfg.profileSubTab || "playlists";
+                let subTabBodyHtml = "";
+
+                if (subTab === "playlists") {
+                    const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
+                        <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--lt-border);cursor:pointer;">
+                            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                                <img class="lt25-track-cov" src="${cleanImageUrl(p.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:12.5px;font-weight:600;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
+                                    <div style="font-size:10.5px;color:var(--lt-text-sub);margin-top:2px;">${p.count} 首曲目 · 点击全量载入</div>
+                                </div>
                             </div>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <input type="color" id="lt24-custom-color-picker" value="${cfg.customBubbleColor || "#5A6575"}" style="width:32px;height:32px;border:1px solid var(--lt-border);border-radius:8px;background:transparent;cursor:pointer;padding:0;" />
-                                <span class="lt24-btn-soft" id="lt24-reset-color-btn" style="height:28px!important;font-size:10.5px!important;">恢复默认</span>
+                            <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);background:var(--lt-bg-sub);border:1px solid var(--lt-border);padding:3px 9px;border-radius:6px;flex-shrink:0;">载入</span>
+                        </div>
+                    `).join("");
+                    subTabBodyHtml = userPls
+                        ? `<div style="display:flex;flex-direction:column;">${userPls}</div>`
+                        : `<div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:16px;text-align:center;font-size:11.5px;color:var(--lt-text-sub);">切到右侧「房间与绑定」输入网易云 UID，你的所有收藏歌单都会展示在这里</div>`;
+                } else if (subTab === "room") {
+                    subTabBodyHtml = `
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">双人跨手机联机房间</span>
+                                    <div style="display:flex;align-items:center;gap:5px;">
+                                        <span class="lt25-presence-dot ${pInfo.dotClass}"></span>
+                                        <span class="lt25-presence-txt" style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);">${pInfo.label}</span>
+                                    </div>
+                                </div>
+                                <div style="font-size:10.5px;color:var(--lt-text-sub);">${roomBannerMsg.replace(/</g, "&lt;")}</div>
+                                <div style="display:flex;gap:6px;">
+                                    <input type="text" id="lt25-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:74px;height:34px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--lt-text-main);outline:none;" />
+                                    <button type="button" class="lt25-btn-slate" id="lt25-btn-enter" style="flex:1;">
+                                        ${roomState === "connected" ? `已连线 (${friendProfile.name})` : "进入房间"}
+                                    </button>
+                                    <button type="button" class="lt25-btn-soft" id="lt25-btn-exit-room" style="height:34px!important;border-radius:8px!important;padding:0 11px!important;">
+                                        ${roomState === "idle" ? "✓ 已退出" : "退出房间"}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                                <div style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">绑定网易云 UID / 导入歌单</div>
+                                <div style="display:flex;gap:6px;">
+                                    <input type="text" id="lt25-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:34px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;padding:0 10px;font-size:11.5px;color:var(--lt-text-main);outline:none;" />
+                                    <button type="button" class="lt25-btn-slate" id="lt25-ne-sync-btn">同步</button>
+                                </div>
+                                <div style="display:flex;gap:6px;">
+                                    <input type="password" id="lt25-vip-ck" value="${(cfg.vipCookie || "").replace(/"/g, "&quot;")}" placeholder="可选：粘贴黑胶VIP Cookie (MUSIC_U)" style="flex:1;height:32px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;padding:0 10px;font-size:11px;color:var(--lt-text-main);outline:none;" />
+                                    <button type="button" class="lt25-btn-soft" id="lt25-ck-save-btn" style="border-radius:8px!important;">保存VIP</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (subTab === "theme") {
+                    const themeSwatchesHtml = Object.keys(THEMES).map((k) => {
+                        const tObj = THEMES[k], isAct = (cfg.themeKey || "snow") === k && !cfg.customBubbleColor;
+                        return `
+                            <div data-tkey="${k}" style="background:var(--lt-bg-sub);border:${isAct ? "1.5px solid var(--lt-accent-bg)" : "1px solid var(--lt-border)"};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
+                                <span style="width:20px;height:20px;border-radius:50%;background:${tObj.dot};border:1px solid var(--lt-border);"></span>
+                                <span style="font-size:9.5px;font-weight:${isAct ? "700" : "500"};color:var(--lt-text-main);">${tObj.name}</span>
+                            </div>
+                        `;
+                    }).join("");
+
+                    subTabBodyHtml = `
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${themeSwatchesHtml}</div>
+                            <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                <div>
+                                    <div style="font-size:12px;font-weight:700;color:var(--lt-text-main);">自定义主题色 & 聊天气泡色</div>
+                                    <div style="font-size:10px;color:var(--lt-text-sub);margin-top:2px;">点击右侧色块可自由调配你喜欢的颜色</div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <input type="color" id="lt25-custom-color-picker" value="${cfg.customBubbleColor || "#5A6575"}" style="width:32px;height:32px;border:1px solid var(--lt-border);border-radius:8px;background:transparent;cursor:pointer;padding:0;" />
+                                    <span class="lt25-btn-soft" id="lt25-reset-color-btn" style="height:28px!important;font-size:10.5px!important;">恢复默认</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                pageContentHtml = `
+                    <div class="lt25-x-hero">
+                        <label title="点击从相册更换主页顶部背景图" style="display:block;cursor:pointer;">
+                            <img class="lt25-x-banner" src="${bannerSrc}" referrerpolicy="no-referrer" />
+                            <input type="file" id="lt25-banner-file-inp" accept="image/*" style="display:none;" />
+                        </label>
+                        <label class="lt25-x-ava-wrap" title="点击从相册上传 600P 超清头像">
+                            <img class="lt25-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:100%!important;height:100%!important;border:1px solid var(--lt-border)!important;" />
+                            <input type="file" id="lt25-ava-file-inp" accept="image/*" style="display:none;" />
+                        </label>
+                        <div class="lt25-x-actions">
+                            <label class="lt25-btn-soft" style="cursor:pointer;">
+                                <span>换超清头像</span>
+                                <input type="file" id="lt25-ava-file-inp2" accept="image/*" style="display:none;" />
+                            </label>
+                            <button type="button" class="lt25-btn-soft" id="lt25-edit-prof">编辑资料</button>
+                        </div>
+                    </div>
+
+                    <div style="padding:0 4px 10px 4px;border-bottom:1px solid var(--lt-border);">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="font-size:17px;font-weight:800;color:var(--lt-text-main);">${me.name.replace(/</g, "&lt;")}</span>
+                            <span style="font-size:9px;font-weight:700;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-sub);padding:1.5px 6px;border-radius:99px;">VINYL VIP</span>
+                        </div>
+                        <div style="font-size:11.5px;color:var(--lt-text-sub);margin-top:1px;">@${(cfg.profileHandle || "sumoul_fm").replace(/</g, "&lt;")} · 房间 ${cfg.roomCode}</div>
+                        <div style="font-size:12.5px;color:var(--lt-text-main);margin-top:8px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
+                        <div style="display:flex;align-items:center;gap:16px;margin-top:10px;font-size:11.5px;color:var(--lt-text-sub);">
+                            <span id="lt25-edit-dur" style="cursor:pointer;"><b class="lt25-live-dur" style="color:var(--lt-text-main);font-weight:800;">${formatListenDurationCN(liveTotalSeconds)}</b> 共听时长 ✎</span>
+                            <span><b style="color:var(--lt-text-main);font-weight:800;">${list.length}</b> 曲库</span>
+                            <span><b style="color:var(--lt-text-main);font-weight:800;">${savedFriends.length}</b> 共听好友</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;padding:0 2px;">
+                            <span style="font-size:11.5px;font-weight:700;color:var(--lt-text-main);">共听好友圈 · FRIENDS (点击头像进入对方主页)</span>
+                            <span style="font-size:10px;color:var(--lt-text-sub);">${pInfo.label}</span>
+                        </div>
+                        <div class="lt25-ig-stories">
+                            ${igCirclesHtml}
+                            <div class="lt25-story-item" id="lt25-add-friend-manual">
+                                <div class="lt25-story-ring" style="border-style:dashed!important;background:var(--lt-bg-sub)!important;color:var(--lt-text-sub)!important;">
+                                    ${ICO.plus}
+                                </div>
+                                <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-sub);">添加好友</span>
                             </div>
                         </div>
                     </div>
+
+                    <div class="lt25-prof-tabs">
+                        <div class="lt25-ptab ${subTab === "playlists" ? "on" : ""}" data-ptab="playlists">收藏歌单</div>
+                        <div class="lt25-ptab ${subTab === "room" ? "on" : ""}" data-ptab="room">房间与绑定</div>
+                        <div class="lt25-ptab ${subTab === "theme" ? "on" : ""}" data-ptab="theme">主题与调色</div>
+                    </div>
+
+                    ${subTabBodyHtml}
                 `;
             }
-
-            pageContentHtml = `
-                <div class="lt24-x-hero">
-                    <label title="点击从相册更换主页顶部背景图" style="display:block;cursor:pointer;">
-                        <img class="lt24-x-banner" src="${bannerSrc}" referrerpolicy="no-referrer" />
-                        <input type="file" id="lt24-banner-file-inp" accept="image/*" style="display:none;" />
-                    </label>
-                    <label class="lt24-x-ava-wrap" title="点击从相册上传 600P 超清头像">
-                        <img class="lt24-ava-img" src="${me.ava}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'me')" style="width:100%!important;height:100%!important;border:1px solid var(--lt-border)!important;" />
-                        <input type="file" id="lt24-ava-file-inp" accept="image/*" style="display:none;" />
-                    </label>
-                    <div class="lt24-x-actions">
-                        <label class="lt24-btn-soft" style="cursor:pointer;">
-                            <span>换超清头像</span>
-                            <input type="file" id="lt24-ava-file-inp2" accept="image/*" style="display:none;" />
-                        </label>
-                        <button type="button" class="lt24-btn-soft" id="lt24-edit-prof">编辑资料</button>
-                    </div>
-                </div>
-
-                <div style="padding:0 4px 10px 4px;border-bottom:1px solid var(--lt-border);">
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:17px;font-weight:800;color:var(--lt-text-main);">${me.name.replace(/</g, "&lt;")}</span>
-                        <span style="font-size:9px;font-weight:700;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-sub);padding:1.5px 6px;border-radius:99px;">VINYL VIP</span>
-                    </div>
-                    <div style="font-size:11.5px;color:var(--lt-text-sub);margin-top:1px;">@${(cfg.profileHandle || "sumoul_fm").replace(/</g, "&lt;")} · 房间 ${cfg.roomCode}</div>
-                    <div style="font-size:12.5px;color:var(--lt-text-main);margin-top:8px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
-                    <div style="display:flex;align-items:center;gap:16px;margin-top:10px;font-size:11.5px;color:var(--lt-text-sub);">
-                        <span id="lt24-edit-dur" style="cursor:pointer;"><b class="lt24-live-dur" style="color:var(--lt-text-main);font-weight:800;">${formatListenDurationCN(liveTotalSeconds)}</b> 共听时长 ✎</span>
-                        <span><b style="color:var(--lt-text-main);font-weight:800;">${list.length}</b> 曲库</span>
-                        <span><b style="color:var(--lt-text-main);font-weight:800;">${savedFriends.length}</b> 共听好友</span>
-                    </div>
-                </div>
-
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;padding:0 2px;">
-                        <span style="font-size:11.5px;font-weight:700;color:var(--lt-text-main);">共听好友圈 (轻触呼叫 · 长按或点×删除)</span>
-                        <span style="font-size:10px;color:var(--lt-text-sub);">${pInfo.label}</span>
-                    </div>
-                    <div class="lt24-ig-stories">
-                        ${igCirclesHtml}
-                        <div class="lt24-story-item" id="lt24-add-friend-manual">
-                            <div class="lt24-story-ring" style="border-style:dashed!important;background:var(--lt-bg-sub)!important;color:var(--lt-text-sub)!important;">
-                                ${ICO.plus}
-                            </div>
-                            <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-sub);">添加好友</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lt24-prof-tabs">
-                    <div class="lt24-ptab ${subTab === "playlists" ? "on" : ""}" data-ptab="playlists">收藏歌单</div>
-                    <div class="lt24-ptab ${subTab === "room" ? "on" : ""}" data-ptab="room">房间与绑定</div>
-                    <div class="lt24-ptab ${subTab === "theme" ? "on" : ""}" data-ptab="theme">主题与调色</div>
-                </div>
-
-                ${subTabBodyHtml}
-            `;
         }
 
-        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: "个人主页" };
+        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: (letselectedFriendDetail ? `${letselectedFriendDetail.name} 的主页` : "个人主页") };
         const curPct = (audio.duration && audio.currentTime) ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0;
 
         overlay.innerHTML = `
-            <div class="lt24-app">
-                <div class="lt24-header-wrap">
-                    <div class="lt24-pull-pill" id="lt24-pull-close" title="点击收起"></div>
-                    <div class="lt24-header">
-                        <div class="lt24-back-btn" id="lt24-btn-close">
+            <div class="lt25-app">
+                <div class="lt25-header-wrap">
+                    <div class="lt25-pull-pill" id="lt25-pull-close" title="点击收起"></div>
+                    <div class="lt25-header">
+                        <div class="lt25-back-btn" id="lt25-btn-close">
                             ${ICO.back}<span>收起</span>
                         </div>
-                        <div class="lt24-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
-                        <div class="lt24-quit-btn" id="lt24-top-quit">
+                        <div class="lt25-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
+                        <div class="lt25-quit-btn" id="lt25-top-quit">
                             ${ICO.power}<span>关浮窗</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="lt24-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">
+                <div class="lt25-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">
                     ${pageContentHtml}
                 </div>
 
-                <!-- 3. 韩国 Melon 极简一线式播放底栏（告别臃肿双层灰盒！） -->
-                <div class="lt24-footer">
-                    <div class="lt24-sleek-bar">
-                        <div class="lt24-sb-left" id="lt24-bar-go-duo">
-                            <img class="lt24-sb-cov" src="${song.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
+                <div class="lt25-footer">
+                    <div class="lt25-sleek-bar">
+                        <div class="lt25-sb-left" id="lt25-bar-go-duo">
+                            <img class="lt25-sb-cov" src="${song.cover}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;gap:5px;">
                                     <span style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</span>
@@ -1649,31 +1674,30 @@
                             </div>
                         </div>
 
-                        <div class="lt24-sb-controls">
-                            <span class="lt24-sb-ico sub" id="lt24-bar-mode-btn" title="${curModeObj.full}">${curModeObj.ico}</span>
-                            <span class="lt24-sb-ico sub" id="lt24-bar-unlock-vip" title="点击换源解锁">${ICO.refresh}</span>
-                            <span class="lt24-sb-ico" id="lt24-btn-prev">${ICO.prev}</span>
-                            <span class="lt24-sb-ico" id="lt24-btn-play">${isPlaying ? ICO.pause : ICO.play}</span>
-                            <span class="lt24-sb-ico" id="lt24-btn-next">${ICO.next}</span>
+                        <div class="lt25-sb-controls">
+                            <span class="lt25-sb-ico sub" id="lt25-bar-mode-btn" title="${curModeObj.full}">${curModeObj.ico}</span>
+                            <span class="lt25-sb-ico sub" id="lt25-bar-unlock-vip" title="点击换源解锁">${ICO.refresh}</span>
+                            <span class="lt25-sb-ico" id="lt25-btn-prev">${ICO.prev}</span>
+                            <span class="lt25-sb-ico" id="lt25-btn-play">${isPlaying ? ICO.pause : ICO.play}</span>
+                            <span class="lt25-sb-ico" id="lt25-btn-next">${ICO.next}</span>
                         </div>
 
-                        <!-- 贴在播放栏底沿的 2px 无感极细进度线 -->
-                        <div class="lt24-hairline-fill" id="lt24-prog-fill" style="width:${curPct}%;"></div>
-                        <input type="range" class="lt24-hairline-prog" id="lt24-prog" min="0" max="100" value="${curPct}" />
+                        <div class="lt25-hairline-fill" id="lt25-prog-fill" style="width:${curPct}%;"></div>
+                        <input type="range" class="lt25-hairline-prog" id="lt25-prog" min="0" max="100" value="${curPct}" />
                     </div>
 
-                    <div class="lt24-tabbar">
-                        <div class="lt24-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
+                    <div class="lt25-tabbar">
+                        <div class="lt25-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
                             ${ICO.navHome}<span>首页推荐</span>
                         </div>
-                        <div class="lt24-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
+                        <div class="lt25-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
                             ${ICO.navDuo}<span>一起听</span>
-                            ${unreadChatCount > 0 ? `<span class="lt24-tab-badge">${unreadChatCount}</span>` : ""}
+                            ${unreadChatCount > 0 ? `<span class="lt25-tab-badge">${unreadChatCount}</span>` : ""}
                         </div>
-                        <div class="lt24-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
+                        <div class="lt25-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
                             ${ICO.navList}<span>歌单(${list.length})</span>
                         </div>
-                        <div class="lt24-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
+                        <div class="lt25-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
                             ${ICO.navUser}<span>个人主页</span>
                         </div>
                     </div>
@@ -1682,13 +1706,14 @@
         `;
 
         // 事件绑定
-        doc.getElementById("lt24-btn-close").onclick = () => overlay.classList.remove("open");
-        doc.getElementById("lt24-pull-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("lt25-btn-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("lt25-pull-close").onclick = () => overlay.classList.remove("open");
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
-        doc.getElementById("lt24-top-quit").onclick = (e) => { e.stopPropagation(); exitListenRoom(true); };
+        doc.getElementById("lt25-top-quit").onclick = (e) => { e.stopPropagation(); exitListenRoom(true); };
 
         const switchMainPage = (p) => {
             const c = loadCfg(); c.mainPage = p;
+            letselectedFriendDetail = null;
             if (p === "duo") unreadChatCount = 0;
             saveCfg(c); updateMiniIsland(); renderApp();
         };
@@ -1697,19 +1722,19 @@
             pt.onclick = () => { const c = loadCfg(); c.profileSubTab = pt.getAttribute("data-ptab"); saveCfg(c); renderApp(); };
         });
 
-        doc.getElementById("lt24-bar-go-duo").onclick = () => switchMainPage("duo");
-        doc.getElementById("lt24-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
-        doc.getElementById("lt24-go-lib")?.addEventListener("click", () => switchMainPage("library"));
+        doc.getElementById("lt25-bar-go-duo").onclick = () => switchMainPage("duo");
+        doc.getElementById("lt25-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
+        doc.getElementById("lt25-go-lib")?.addEventListener("click", () => switchMainPage("library"));
 
-        doc.getElementById("lt24-bar-mode-btn").onclick = (e) => { e.stopPropagation(); cyclePlayMode(); };
-        doc.getElementById("lt24-bar-unlock-vip").onclick = (e) => { e.stopPropagation(); unlockVipSongStream(getCurrentSong(), true, true); };
-        doc.getElementById("lt24-batch-unlock-btn")?.addEventListener("click", startBatchUnlockAllPlaylist);
+        doc.getElementById("lt25-bar-mode-btn").onclick = (e) => { e.stopPropagation(); cyclePlayMode(); };
+        doc.getElementById("lt25-bar-unlock-vip").onclick = (e) => { e.stopPropagation(); unlockVipSongStream(getCurrentSong(), true, true); };
+        doc.getElementById("lt25-batch-unlock-btn")?.addEventListener("click", startBatchUnlockAllPlaylist);
 
-        doc.getElementById("lt24-btn-play").onclick = togglePlay;
-        doc.getElementById("lt24-btn-prev").onclick = () => stepNextSong(-1, true);
-        doc.getElementById("lt24-btn-next").onclick = () => stepNextSong(1, true);
+        doc.getElementById("lt25-btn-play").onclick = togglePlay;
+        doc.getElementById("lt25-btn-prev").onclick = () => stepNextSong(-1, true);
+        doc.getElementById("lt25-btn-next").onclick = () => stepNextSong(1, true);
 
-        const prog = doc.getElementById("lt24-prog");
+        const prog = doc.getElementById("lt25-prog");
         if (prog) {
             prog.onchange = (e) => {
                 if (audio.duration) {
@@ -1731,11 +1756,11 @@
                 showSimpleNotice("✓ 已更新 600P 超清头像并同步给好友");
             }
         };
-        doc.getElementById("lt24-duo-ava-inp")?.addEventListener("change", handleAvatarFileSelect);
-        doc.getElementById("lt24-ava-file-inp")?.addEventListener("change", handleAvatarFileSelect);
-        doc.getElementById("lt24-ava-file-inp2")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt25-duo-ava-inp")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt25-ava-file-inp")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt25-ava-file-inp2")?.addEventListener("change", handleAvatarFileSelect);
 
-        doc.getElementById("lt24-banner-file-inp")?.addEventListener("change", (e) => {
+        doc.getElementById("lt25-banner-file-inp")?.addEventListener("change", (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
             const reader = new FileReader();
@@ -1755,12 +1780,12 @@
         });
 
         const triggerHomeSearch = () => {
-            const kw = (doc.getElementById("lt24-home-search")?.value || "").trim();
+            const kw = (doc.getElementById("lt25-home-search")?.value || "").trim();
             if (kw) performMultiSourceSearch(kw);
         };
-        doc.getElementById("lt24-home-search-btn")?.addEventListener("click", triggerHomeSearch);
-        doc.getElementById("lt24-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") triggerHomeSearch(); });
-        doc.getElementById("lt24-close-search")?.addEventListener("click", () => { searchResultsList = []; lastSearchKeyword = ""; renderApp(); });
+        doc.getElementById("lt25-home-search-btn")?.addEventListener("click", triggerHomeSearch);
+        doc.getElementById("lt25-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") triggerHomeSearch(); });
+        doc.getElementById("lt25-close-search")?.addEventListener("click", () => { searchResultsList = []; lastSearchKeyword = ""; renderApp(); });
 
         overlay.querySelectorAll("[data-searchidx]").forEach((row) => {
             row.onclick = () => {
@@ -1775,11 +1800,11 @@
             row.onclick = () => { const c = loadCfg(); c.curIdx = Number(row.getAttribute("data-sidx")); saveCfg(c); playCurrentSong(true); };
         });
 
-        doc.getElementById("lt24-toggle-lyric")?.addEventListener("click", () => {
+        doc.getElementById("lt25-toggle-lyric")?.addEventListener("click", () => {
             const c = loadCfg(); c.duoSubTab = c.duoSubTab === "lyric" ? "chat" : "lyric"; saveCfg(c); renderApp();
         });
-        doc.getElementById("lt24-duo-leave-btn")?.addEventListener("click", (e) => { e.stopPropagation(); exitListenRoom(false); });
-        doc.getElementById("lt24-btn-exit-room")?.addEventListener("click", (e) => { e.stopPropagation(); exitListenRoom(false); });
+        doc.getElementById("lt25-duo-leave-btn")?.addEventListener("click", (e) => { e.stopPropagation(); exitListenRoom(false); });
+        doc.getElementById("lt25-btn-exit-room")?.addEventListener("click", (e) => { e.stopPropagation(); exitListenRoom(false); });
 
         const sendChatMessage = (textVal) => {
             const txt = String(textVal || "").trim();
@@ -1787,7 +1812,7 @@
             pushChatBubble("me", txt, me.name, me.ava);
             publishToRoom({ type: "CHAT", profile: getMyProfile(true), visibility: doc.hidden ? "away" : "online", text: txt });
         };
-        const chatInp = doc.getElementById("lt24-chat-inp"), chatSendBtn = doc.getElementById("lt24-chat-send");
+        const chatInp = doc.getElementById("lt25-chat-inp"), chatSendBtn = doc.getElementById("lt25-chat-send");
         if (chatSendBtn && chatInp) {
             chatSendBtn.onclick = () => { sendChatMessage(chatInp.value); chatInp.value = ""; };
             chatInp.onkeydown = (e) => { if (e.key === "Enter") { sendChatMessage(chatInp.value); chatInp.value = ""; } };
@@ -1801,68 +1826,75 @@
             pushChatBubble("sys", `你隔空拍了拍「${friendProfile.name}」的右耳塞`);
             publishToRoom({ type: "NUDGE", profile: getMyProfile(true), visibility: doc.hidden ? "away" : "online" });
         };
-        doc.getElementById("lt24-act-nudge")?.addEventListener("click", doNudge);
-        doc.getElementById("lt24-btn-nudge2")?.addEventListener("click", doNudge);
+        doc.getElementById("lt25-act-nudge")?.addEventListener("click", doNudge);
+        doc.getElementById("lt25-btn-nudge2")?.addEventListener("click", doNudge);
 
-        const chatBox = doc.getElementById("lt24-chat-list");
+        const chatBox = doc.getElementById("lt25-chat-list");
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
 
-        const libFilter = doc.getElementById("lt24-lib-filter");
+        const libFilter = doc.getElementById("lt25-lib-filter");
         if (libFilter) {
             libFilter.oninput = (e) => {
                 playlistFilterKw = e.target.value; renderApp();
-                const ni = doc.getElementById("lt24-lib-filter");
+                const ni = doc.getElementById("lt25-lib-filter");
                 if (ni) { ni.focus(); ni.setSelectionRange(playlistFilterKw.length, playlistFilterKw.length); }
             };
         }
-        doc.getElementById("lt24-lib-global-search")?.addEventListener("click", () => {
-            const kw = (doc.getElementById("lt24-lib-filter")?.value || "").trim();
+        doc.getElementById("lt25-lib-global-search")?.addEventListener("click", () => {
+            const kw = (doc.getElementById("lt25-lib-filter")?.value || "").trim();
             if (kw) { const c = loadCfg(); c.mainPage = "home"; saveCfg(c); performMultiSourceSearch(kw); }
         });
 
-        // 🔥 个人主页好友圈：支持【长按 0.5 秒删除】+【点右上角 × 删除】+【轻触呼叫】
-        overlay.querySelectorAll("[data-delfname]").forEach((delBtn) => {
-            delBtn.onclick = (e) => {
-                e.stopPropagation();
-                deleteFriendByName(delBtn.getAttribute("data-delfname"));
-            };
-        });
-
-        overlay.querySelectorAll("[data-froom]").forEach((fCard) => {
-            let lpTimer = null;
-            let longPressed = false;
-            const targetName = fCard.getAttribute("data-fname") || "好友";
-
-            const startPress = () => {
-                longPressed = false;
-                if (lpTimer) clearTimeout(lpTimer);
-                lpTimer = setTimeout(() => {
-                    longPressed = true;
-                    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
-                    deleteFriendByName(targetName);
-                }, 520);
-            };
-            const cancelPress = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
-
-            fCard.addEventListener("touchstart", startPress, { passive: true });
-            fCard.addEventListener("touchend", cancelPress);
-            fCard.addEventListener("touchmove", cancelPress, { passive: true });
-            fCard.addEventListener("mousedown", startPress);
-            fCard.addEventListener("mouseup", cancelPress);
-            fCard.addEventListener("mouseleave", cancelPress);
-
+        // 🔥 点击好友圆头像 ➔ 进入「对方的主页」；在对方主页底部可设特别关注或删除该好友！
+        overlay.querySelectorAll("[data-openfidx]").forEach((fCard) => {
             fCard.onclick = () => {
-                if (longPressed) return;
-                const targetRoom = fCard.getAttribute("data-froom") || "0520";
-                const targetAva = cleanImageUrl(fCard.getAttribute("data-fava"), "friend");
-                friendProfile = { name: targetName, ava: targetAva, online: friendProfile.online };
-                const c = loadCfg(); c.roomCode = targetRoom; c.savedFriendProfile = friendProfile; c.mainPage = "duo"; saveCfg(c);
-                pushChatBubble("sys", `🔔 已向「${targetName}」(房间 ${targetRoom}) 发送一起听歌呼叫邀请…`);
-                enterCloudRoom(targetRoom, false, true);
+                const savedList = getSavedFriends();
+                if (friendProfile.name && friendProfile.name !== "未连线好友" && friendProfile.name !== "等待好友" && !savedList.some((f) => f.name === friendProfile.name)) {
+                    savedList.unshift({ name: friendProfile.name, ava: friendProfile.ava, roomCode: cfg.roomCode, isSpecial: false });
+                }
+                const picked = savedList[Number(fCard.getAttribute("data-openfidx"))];
+                if (picked) {
+                    letselectedFriendDetail = picked;
+                    renderApp();
+                }
             };
         });
 
-        doc.getElementById("lt24-add-friend-manual")?.addEventListener("click", () => {
+        doc.getElementById("lt25-back-my-prof")?.addEventListener("click", () => {
+            letselectedFriendDetail = null;
+            renderApp();
+        });
+
+        doc.getElementById("lt25-call-this-friend")?.addEventListener("click", () => {
+            if (!letselectedFriendDetail) return;
+            const fd = letselectedFriendDetail;
+            friendProfile = { name: fd.name, ava: cleanImageUrl(fd.ava, "friend"), online: friendProfile.online };
+            const c = loadCfg(); c.roomCode = fd.roomCode || "0520"; c.savedFriendProfile = friendProfile; c.mainPage = "duo"; saveCfg(c);
+            letselectedFriendDetail = null;
+            pushChatBubble("sys", `🔔 已向「${fd.name}」(房间 ${c.roomCode}) 发送一起听歌呼叫邀请…`);
+            enterCloudRoom(c.roomCode, false, true);
+        });
+
+        doc.getElementById("lt25-edit-friend-info")?.addEventListener("click", () => {
+            if (!letselectedFriendDetail) return;
+            const fd = letselectedFriendDetail;
+            const newBio = prompt("修改这位好友的主页简介备注：", fd.bio || "与你共享同一副蓝牙耳机 · 默契满分");
+            const newAva = prompt("可选：粘贴好友的新头像直链（留空保持不变）：", "");
+            if (newBio !== null) fd.bio = newBio.trim();
+            if (newAva && newAva.trim().startsWith("http")) fd.ava = cleanImageUrl(newAva.trim(), "friend");
+            upsertFriendToHistory(fd, fd.roomCode);
+            renderApp();
+        });
+
+        doc.getElementById("lt25-toggle-special-btn")?.addEventListener("click", () => {
+            if (letselectedFriendDetail) toggleFriendSpecialFollow(letselectedFriendDetail.name);
+        });
+
+        doc.getElementById("lt25-delete-friend-btn")?.addEventListener("click", () => {
+            if (letselectedFriendDetail) deleteFriendByName(letselectedFriendDetail.name);
+        });
+
+        doc.getElementById("lt25-add-friend-manual")?.addEventListener("click", () => {
             const rCode = prompt("输入和好友约定的专属房间号（如 0520）：", cfg.roomCode || "0520");
             if (!rCode) return;
             const fName = prompt("给这位共听好友填个名字：", "闺蜜") || "好友";
@@ -1880,14 +1912,14 @@
                 }
             };
         });
-        doc.getElementById("lt24-custom-color-picker")?.addEventListener("input", (e) => {
+        doc.getElementById("lt25-custom-color-picker")?.addEventListener("input", (e) => {
             const c = loadCfg(); c.customBubbleColor = e.target.value; saveCfg(c); applyThemeVariables(c);
         });
-        doc.getElementById("lt24-reset-color-btn")?.addEventListener("click", () => {
+        doc.getElementById("lt25-reset-color-btn")?.addEventListener("click", () => {
             const c = loadCfg(); c.customBubbleColor = ""; saveCfg(c); applyThemeVariables(c); renderApp();
         });
 
-        doc.getElementById("lt24-edit-prof")?.addEventListener("click", () => {
+        doc.getElementById("lt25-edit-prof")?.addEventListener("click", () => {
             const c = loadCfg();
             const n = prompt("修改你的音乐主页昵称：", me.name);
             const h = prompt("修改你的专属 @ID：", c.profileHandle || "sumoul_fm");
@@ -1898,7 +1930,7 @@
             saveCfg(c); publishToRoom({ type: "HELLO", profile: getMyProfile(true), visibility: doc.hidden ? "away" : "online" });
             renderApp();
         });
-        doc.getElementById("lt24-edit-dur")?.addEventListener("click", () => {
+        doc.getElementById("lt25-edit-dur")?.addEventListener("click", () => {
             const c = loadCfg(), curMin = Math.round(liveTotalSeconds / 60);
             const inp = prompt("修改共同听歌累计分钟数：", String(curMin));
             if (inp !== null && !isNaN(Number(inp))) {
@@ -1906,18 +1938,18 @@
                 c.totalListenSeconds = liveTotalSeconds; saveCfg(c); renderApp();
             }
         });
-        doc.getElementById("lt24-btn-enter")?.addEventListener("click", () => {
-            enterCloudRoom(doc.getElementById("lt24-room-inp")?.value || "0520", false, false);
+        doc.getElementById("lt25-btn-enter")?.addEventListener("click", () => {
+            enterCloudRoom(doc.getElementById("lt25-room-inp")?.value || "0520", false, false);
         });
-        doc.getElementById("lt24-ne-sync-btn")?.addEventListener("click", () => {
-            const val = doc.getElementById("lt24-ne-inp")?.value || "";
+        doc.getElementById("lt25-ne-sync-btn")?.addEventListener("click", () => {
+            const val = doc.getElementById("lt25-ne-inp")?.value || "";
             if (val.includes("playlist")) {
                 const pid = extractNeteaseId(val);
                 if (pid) syncNeteasePlaylistById(pid, "网易云歌单");
             } else loginNeteaseByUid(val);
         });
-        doc.getElementById("lt24-ck-save-btn")?.addEventListener("click", () => {
-            const ck = (doc.getElementById("lt24-vip-ck")?.value || "").trim();
+        doc.getElementById("lt25-ck-save-btn")?.addEventListener("click", () => {
+            const ck = (doc.getElementById("lt25-vip-ck")?.value || "").trim();
             const c = loadCfg(); c.vipCookie = ck; saveCfg(c);
             statusSubText = ck ? "✓ 已保存黑胶 VIP 凭证，正在切换全曲…" : "已切换为跨平台无损全曲引擎";
             unlockVipSongStream(getCurrentSong(), true, false);
@@ -1928,7 +1960,7 @@
     }
 
     audio.addEventListener("timeupdate", () => {
-        const prog = doc.getElementById("lt24-prog"), fill = doc.getElementById("lt24-prog-fill");
+        const prog = doc.getElementById("lt25-prog"), fill = doc.getElementById("lt25-prog-fill");
         if (audio.duration) {
             const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
             if (prog) prog.value = String(pct);
@@ -1960,7 +1992,7 @@
         isDragging = false;
         if (hasMoved) {
             const r = miniIsland.getBoundingClientRect(), c = loadCfg();
-            c.islandLeft = Math.round(r.left); c.islandTop = Math.round(r.top); saveCfg(c);
+            c.islandLeft = Math.round(r.left); c.islandTop = Math.round(rect.top); saveCfg(c);
         } else openListenApp();
     }
 
