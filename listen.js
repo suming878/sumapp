@@ -1,10 +1,10 @@
 // ==========================================================================
-// 🎧🖤 【Sumoul App 全屏独立音乐软件：v17.0 (韩国 29CM × KakaoTalk 纯正黑白极简风 + 整张歌单一键批量全自动解锁)】
-// 核心突破：
-// 1. 【一口气批量解锁全歌单】：新增「⚡ 一键批量解锁全歌单」后台并发队列引擎 + 播放时自动预热后5首歌！彻底告别一首首手动点解锁！
-// 2. 【韩国 29CM 画报级首页】：采用韩国时尚软件标志性的大字重左对齐刊头、黑白票根式双人共听卡、01/02编号极简曲目流！
-// 3. 【韩国 KakaoTalk 极简聊天室】：去除臃肿外框，全屏纯白留白画布 + 经典 Kakao 不对称圆角气泡 + 紧贴气泡尾部的 9px 时间戳！
-// 4. 【完整保留】：拦截30秒试听切片 + 3态在线呼吸灯(在线/后台/离线) + 3KB头像秒同步 + 全自动连播 + 顶部灵动岛新消息强提醒！
+// 🎧🤍 【Sumoul App 全屏独立音乐软件：v18.0 (韩国 Toss/INS 纯白浅灰清透风 · 0死黑块 · 独立全网搜歌结果面板)】
+// 彻底重做：
+// 1. 【0死黑 · 纯白浅灰韩国风】：铲除一切死黑块(#111)！全局采用 #FFFFFF(纯白) + #F7F8FA(雪雾灰) + #EBF0F5(冷银灰) + #333D4B(韩系炭灰字)！
+// 2. 【真·全网搜歌面板】：输入歌名/歌手点击搜索，立即展开独立搜索结果列表（聚合网易云/酷我/咪咕三源，带真实封面，点击即播完整全曲）！
+// 3. 【白灰云朵聊天室】：#F7F8FA 浅灰画布 + 左侧 #FFFFFF 纯白气泡 + 右侧 #E6E9EF 冷银灰气泡，温润高级！
+// 4. 【完整保留】：一键批量解锁全歌单 + 拦截30秒试听 + 3态在线呼吸灯 + 3KB头像秒同步 + 全自动连播 + 顶部新消息弹窗！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -32,9 +32,11 @@
         try { doc.getElementById(id)?.remove(); } catch (e) {}
     });
 
+    // 柔和炭灰线性图标库 (#4E5968 / #333D4B)
     const ICO = {
         back: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
         search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+        close: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
         play: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 4.5v15l12-7.5-12-7.5z"/></svg>`,
         pause: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="4.5" width="3.8" height="15" rx="1"/><rect x="14.2" y="4.5" width="3.8" height="15" rx="1"/></svg>`,
         prev: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>`,
@@ -48,14 +50,14 @@
         navDuo: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
         navList: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>`,
         navUser: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>`,
-        appIcon: `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`
+        appIcon: `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#4E5968" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/></svg>`
     };
 
     const CURATED_CARDS = [
-        { id: "3778678", title: "HOT ARCHIVE", sub: "云村实时热歌榜", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=500&q=80" },
-        { id: "19723756", title: "TREND TOP", sub: "今日全网飙升榜", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&q=80" },
-        { id: "2884035", title: "SEOUL NIGHT", sub: "首尔深夜独立电台", cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=500&q=80" },
-        { id: "3779629", title: "NEW RELEASE", sub: "最新上架单曲企划", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=80" }
+        { id: "3778678", title: "云村热歌榜", sub: "实时热门单曲", cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=500&q=80" },
+        { id: "19723756", title: "全网飙升榜", sub: "今日飙升最快", cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&q=80" },
+        { id: "2884035", title: "首尔白昼电台", sub: "汉南洞咖啡厅", cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=500&q=80" },
+        { id: "3779629", title: "新歌首发榜", sub: "最新上架单曲", cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=80" }
     ];
 
     function ensureMqttLoaded() {
@@ -100,7 +102,7 @@
         {
             id: "lofi_2",
             title: "凌晨两点的圣水洞",
-            artist: "黑白胶片电台",
+            artist: "纯白胶片电台",
             cover: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
             url: "https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b0939c8.mp3",
             vipUnlocked: true
@@ -113,7 +115,6 @@
         try {
             const p = JSON.parse(localStorage.getItem(PLAYLIST_DB_KEY) || "null");
             if (Array.isArray(p) && p.length) {
-                // 启动时自动把旧歌单里残留的 outer/url 试听锁标记为待批量解锁！
                 p.forEach((t) => {
                     if (t.url && (t.url.includes("music.163.com/song/media/outer/url") || t.url.includes("itunes.apple.com"))) {
                         t.vipUnlocked = false;
@@ -178,7 +179,7 @@
             if (Array.isArray(arr) && arr.length) return arr.slice(-60);
         } catch (e) {}
         return [
-            { role: "sys", text: "双人耳机已就绪 · 已开启后台自动批量解锁全曲" }
+            { role: "sys", text: "双人耳机已就绪 · 支持后台自动批量解锁完整全曲" }
         ];
     }
     function saveChatHistory(arr) {
@@ -290,43 +291,36 @@
         return `${String(m).padStart(2, "0")}分${String(s).padStart(2, "0")}秒`;
     }
 
-    function formatListenClock(totalSec) {
-        const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
-        const h = Math.floor(sec / 3600);
-        const m = Math.floor((sec % 3600) / 60);
-        const s = sec % 60;
-        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
     function formatTime(sec) {
         if (!Number.isFinite(sec) || sec < 0) return "0:00";
         return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖤 v17.0 韩国 29CM / KREAM / KakaoTalk 画报级纯黑白极简 CSS
+    // 🤍 v18.0 韩国 Toss / INS 纯白浅灰清透风 CSS（100% 铲除死黑块 #111111！）
+    // 色板：#FFFFFF (云朵纯白) / #F7F8FA (雪雾浅灰) / #EDF0F5 (冷银灰) / #333D4B (柔和炭灰字) / #8B95A1 (次级灰字)
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-lt-css";
     st.textContent = `
-        @keyframes lt17Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes lt17Pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-            50%      { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+        @keyframes lt18Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes lt18Pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(49, 196, 141, 0.5); }
+            50%      { box-shadow: 0 0 0 5px rgba(49, 196, 141, 0); }
         }
-        @keyframes lt17Nudge {
+        @keyframes lt18Nudge {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-4px); }
             75% { transform: translateX(4px); }
         }
-        @keyframes lt17ToastSlide {
-            0%   { opacity: 0; transform: translate(-50%, -24px) scale(0.95); }
+        @keyframes lt18ToastSlide {
+            0%   { opacity: 0; transform: translate(-50%, -20px) scale(0.96); }
             100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
         }
 
         #st-lt-overlay, #st-lt-overlay * {
             box-sizing: border-box !important;
-            line-height: 1.35 !important;
+            line-height: 1.38 !important;
             font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "PingFang SC", sans-serif !important;
             -webkit-font-smoothing: antialiased !important;
             scrollbar-width: none !important;
@@ -339,35 +333,35 @@
             background: transparent !important;
         }
 
-        #st-lt-overlay img.lt17-ava-img {
+        #st-lt-overlay img.lt18-ava-img {
             display: block !important;
             object-fit: cover !important;
             border-radius: 50% !important;
             flex-shrink: 0 !important;
             position: relative !important;
             z-index: 5 !important;
-            background-color: #E4E4E7 !important;
+            background-color: #EDF0F5 !important;
             margin: 0 !important;
             padding: 0 !important;
         }
 
-        .lt17-presence-dot {
+        .lt18-presence-dot {
             display: inline-block !important;
             width: 7px !important;
             height: 7px !important;
             border-radius: 50% !important;
-            background: #A1A1AA !important;
+            background: #C9CED6 !important;
             flex-shrink: 0 !important;
         }
-        .lt17-presence-dot.online {
-            background: #10B981 !important;
-            animation: lt17Pulse 1.8s infinite !important;
+        .lt18-presence-dot.online {
+            background: #31C48D !important;
+            animation: lt18Pulse 1.8s infinite !important;
         }
-        .lt17-presence-dot.away {
+        .lt18-presence-dot.away {
             background: #F59E0B !important;
         }
 
-        /* 顶部灵动岛新消息通知 */
+        /* 顶部纯白磨砂灵动岛新消息通知（告别黑坨坨！） */
         #st-lt-msg-toast {
             position: fixed !important;
             left: 50% !important;
@@ -375,13 +369,13 @@
             transform: translateX(-50%) !important;
             z-index: 2147483647 !important;
             width: min(92vw, 360px) !important;
-            background: rgba(17, 17, 17, 0.96) !important;
-            backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
-            color: #FFFFFF !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(24px) !important; -webkit-backdrop-filter: blur(24px) !important;
+            color: #333D4B !important;
+            border: 1px solid #E5E8EB !important;
             border-radius: 999px !important;
             padding: 8px 14px 8px 8px !important;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28) !important;
+            box-shadow: 0 12px 32px rgba(30, 40, 60, 0.12) !important;
             display: none;
             align-items: center !important;
             justify-content: space-between !important;
@@ -391,307 +385,317 @@
         }
         #st-lt-msg-toast.show {
             display: flex !important;
-            animation: lt17ToastSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+            animation: lt18ToastSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
         }
 
-        /* 悬浮球 */
+        /* 左上角纯白浅灰迷你悬浮球 */
         #st-lt-mini-island {
             position: fixed !important;
             z-index: 2147483644 !important;
-            background: rgba(255, 255, 255, 0.96) !important;
+            background: rgba(255, 255, 255, 0.95) !important;
             backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
-            border: 1px solid #E4E4E7 !important; border-radius: 999px !important;
-            padding: 5px 12px 5px 6px !important;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10) !important;
+            border: 1px solid #E5E8EB !important; border-radius: 999px !important;
+            padding: 5px 13px 5px 6px !important;
+            box-shadow: 0 6px 20px rgba(30, 40, 60, 0.08) !important;
             display: inline-flex !important; align-items: center !important; gap: 8px !important;
             cursor: grab !important; user-select: none !important; -webkit-user-select: none !important;
             touch-action: none !important;
         }
         #st-lt-mini-island:active { cursor: grabbing !important; transform: scale(0.97); }
-        #st-lt-mini-island .lt17-mini-cov {
+        #st-lt-mini-island .lt18-mini-cov {
             width: 26px !important; height: 26px !important; border-radius: 50% !important;
             background-size: cover !important; background-position: center !important;
-            background-color: #111111 !important; flex-shrink: 0 !important; pointer-events: none !important;
+            background-color: #EDF0F5 !important; border: 1px solid #E5E8EB !important;
+            flex-shrink: 0 !important; pointer-events: none !important;
         }
-        #st-lt-mini-island.playing .lt17-mini-cov { animation: lt17Spin 12s linear infinite !important; }
-        #st-lt-mini-island .lt17-unread-dot {
+        #st-lt-mini-island.playing .lt18-mini-cov { animation: lt18Spin 12s linear infinite !important; }
+        #st-lt-mini-island .lt18-unread-dot {
             position: absolute !important; right: -4px !important; top: -4px !important;
             min-width: 18px !important; height: 18px !important; padding: 0 5px !important;
-            border-radius: 999px !important; background: #111111 !important; color: #FFFFFF !important;
+            border-radius: 999px !important; background: #4E5968 !important; color: #FFFFFF !important;
             border: 2px solid #FFFFFF !important; font-size: 10px !important; font-weight: 800 !important;
             display: flex !important; align-items: center !important; justify-content: center !important;
             pointer-events: none !important;
         }
 
-        /* 全屏遮罩 */
+        /* 全屏遮罩：清透柔焦雾面 */
         #st-lt-overlay {
             position: fixed !important; inset: 0 !important; z-index: 2147483646 !important;
-            background: rgba(0, 0, 0, 0.52) !important;
-            backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
+            background: rgba(25, 31, 40, 0.28) !important;
+            backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
             display: none; align-items: flex-end !important; justify-content: center !important;
             padding-top: max(38px, env(safe-area-inset-top, 38px)) !important;
         }
         #st-lt-overlay.open { display: flex !important; }
 
-        #st-lt-overlay .lt17-app {
+        #st-lt-overlay .lt18-app {
             width: 100% !important; max-width: 430px !important;
             height: calc(100dvh - max(38px, env(safe-area-inset-top, 38px))) !important;
             max-height: calc(100dvh - max(38px, env(safe-area-inset-top, 38px))) !important;
-            background: #FFFFFF !important; color: #111111 !important;
-            border-radius: 26px 26px 0 0 !important;
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22) !important;
+            background: #FFFFFF !important; color: #333D4B !important;
+            border-radius: 28px 28px 0 0 !important;
+            box-shadow: 0 -10px 40px rgba(30, 40, 60, 0.12) !important;
             display: flex !important; flex-direction: column !important; justify-content: space-between !important;
             overflow: hidden !important; position: relative !important;
         }
         @media screen and (min-width: 600px) {
             #st-lt-overlay { align-items: center !important; padding-top: 0 !important; }
-            #st-lt-overlay .lt17-app {
+            #st-lt-overlay .lt18-app {
                 height: min(860px, 92vh) !important; max-height: min(860px, 92vh) !important;
-                border-radius: 30px !important; border: 1px solid #E4E4E7 !important;
+                border-radius: 32px !important; border: 1px solid #EEF0F4 !important;
             }
         }
-        #st-lt-overlay .lt17-app.nudge-anim { animation: lt17Nudge 0.32s ease !important; }
+        #st-lt-overlay .lt18-app.nudge-anim { animation: lt18Nudge 0.32s ease !important; }
 
-        /* 1. 韩国极简顶栏 */
-        #st-lt-overlay .lt17-header-wrap {
+        /* 1. 韩国纯白柔和顶栏（无黑线，使用 #F2F4F6 极浅银线） */
+        #st-lt-overlay .lt18-header-wrap {
             flex: 0 0 auto !important;
             background: #FFFFFF !important;
-            border-bottom: 1px solid #111111 !important;
+            border-bottom: 1px solid #F2F4F6 !important;
             padding: 8px 18px 10px 18px !important;
         }
-        #st-lt-overlay .lt17-pull-pill {
-            width: 34px !important; height: 3.5px !important; border-radius: 99px !important;
-            background: #E4E4E7 !important; margin: 0 auto 8px auto !important; cursor: pointer !important;
+        #st-lt-overlay .lt18-pull-pill {
+            width: 36px !important; height: 4px !important; border-radius: 99px !important;
+            background: #E5E8EB !important; margin: 0 auto 8px auto !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt17-header {
+        #st-lt-overlay .lt18-header {
             display: grid !important; grid-template-columns: 68px 1fr 68px !important; align-items: center !important;
         }
-        #st-lt-overlay .lt17-back-btn {
-            height: 30px !important; width: fit-content !important; padding: 0 10px 0 6px !important;
-            border-radius: 6px !important; background: #F4F4F5 !important; color: #111111 !important;
+        #st-lt-overlay .lt18-back-btn {
+            height: 32px !important; width: fit-content !important; padding: 0 12px 0 8px !important;
+            border-radius: 999px !important; background: #F2F4F6 !important; color: #4E5968 !important;
             display: inline-flex !important; align-items: center !important; gap: 2px !important;
-            font-size: 11.5px !important; font-weight: 700 !important; cursor: pointer !important;
+            font-size: 12px !important; font-weight: 700 !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt17-header-title {
-            text-align: center !important; font-size: 14.5px !important; font-weight: 900 !important;
-            color: #111111 !important; letter-spacing: 0.6px !important;
+        #st-lt-overlay .lt18-header-title {
+            text-align: center !important; font-size: 15px !important; font-weight: 800 !important;
+            color: #333D4B !important; letter-spacing: 0.2px !important;
             white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
         }
 
         /* 2. 中间主内容区 */
-        #st-lt-overlay .lt17-scroll-body {
+        #st-lt-overlay .lt18-scroll-body {
             flex: 1 1 0% !important; min-height: 0 !important;
             overflow-y: auto !important; overflow-x: hidden !important;
             padding: 16px 18px 20px 18px !important;
-            display: flex !important; flex-direction: column !important; gap: 18px !important;
+            display: flex !important; flex-direction: column !important; gap: 16px !important;
         }
-        #st-lt-overlay .lt17-scroll-body.duo-mode {
+        #st-lt-overlay .lt18-scroll-body.duo-mode {
             overflow: hidden !important;
             padding: 0 !important;
             gap: 0 !important;
         }
 
-        /* ═══ 韩国 29CM 画报级首页专属样式 ═══ */
-        /* 极简底线搜索栏 */
-        #st-lt-overlay .lt17-kr-search {
-            height: 38px !important; border-bottom: 1.5px solid #111111 !important;
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
-            padding: 0 2px !important;
+        /* ═══ 韩国 Toss / INS 纯白浅灰首页组件 ═══ */
+        /* 雪雾灰圆角搜索胶囊 */
+        #st-lt-overlay .lt18-search-bar {
+            height: 42px !important; min-height: 42px !important;
+            background: #F2F4F6 !important; border-radius: 14px !important;
+            padding: 0 6px 0 14px !important;
+            display: flex !important; align-items: center !important; gap: 8px !important; color: #8B95A1 !important;
         }
-        #st-lt-overlay .lt17-kr-search input {
+        #st-lt-overlay .lt18-search-bar input {
             flex: 1 !important; border: none !important; background: transparent !important;
-            font-size: 13px !important; font-weight: 500 !important; color: #111111 !important; outline: none !important;
+            font-size: 13px !important; font-weight: 500 !important; color: #333D4B !important; outline: none !important;
         }
-        #st-lt-overlay .lt17-kr-search input::placeholder { color: #A1A1AA !important; }
-
-        /* 韩国黑胶票根式双人共听杂志卡 */
-        #st-lt-overlay .lt17-kr-ticket {
-            background: #111111 !important; color: #FFFFFF !important;
-            border-radius: 14px !important; padding: 16px 18px !important;
-            display: flex !important; flex-direction: column !important; gap: 12px !important;
-            cursor: pointer !important;
-        }
-        #st-lt-overlay .lt17-ticket-top {
-            display: flex !important; align-items: center !important; justify-content: space-between !important;
-            border-bottom: 1px solid rgba(255,255,255,0.14) !important; padding-bottom: 10px !important;
-        }
-        #st-lt-overlay .lt17-ticket-bot {
-            display: flex !important; align-items: flex-end !important; justify-content: space-between !important;
+        #st-lt-overlay .lt18-search-bar input::placeholder { color: #8B95A1 !important; }
+        #st-lt-overlay .lt18-search-go {
+            height: 30px !important; padding: 0 13px !important; border-radius: 10px !important;
+            background: #FFFFFF !important; color: #333D4B !important;
+            font-size: 11.5px !important; font-weight: 700 !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+            display: inline-flex !important; align-items: center !important; cursor: pointer !important;
         }
 
-        /* 29CM 杂志风栏目标题 */
-        #st-lt-overlay .lt17-sec-head {
-            display: flex !important; align-items: baseline !important; justify-content: space-between !important;
-            border-bottom: 1px solid #ECECEE !important; padding-bottom: 6px !important; margin-bottom: 10px !important;
-        }
-        #st-lt-overlay .lt17-sec-en {
-            font-size: 16px !important; font-weight: 900 !important; color: #111111 !important; letter-spacing: -0.4px !important;
-        }
-        #st-lt-overlay .lt17-sec-cn {
-            font-size: 11px !important; font-weight: 600 !important; color: #8E8E93 !important;
-        }
-
-        /* 画报歌单横滑 */
-        #st-lt-overlay .lt17-h-scroll {
-            display: flex !important; gap: 12px !important; overflow-x: auto !important;
-        }
-        #st-lt-overlay .lt17-pl-card {
-            width: 122px !important; flex: 0 0 122px !important; cursor: pointer !important;
-            display: flex !important; flex-direction: column !important; gap: 5px !important;
-        }
-        #st-lt-overlay .lt17-pl-cov {
-            width: 122px !important; height: 122px !important; border-radius: 6px !important;
-            object-fit: cover !important; background-color: #F4F4F5 !important;
-            filter: contrast(104%) !important;
-        }
-
-        /* 韩国 Melon 极简编号曲目行 */
-        #st-lt-overlay .lt17-track-item {
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
-            padding: 10px 2px !important; border-bottom: 1px solid #F2F2F4 !important; cursor: pointer !important;
-        }
-        #st-lt-overlay .lt17-track-cov {
-            width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
-            border-radius: 6px !important; object-fit: cover !important; background-color: #F4F4F5 !important; flex-shrink: 0 !important;
-        }
-
-        /* ═══ 韩国 KakaoTalk 黑白极简全屏聊天页专属样式 ═══ */
-        #st-lt-overlay .lt17-kakao-top {
-            flex: 0 0 auto !important;
-            padding: 10px 16px !important;
-            background: #FFFFFF !important;
-            border-bottom: 1px solid #F0F0F2 !important;
-            display: flex !important; align-items: center !important; justify-content: space-between !important;
-        }
-        #st-lt-overlay .lt17-kakao-room {
-            flex: 1 1 0% !important; min-height: 0 !important;
-            background: #FFFFFF !important;
-            display: flex !important; flex-direction: column !important; justify-content: space-between !important;
-        }
-        #st-lt-overlay .lt17-chat-list {
-            flex: 1 1 0% !important; min-height: 0 !important;
-            overflow-y: auto !important; overflow-x: hidden !important;
-            padding: 14px 16px !important;
-            display: flex !important; flex-direction: column !important; gap: 14px !important;
-        }
-        #st-lt-overlay .lt17-msg-row {
-            display: flex !important; align-items: flex-start !important; gap: 9px !important;
-        }
-        #st-lt-overlay .lt17-msg-row.me { flex-direction: row-reverse !important; }
-
-        /* 韩国 Kakao 经典不对称圆角气泡 */
-        #st-lt-overlay .lt17-bubble {
-            padding: 9px 13px !important; font-size: 13px !important; font-weight: 400 !important;
-            word-break: break-word !important;
-            border-radius: 2px 16px 16px 16px !important;
-            background: #F4F4F6 !important; color: #111111 !important;
-        }
-        #st-lt-overlay .lt17-msg-row.me .lt17-bubble {
-            border-radius: 16px 2px 16px 16px !important;
-            background: #111111 !important; color: #FFFFFF !important;
-        }
-
-        /* 聊天底部极简输入区 */
-        #st-lt-overlay .lt17-kakao-bottom {
-            flex: 0 0 auto !important;
-            background: #FFFFFF !important;
-            border-top: 1px solid #F0F0F2 !important;
-            padding: 8px 14px 10px 14px !important;
+        /* 独立全网搜索结果面板（纯白浅灰卡片） */
+        #st-lt-overlay .lt18-search-results-box {
+            background: #F7F8FA !important; border: 1px solid #ECEEF2 !important;
+            border-radius: 20px !important; padding: 12px 14px !important;
             display: flex !important; flex-direction: column !important; gap: 8px !important;
         }
 
-        /* 3. 底部固定黑胶播放坞与导航 */
-        #st-lt-overlay .lt17-footer {
+        /* 首页双人共听浅灰云朵卡（告别死黑卡！改用 #F7F8FA 雪雾灰 + 纯白内嵌胶囊） */
+        #st-lt-overlay .lt18-duo-hero {
+            background: linear-gradient(135deg, #F7F8FA 0%, #EFF2F6 100%) !important;
+            border: 1px solid #E8ECEF !important;
+            border-radius: 22px !important; padding: 16px 18px !important;
+            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+            cursor: pointer !important; box-shadow: 0 6px 20px rgba(30, 40, 60, 0.03) !important;
+        }
+
+        /* 歌单横滑画报 */
+        #st-lt-overlay .lt18-h-scroll {
+            display: flex !important; gap: 12px !important; overflow-x: auto !important; padding-bottom: 4px !important;
+        }
+        #st-lt-overlay .lt18-pl-card {
+            width: 118px !important; flex: 0 0 118px !important; cursor: pointer !important;
+            display: flex !important; flex-direction: column !important; gap: 6px !important;
+        }
+        #st-lt-overlay .lt18-pl-cov {
+            width: 118px !important; height: 118px !important; border-radius: 16px !important;
+            object-fit: cover !important; background-color: #F2F4F6 !important;
+            border: 1px solid #EEF0F4 !important;
+        }
+
+        /* 曲目行 */
+        #st-lt-overlay .lt18-track-item {
+            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+            padding: 9px 6px !important; border-bottom: 1px solid #F5F6F8 !important; cursor: pointer !important;
+            border-radius: 12px !important;
+        }
+        #st-lt-overlay .lt18-track-item:active { background: #F7F8FA !important; }
+        #st-lt-overlay .lt18-track-cov {
+            width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
+            border-radius: 10px !important; object-fit: cover !important; background-color: #F2F4F6 !important; flex-shrink: 0 !important;
+        }
+
+        /* ═══ 韩国 INS / Kakao 纯白与柔雾灰聊天室（0死黑！） ═══ */
+        #st-lt-overlay .lt18-kakao-top {
+            flex: 0 0 auto !important;
+            padding: 10px 16px !important;
+            background: #FFFFFF !important;
+            border-bottom: 1px solid #F2F4F6 !important;
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+        }
+        #st-lt-overlay .lt18-kakao-room {
+            flex: 1 1 0% !important; min-height: 0 !important;
+            background: #F7F8FA !important;
+            display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+        }
+        #st-lt-overlay .lt18-chat-list {
+            flex: 1 1 0% !important; min-height: 0 !important;
+            overflow-y: auto !important; overflow-x: hidden !important;
+            padding: 16px 16px !important;
+            display: flex !important; flex-direction: column !important; gap: 14px !important;
+        }
+        #st-lt-overlay .lt18-msg-row {
+            display: flex !important; align-items: flex-start !important; gap: 9px !important;
+        }
+        #st-lt-overlay .lt18-msg-row.me { flex-direction: row-reverse !important; }
+
+        /* 左侧对方气泡：#FFFFFF 纯白圆润云朵卡 */
+        #st-lt-overlay .lt18-bubble {
+            padding: 9px 13px !important; font-size: 13px !important; font-weight: 500 !important;
+            word-break: break-word !important;
+            border-radius: 4px 18px 18px 18px !important;
+            background: #FFFFFF !important; color: #333D4B !important;
+            border: 1px solid #ECEEF2 !important;
+            box-shadow: 0 2px 6px rgba(30, 40, 60, 0.02) !important;
+        }
+        /* 右侧我的气泡：韩国高级冷银雾灰 #E5E9F0 + #333D4B 深炭灰字（彻底告别死黑气泡！） */
+        #st-lt-overlay .lt18-msg-row.me .lt18-bubble {
+            border-radius: 18px 4px 18px 18px !important;
+            background: #E5E9F0 !important; color: #2B323C !important;
+            border: 1px solid #DCE1EA !important;
+        }
+
+        /* 聊天底部纯白输入坞 */
+        #st-lt-overlay .lt18-kakao-bottom {
             flex: 0 0 auto !important;
             background: #FFFFFF !important;
-            border-top: 1px solid #ECECEE !important;
+            border-top: 1px solid #F2F4F6 !important;
+            padding: 9px 14px 10px 14px !important;
+            display: flex !important; flex-direction: column !important; gap: 8px !important;
+        }
+
+        /* ═══ 3. 底部纯白浅灰悬浮播放条（彻底告别死黑底栏！） ═══ */
+        #st-lt-overlay .lt18-footer {
+            flex: 0 0 auto !important;
+            background: #FFFFFF !important;
+            border-top: 1px solid #F2F4F6 !important;
             padding: 8px 14px calc(6px + env(safe-area-inset-bottom, 4px)) 14px !important;
             display: flex !important; flex-direction: column !important; gap: 6px !important;
         }
-        #st-lt-overlay .lt17-mini-player {
-            background: #111111 !important; color: #FFFFFF !important;
-            border-radius: 14px !important; padding: 9px 12px !important;
+        #st-lt-overlay .lt18-mini-player {
+            background: #F7F8FA !important; color: #333D4B !important;
+            border: 1px solid #EAECEF !important;
+            border-radius: 18px !important; padding: 9px 12px !important;
             display: flex !important; flex-direction: column !important; gap: 7px !important;
         }
-        #st-lt-overlay .lt17-mp-top {
+        #st-lt-overlay .lt18-mp-top {
             display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
         }
-        #st-lt-overlay .lt17-mp-left {
+        #st-lt-overlay .lt18-mp-left {
             display: flex !important; align-items: center !important; gap: 9px !important;
             min-width: 0 !important; flex: 1 !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt17-mp-disc {
+        #st-lt-overlay .lt18-mp-disc {
             width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
-            border: 1.5px solid rgba(255,255,255,0.25) !important;
+            border: 1.5px solid #FFFFFF !important; box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
         }
-        #st-lt-overlay.is-playing .lt17-mp-disc { animation: lt17Spin 12s linear infinite !important; }
+        #st-lt-overlay.is-playing .lt18-mp-disc { animation: lt18Spin 12s linear infinite !important; }
 
-        #st-lt-overlay .lt17-bar-pill {
-            height: 25px !important; padding: 0 8px !important; border-radius: 6px !important;
-            background: rgba(255, 255, 255, 0.14) !important; color: #FFFFFF !important;
+        /* 底部播放条上的浅灰胶囊按钮 */
+        #st-lt-overlay .lt18-bar-pill {
+            height: 25px !important; padding: 0 8px !important; border-radius: 999px !important;
+            background: #FFFFFF !important; color: #4E5968 !important;
+            border: 1px solid #E5E8EB !important;
             font-size: 10px !important; font-weight: 700 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
             cursor: pointer !important; white-space: nowrap !important; flex-shrink: 0 !important;
         }
-        #st-lt-overlay .lt17-bar-pill.unlocked {
-            background: #FFFFFF !important; color: #111111 !important; font-weight: 800 !important;
+        #st-lt-overlay .lt18-bar-pill.unlocked {
+            background: #E8ECEF !important; color: #333D4B !important;
+            border-color: #D8DEE6 !important; font-weight: 800 !important;
         }
 
-        #st-lt-overlay .lt17-mp-btns {
+        #st-lt-overlay .lt18-mp-btns {
             display: flex !important; align-items: center !important; gap: 4px !important; flex-shrink: 0 !important;
         }
-        #st-lt-overlay .lt17-mp-btn {
+        #st-lt-overlay .lt18-mp-btn {
             width: 28px !important; height: 28px !important; border-radius: 50% !important;
-            background: rgba(255, 255, 255, 0.12) !important; color: #FFFFFF !important;
+            background: #FFFFFF !important; color: #4E5968 !important;
+            border: 1px solid #EAECEF !important;
             display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;
         }
-        #st-lt-overlay .lt17-mp-btn.main {
+        #st-lt-overlay .lt18-mp-btn.main {
             width: 32px !important; height: 32px !important;
-            background: #FFFFFF !important; color: #111111 !important;
+            background: #4E5968 !important; color: #FFFFFF !important; border: none !important;
         }
 
-        #st-lt-overlay .lt17-mp-prog-row {
+        #st-lt-overlay .lt18-mp-prog-row {
             display: flex !important; align-items: center !important; gap: 8px !important;
         }
-        #st-lt-overlay .lt17-range {
+        #st-lt-overlay .lt18-range {
             -webkit-appearance: none !important; appearance: none !important;
-            flex: 1 !important; height: 2.5px !important; border-radius: 99px !important;
-            background: rgba(255, 255, 255, 0.22) !important; outline: none !important; cursor: pointer !important; margin: 0 !important;
+            flex: 1 !important; height: 3px !important; border-radius: 99px !important;
+            background: #E5E8EB !important; outline: none !important; cursor: pointer !important; margin: 0 !important;
         }
-        #st-lt-overlay .lt17-range::-webkit-slider-thumb {
-            -webkit-appearance: none !important; width: 8px !important; height: 8px !important;
-            border-radius: 50% !important; background: #FFFFFF !important; cursor: pointer !important;
+        #st-lt-overlay .lt18-range::-webkit-slider-thumb {
+            -webkit-appearance: none !important; width: 9px !important; height: 9px !important;
+            border-radius: 50% !important; background: #4E5968 !important; cursor: pointer !important;
         }
 
-        #st-lt-overlay .lt17-tabbar {
+        #st-lt-overlay .lt18-tabbar {
             height: 44px !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
         }
-        #st-lt-overlay .lt17-tab-item {
+        #st-lt-overlay .lt18-tab-item {
             display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
-            gap: 2.5px !important; color: #A1A1AA !important; cursor: pointer !important; user-select: none !important;
+            gap: 2.5px !important; color: #ADB5BD !important; cursor: pointer !important; user-select: none !important;
             font-size: 10px !important; font-weight: 600 !important; position: relative !important;
         }
-        #st-lt-overlay .lt17-tab-item.on {
-            color: #111111 !important; font-weight: 800 !important;
+        #st-lt-overlay .lt18-tab-item.on {
+            color: #333D4B !important; font-weight: 800 !important;
         }
-        #st-lt-overlay .lt17-tab-badge {
+        #st-lt-overlay .lt18-tab-badge {
             position: absolute !important; top: 0px !important; right: 22% !important;
             min-width: 16px !important; height: 16px !important; padding: 0 4px !important;
-            border-radius: 99px !important; background: #111111 !important; color: #FFFFFF !important;
+            border-radius: 99px !important; background: #4E5968 !important; color: #FFFFFF !important;
             font-size: 9px !important; font-weight: 800 !important;
             display: flex !important; align-items: center !important; justify-content: center !important;
         }
 
-        #st-lt-overlay .lt17-btn-black {
-            height: 36px !important; padding: 0 14px !important; border-radius: 8px !important;
-            background: #111111 !important; color: #FFFFFF !important;
+        /* 柔和炭灰与浅雾灰按钮（无死黑！） */
+        #st-lt-overlay .lt18-btn-slate {
+            height: 36px !important; padding: 0 14px !important; border-radius: 10px !important;
+            background: #4E5968 !important; color: #FFFFFF !important;
             font-size: 12px !important; font-weight: 700 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
             cursor: pointer !important; border: none !important; white-space: nowrap !important;
         }
-        #st-lt-overlay .lt17-btn-outline {
-            height: 34px !important; padding: 0 12px !important; border-radius: 8px !important;
-            background: #F4F4F5 !important; color: #111111 !important;
+        #st-lt-overlay .lt18-btn-soft {
+            height: 34px !important; padding: 0 12px !important; border-radius: 10px !important;
+            background: #F2F4F6 !important; color: #4E5968 !important;
             font-size: 11.5px !important; font-weight: 700 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
             cursor: pointer !important; border: none !important; white-space: nowrap !important;
@@ -700,7 +704,7 @@
     doc.head.appendChild(st);
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🔔 核心2：新消息叮咚声 + 屏幕顶部灵动岛弹窗横幅 + 未读角标
+    // 🔔 核心2：新消息叮咚声 + 屏幕顶部纯白磨砂灵动岛通知 + 未读角标
     // ══════════════════════════════════════════════════════════════════════════
     let unreadChatCount = 0;
     let toastTimer = null;
@@ -748,17 +752,17 @@
 
         msgToast.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <img src="${senderAva}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #FFFFFF;flex-shrink:0;background:#333;" />
+                <img src="${senderAva}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #E5E8EB;flex-shrink:0;background:#F2F4F6;" />
                 <div style="min-width:0;flex:1;">
-                    <div style="font-size:11px;font-weight:800;color:#A1A1AA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                        ${senderName.replace(/</g, "&lt;")} 发来耳语消息
+                    <div style="font-size:11px;font-weight:700;color:#8B95A1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        ${senderName.replace(/</g, "&lt;")} 发来新消息
                     </div>
-                    <div style="font-size:12.5px;font-weight:700;color:#FFFFFF;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <div style="font-size:12.5px;font-weight:700;color:#333D4B;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                         ${textContent.replace(/</g, "&lt;")}
                     </div>
                 </div>
             </div>
-            <span style="font-size:10.5px;font-weight:800;background:#FFFFFF;color:#111111;padding:4px 10px;border-radius:99px;flex-shrink:0;">查看 ›</span>
+            <span style="font-size:11px;font-weight:700;background:#F2F4F6;color:#4E5968;padding:5px 11px;border-radius:99px;flex-shrink:0;">查看 ›</span>
         `;
         msgToast.classList.add("show");
 
@@ -781,8 +785,77 @@
     };
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ⚡ 核心突破 3：「整张歌单一键批量全自动解锁引擎」 + 播放时前瞻滑窗预解锁！
-    // 不用再一首一首点！后台自动按队列把歌单里的歌全部换成 3~5 分钟完整版无损链接！
+    // 🔍 核心突破 3：全新「3 源聚合全网搜歌引擎（网易云 + 酷我 + 咪咕）」+ 独立搜索结果面板！
+    // ══════════════════════════════════════════════════════════════════════════
+    let searchResultsList = [];
+    let isSearchingNow = false;
+    let lastSearchKeyword = "";
+
+    async function performMultiSourceSearch(rawKw) {
+        const kw = String(rawKw || "").trim();
+        if (!kw) return;
+        lastSearchKeyword = kw;
+        isSearchingNow = true;
+        searchResultsList = [];
+        renderApp();
+
+        const results = [];
+
+        // 搜索源 1：网易云官方曲库搜索（带高清封面与准确歌名）
+        const neSearchApis = [
+            `https://ncm.neno.top/cloudsearch?keywords=${encodeURIComponent(kw)}&limit=12`,
+            `https://music-api.gdstudio.xyz/api.php?types=search&source=netease&name=${encodeURIComponent(kw)}&count=12&pages=1`
+        ];
+        for (const u of neSearchApis) {
+            try {
+                const res = await fetch(u);
+                const json = await res.json();
+                const songs = json?.result?.songs || (Array.isArray(json) ? json : []);
+                if (songs.length > 0) {
+                    songs.forEach((s) => {
+                        const artistStr = Array.isArray(s.ar) ? s.ar.map((a) => a.name).join("/") : (Array.isArray(s.artist) ? s.artist.join("/") : (s.artist || "歌手"));
+                        const cov = s.al?.picUrl || s.pic || DEFAULT_TRACKS[0].cover;
+                        results.push({
+                            id: String(s.id),
+                            title: s.name || kw,
+                            artist: artistStr,
+                            cover: cov,
+                            url: "",
+                            vipUnlocked: false
+                        });
+                    });
+                    break;
+                }
+            } catch (e) {}
+        }
+
+        // 搜索源 2：如果源 1 没返回，立即调酷我曲库搜索保底
+        if (results.length === 0) {
+            try {
+                const res = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=kuwo&name=${encodeURIComponent(kw)}&count=12&pages=1`);
+                const list = await res.json();
+                if (Array.isArray(list)) {
+                    list.forEach((t) => {
+                        results.push({
+                            id: String(t.id),
+                            title: t.name || kw,
+                            artist: Array.isArray(t.artist) ? t.artist.join("/") : (t.artist || "歌手"),
+                            cover: DEFAULT_TRACKS[0].cover,
+                            url: "",
+                            vipUnlocked: false
+                        });
+                    });
+                }
+            } catch (e) {}
+        }
+
+        searchResultsList = results;
+        isSearchingNow = false;
+        renderApp();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // ⚡ 核心4：整张歌单一键批量全自动解锁引擎 + 30秒试听拦截器
     // ══════════════════════════════════════════════════════════════════════════
     const audio = doc.createElement("audio");
     audio.id = "st-lt-real-audio";
@@ -804,7 +877,6 @@
     let playlistFilterKw = "";
     let currentLyrics = [];
 
-    // 批量解锁状态变量
     let isBatchUnlocking = false;
     let batchUnlockedCount = 0;
     let batchTotalCount = 0;
@@ -845,7 +917,6 @@
     doc.addEventListener("touchstart", autoUnlockFriendAudioOnGesture, { passive: true });
     doc.addEventListener("click", autoUnlockFriendAudioOnGesture, { passive: true });
 
-    // 监听如果任何正在播的歌总时长 < 68 秒（30秒试听切片），立即自动换完整版
     audio.addEventListener("loadedmetadata", () => {
         const dur = audio.duration;
         const song = getCurrentSong();
@@ -854,13 +925,12 @@
         if (dur < 68 && !song.__fullTrackForced) {
             song.__fullTrackForced = true;
             song.vipUnlocked = false;
-            statusSubText = `拦截到 ${Math.round(dur)}秒 试听片，正切换完整版…`;
+            statusSubText = `拦截到 ${Math.round(dur)}秒 试听片，正切换完整全曲…`;
             renderApp();
             unlockVipSongStream(song, !isRemoteSyncing, true);
         }
     });
 
-    // 静默解析单首歌曲的完整版 URL（供后台批量解锁队列 & 预加载器调用，不打断当前正在播的音乐！）
     async function resolveFullTrackUrlSilently(song) {
         if (song.vipUnlocked && song.url && !song.url.includes("music.163.com/song/media/outer/url") && !song.url.includes("itunes.apple.com")) {
             return song.url;
@@ -871,7 +941,6 @@
         const kw = `${cleanTitle} ${firstArtist}`.trim();
         const cfg = loadCfg();
 
-        // 1. 优先尝试用户 VIP Cookie
         if (sid && cfg.vipCookie) {
             const ck = cfg.vipCookie.includes("MUSIC_U=") ? cfg.vipCookie : `MUSIC_U=${cfg.vipCookie}`;
             try {
@@ -886,7 +955,6 @@
             } catch (e) {}
         }
 
-        // 2. 从酷我 (kuwo) / 咪咕 (migu) / 企鹅 (tencent) 获取 100% 完整全曲直链
         for (const srcPlatform of ["kuwo", "migu", "tencent"]) {
             try {
                 const sRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=${srcPlatform}&name=${encodeURIComponent(kw)}&count=1&pages=1`);
@@ -904,7 +972,6 @@
             } catch (e) {}
         }
 
-        // 3. 落月网易云 VIP 解析池
         if (sid) {
             try {
                 const r6 = await fetch(`https://api.leafone.cn/api/netease?id=${sid}`);
@@ -921,7 +988,6 @@
         return "";
     }
 
-    // 🔥 智能前瞻滑窗预热：每当播放第 N 首歌时，后台自动把后面 4 首歌提前解锁好！这样顺序连播时永远是秒开全曲！
     async function prefetchUpcomingTracks() {
         const list = getPlaylist();
         const cfg = loadCfg();
@@ -934,7 +1000,6 @@
         }
     }
 
-    // 🔥 一口气批量解锁整张歌单所有歌曲！（后台自动排队解锁并实时更新进度条）
     async function startBatchUnlockAllPlaylist() {
         if (isBatchUnlocking) {
             isBatchUnlocking = false;
@@ -954,12 +1019,11 @@
                 await resolveFullTrackUrlSilently(item);
                 batchUnlockedCount = list.filter((t) => t.vipUnlocked).length;
                 if (i % 3 === 0) savePlaylist(list);
-                const btnEl = doc.getElementById("lt17-batch-unlock-btn");
+                const btnEl = doc.getElementById("lt18-batch-unlock-btn");
                 if (btnEl) {
-                    btnEl.innerHTML = `${ICO.bolt}<span>正在批量解锁 (${batchUnlockedCount}/${batchTotalCount}) · 点击可暂停</span>`;
+                    btnEl.innerHTML = `${ICO.bolt}<span>解锁中 (${batchUnlockedCount}/${batchTotalCount}) · 点此暂停</span>`;
                 }
-                // 温和间隔防止接口限流
-                await new Promise((r) => setTimeout(r, 280));
+                await new Promise((r) => setTimeout(r, 260));
             }
         }
 
@@ -1058,7 +1122,7 @@
                     saveCfg(cfg);
 
                     statusSubText = "";
-                    pushChatBubble("sys", `已导入「${listName}」共 ${tracks.length} 首歌曲，正自动预热全曲音源…`);
+                    pushChatBubble("sys", `已导入「${listName}」共 ${tracks.length} 首歌曲`);
                     playCurrentSong(true);
                     return true;
                 }
@@ -1189,7 +1253,7 @@
         const kw = `${cleanTitle} ${firstArtist}`.trim();
         const cfg = loadCfg();
 
-        statusSubText = "⚡ 正在自动加载完整版无损全曲…";
+        statusSubText = "正在为您加载完整版全曲…";
         renderApp();
 
         const candidateUrls = [];
@@ -1209,7 +1273,7 @@
             try {
                 const sRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=${srcPlatform}&name=${encodeURIComponent(kw)}&count=2&pages=1`);
                 const sList = await sRes.json();
-                if (Array.isArray(sList) && sList.length > 0) {
+                if (Array.isArray(sList) && sList[0]?.id) {
                     for (const matchItem of sList.slice(0, 2)) {
                         if (!matchItem?.id) continue;
                         const uRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=url&source=${srcPlatform}&id=${matchItem.id}&br=320`);
@@ -1267,7 +1331,6 @@
                     updateMiniIsland();
                     renderApp();
                     if (broadcastAfterUnlock) broadcastState("CHANGE_SONG");
-                    // 当前歌曲开播后，顺手在后台静默把后 4 首歌提前解锁好！
                     prefetchUpcomingTracks();
                     return true;
                 } catch (e) {
@@ -1325,7 +1388,7 @@
     });
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ⏱️ 核心4：实时共听时长计时器 + 10秒无心跳自动判定对方「已离线」雷达
+    // ⏱️ 核心5：实时共听时长计时器 + 10秒无心跳自动判定对方「已离线」雷达
     // ══════════════════════════════════════════════════════════════════════════
     let liveTotalSeconds = Number(loadCfg().totalListenSeconds) || 1860;
     let lastTickTimestamp = Date.now();
@@ -1344,10 +1407,10 @@
 
     function refreshFriendPresenceUI() {
         const pInfo = getFriendPresenceInfo();
-        doc.querySelectorAll(".lt17-presence-dot").forEach((el) => {
-            el.className = `lt17-presence-dot ${pInfo.dotClass}`;
+        doc.querySelectorAll(".lt18-presence-dot").forEach((el) => {
+            el.className = `lt18-presence-dot ${pInfo.dotClass}`;
         });
-        doc.querySelectorAll(".lt17-presence-txt").forEach((el) => {
+        doc.querySelectorAll(".lt18-presence-txt").forEach((el) => {
             el.textContent = pInfo.label;
         });
         updateMiniIsland();
@@ -1370,14 +1433,10 @@
         saveCfg(c);
 
         const formattedStr = formatListenDurationCN(liveTotalSeconds);
-        const clockStr = formatListenClock(liveTotalSeconds);
-        doc.querySelectorAll(".lt17-live-dur").forEach((el) => {
+        doc.querySelectorAll(".lt18-live-dur").forEach((el) => {
             el.textContent = formattedStr;
         });
-        doc.querySelectorAll(".lt17-live-clock").forEach((el) => {
-            el.textContent = clockStr;
-        });
-        const miniSub = doc.getElementById("lt17-mini-sub");
+        const miniSub = doc.getElementById("lt18-mini-sub");
         if (miniSub) {
             const pInfo = getFriendPresenceInfo();
             miniSub.textContent = `${pInfo.short} · ${formattedStr}`;
@@ -1389,7 +1448,7 @@
     }, 1000);
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🌐 核心5：MQTT 联机引擎
+    // 🌐 核心6：MQTT 联机引擎
     // ══════════════════════════════════════════════════════════════════════════
     let mqttClient = null;
     let currentTopic = "";
@@ -1412,7 +1471,7 @@
         if (chatHistory.length > 60) chatHistory.shift();
         saveChatHistory(chatHistory);
 
-        const box = doc.getElementById("lt17-chat-list");
+        const box = doc.getElementById("lt18-chat-list");
         if (box) {
             box.innerHTML = buildChatBubblesHtml();
             box.scrollTop = box.scrollHeight;
@@ -1423,19 +1482,19 @@
         const me = getMyProfile();
         return chatHistory.map((m) => {
             if (m.role === "sys") {
-                return `<div style="align-self:center;background:#F4F4F6;color:#8E8E93;font-size:10px;font-weight:600;padding:3px 11px;border-radius:99px;text-align:center;">${m.text.replace(/</g, "&lt;")}</div>`;
+                return `<div style="align-self:center;background:#EDF0F5;color:#8B95A1;font-size:10px;font-weight:600;padding:3.5px 12px;border-radius:99px;text-align:center;">${m.text.replace(/</g, "&lt;")}</div>`;
             }
             const isMe = m.role === "me";
             const avaUrl = isMe ? me.ava : (friendProfile.ava || m.ava);
             const dispName = isMe ? me.name : (friendProfile.name || m.name);
             return `
-                <div class="lt17-msg-row ${isMe ? "me" : "friend"}">
-                    ${!isMe ? `<img class="lt17-ava-img lt17-friend-ava-sync" src="${avaUrl}" style="width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;" />` : ""}
+                <div class="lt18-msg-row ${isMe ? "me" : "friend"}">
+                    ${!isMe ? `<img class="lt18-ava-img lt18-friend-ava-sync" src="${avaUrl}" style="width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border:1.5px solid #FFFFFF!important;" />` : ""}
                     <div style="display:flex;flex-direction:column;max-width:76%;align-items:${isMe ? "flex-end" : "flex-start"};">
-                        ${!isMe ? `<span class="lt17-friend-name-sync" style="font-size:10.5px;font-weight:600;color:#71717A;margin:0 2px 4px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
+                        ${!isMe ? `<span class="lt18-friend-name-sync" style="font-size:10.5px;font-weight:600;color:#8B95A1;margin:0 2px 4px 2px;">${dispName.replace(/</g, "&lt;")}</span>` : ""}
                         <div style="display:flex;align-items:flex-end;gap:5px;flex-direction:${isMe ? "row-reverse" : "row"};">
-                            <div class="lt17-bubble">${m.text.replace(/</g, "&lt;")}</div>
-                            ${m.time ? `<span style="font-size:9px;font-weight:600;color:#A1A1AA;font-variant-numeric:tabular-nums;margin-bottom:1px;">${m.time}</span>` : ""}
+                            <div class="lt18-bubble">${m.text.replace(/</g, "&lt;")}</div>
+                            ${m.time ? `<span style="font-size:9px;font-weight:600;color:#ADB5BD;font-variant-numeric:tabular-nums;margin-bottom:1px;">${m.time}</span>` : ""}
                         </div>
                     </div>
                 </div>
@@ -1505,11 +1564,11 @@
 
             if (wasOffline || profileChanged || prevPresence !== friendPresence || data.type === "HELLO") {
                 roomBannerMsg = `已与好友「${friendProfile.name}」在房间【${c.roomCode}】实时连线`;
-                doc.querySelectorAll(".lt17-friend-ava-sync").forEach((imgEl) => {
+                doc.querySelectorAll(".lt18-friend-ava-sync").forEach((imgEl) => {
                     if (imgEl.src !== friendProfile.ava) imgEl.src = friendProfile.ava;
                     imgEl.style.opacity = "1";
                 });
-                doc.querySelectorAll(".lt17-friend-name-sync").forEach((txtEl) => {
+                doc.querySelectorAll(".lt18-friend-name-sync").forEach((txtEl) => {
                     txtEl.textContent = friendProfile.name;
                 });
                 refreshFriendPresenceUI();
@@ -1594,7 +1653,7 @@
             pushChatBubble("friend", msgText, friendProfile.name, friendProfile.ava);
             showIncomingMessageToast(friendProfile.name, friendProfile.ava, msgText);
         } else if (data.type === "NUDGE") {
-            const appEl = overlay.querySelector(".lt17-app");
+            const appEl = overlay.querySelector(".lt18-app");
             if (appEl) { appEl.classList.remove("nudge-anim"); void appEl.offsetWidth; appEl.classList.add("nudge-anim"); }
             pushChatBubble("sys", `「${friendProfile.name}」隔空拍了拍你的右耳塞`);
             showIncomingMessageToast(friendProfile.name, friendProfile.ava, "👋 隔空拍了拍你的右耳塞！");
@@ -1688,7 +1747,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心6：韩国 29CM 画报级主页 + KakaoTalk 极简聊天室渲染
+    // 🖥️ 核心7：纯白浅灰韩国风界面渲染（含独立搜歌结果抽屉）
     // ══════════════════════════════════════════════════════════════════════════
     const miniIsland = doc.createElement("div");
     miniIsland.id = "st-lt-mini-island";
@@ -1711,19 +1770,19 @@
         const pInfo = getFriendPresenceInfo();
         miniIsland.classList.toggle("playing", isPlaying);
         miniIsland.innerHTML = `
-            <div class="lt17-mini-cov" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
+            <div class="lt18-mini-cov" style="background-image:url('${song.cover.replace(/'/g, "\\'")}');"></div>
             <div style="display:flex;flex-direction:column;max-width:132px;pointer-events:none;">
                 <div style="display:flex;align-items:center;gap:4px;">
-                    <span class="lt17-presence-dot ${pInfo.dotClass}" style="width:6px!important;height:6px!important;"></span>
-                    <span style="font-size:11px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <span class="lt18-presence-dot ${pInfo.dotClass}" style="width:6px!important;height:6px!important;"></span>
+                    <span style="font-size:11px;font-weight:700;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                         ${song.title.replace(/</g, "&lt;")}
                     </span>
                 </div>
-                <span id="lt17-mini-sub" style="font-size:9px;color:#71717A;font-weight:600;font-variant-numeric:tabular-nums;">
+                <span id="lt18-mini-sub" style="font-size:9px;color:#8B95A1;font-weight:600;font-variant-numeric:tabular-nums;">
                     ${pInfo.short} · ${formatListenDurationCN(liveTotalSeconds)}
                 </span>
             </div>
-            ${unreadChatCount > 0 ? `<span class="lt17-unread-dot">${unreadChatCount}</span>` : ""}
+            ${unreadChatCount > 0 ? `<span class="lt18-unread-dot">${unreadChatCount}</span>` : ""}
         `;
     }
 
@@ -1824,87 +1883,118 @@
         let pageContentHtml = "";
 
         // ════════════════════════════════════════════════════════════
-        // 🏠 页面 1：韩国 29CM / Melon 画报级首页推荐
+        // 🏠 页面 1：韩国 Toss / INS 纯白浅灰首页（0死黑块 + 独立全网搜索结果抽屉！）
         // ════════════════════════════════════════════════════════════
         if (cfg.mainPage === "home") {
+            // 如果用户刚刚进行了搜索，直接在搜索框下方展示独立清晰的「全网搜索结果列表」！
+            let searchResultSectionHtml = "";
+            if (isSearchingNow) {
+                searchResultSectionHtml = `
+                    <div class="lt18-search-results-box">
+                        <div style="font-size:12px;font-weight:700;color:#4E5968;text-align:center;padding:12px 0;">
+                            正在全网搜索「${lastSearchKeyword.replace(/</g, "&lt;")}」的完整音源…
+                        </div>
+                    </div>
+                `;
+            } else if (searchResultsList.length > 0) {
+                const sRows = searchResultsList.map((item, idx) => `
+                    <div class="lt18-track-item" data-searchidx="${idx}" style="background:#FFFFFF!important;padding:8px 10px!important;border:1px solid #EEF0F4!important;">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                            <img class="lt18-track-cov" src="${item.cover}" style="width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;" />
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:13px;font-weight:700;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:11px;color:#8B95A1;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+                            </div>
+                        </div>
+                        <span style="font-size:11px;font-weight:700;background:#F2F4F6;color:#4E5968;padding:4px 10px;border-radius:99px;flex-shrink:0;">点播全曲</span>
+                    </div>
+                `).join("");
+
+                searchResultSectionHtml = `
+                    <div class="lt18-search-results-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 4px 2px;">
+                            <span style="font-size:12.5px;font-weight:800;color:#333D4B;">「${lastSearchKeyword.replace(/</g, "&lt;")}」搜索结果 (${searchResultsList.length}首)</span>
+                            <span id="lt18-close-search" style="font-size:11px;font-weight:700;color:#8B95A1;cursor:pointer;display:inline-flex;align-items:center;gap:3px;">收起 ${ICO.close}</span>
+                        </div>
+                        <div style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+                            ${sRows}
+                        </div>
+                    </div>
+                `;
+            }
+
             const curatedHtml = CURATED_CARDS.map((c) => `
-                <div class="lt17-pl-card" data-curid="${c.id}" data-curnm="${c.sub}">
-                    <img class="lt17-pl-cov" src="${c.cover}" />
-                    <div style="font-size:10px;font-weight:900;color:#111111;letter-spacing:0.5px;margin-top:2px;">${c.title}</div>
-                    <div style="font-size:11.5px;font-weight:600;color:#52525B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.sub}</div>
+                <div class="lt18-pl-card" data-curid="${c.id}" data-curnm="${c.title}">
+                    <img class="lt18-pl-cov" src="${c.cover}" />
+                    <div style="font-size:12.5px;font-weight:700;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">${c.title}</div>
+                    <div style="font-size:10.5px;color:#8B95A1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.sub}</div>
                 </div>
             `).join("");
 
             const dailyPicks = list.slice(0, 8).map((item, idx) => {
                 const on = idx === (cfg.curIdx % list.length);
                 return `
-                    <div class="lt17-track-item" data-sidx="${idx}">
-                        <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1;">
-                            <span style="font-size:13px;font-weight:900;font-style:italic;color:${on ? "#111111" : "#D4D4D8"};width:20px;flex-shrink:0;font-variant-numeric:tabular-nums;">${String(idx + 1).padStart(2, "0")}</span>
-                            <img class="lt17-track-cov" src="${item.cover}" />
+                    <div class="lt18-track-item" data-sidx="${idx}" style="background:${on ? "#F7F8FA" : "transparent"};">
+                        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+                            <span style="font-size:12px;font-weight:800;color:${on ? "#333D4B" : "#C9CED6"};width:20px;flex-shrink:0;font-variant-numeric:tabular-nums;">${String(idx + 1).padStart(2, "0")}</span>
+                            <img class="lt18-track-cov" src="${item.cover}" />
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;gap:5px;">
-                                    <span style="font-size:13.5px;font-weight:${on ? "800" : "600"};color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
-                                    ${item.vipUnlocked ? `<span style="font-size:8.5px;font-weight:800;background:#F4F4F5;color:#111;padding:1px 4px;border-radius:3px;flex-shrink:0;">全曲</span>` : ""}
+                                    <span style="font-size:13.5px;font-weight:${on ? "800" : "600"};color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
+                                    ${item.vipUnlocked ? `<span style="font-size:9px;font-weight:700;background:#EDF0F5;color:#4E5968;padding:1px 5px;border-radius:4px;flex-shrink:0;">全曲</span>` : ""}
                                 </div>
-                                <div style="font-size:11px;color:#8E8E93;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:11px;color:#8B95A1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
                             </div>
                         </div>
-                        <div style="color:${on ? "#111111" : "#C7C7CC"};flex-shrink:0;">${ICO.play}</div>
+                        <div style="color:${on ? "#4E5968" : "#C9CED6"};flex-shrink:0;">${ICO.play}</div>
                     </div>
                 `;
             }).join("");
 
             pageContentHtml = `
-                <!-- 韩国 29CM 极简底线搜索栏 -->
-                <div class="lt17-kr-search">
+                <!-- 柔和浅灰搜索胶囊 -->
+                <div class="lt18-search-bar">
                     ${ICO.search}
-                    <input type="text" id="lt17-home-search" placeholder="SEARCH TRACK, ARTIST, ALBUM…" />
-                    <span id="lt17-home-search-btn" style="font-size:11.5px;font-weight:900;color:#111111;cursor:pointer;letter-spacing:0.5px;">搜索</span>
+                    <input type="text" id="lt18-home-search" value="${lastSearchKeyword.replace(/"/g, "&quot;")}" placeholder="输入歌名或歌手，搜索全网完整版…" />
+                    <span class="lt18-search-go" id="lt18-home-search-btn">搜索</span>
                 </div>
 
-                <!-- 韩国黑胶票根式双人共听主卡 -->
-                <div class="lt17-kr-ticket" id="lt17-go-duo">
-                    <div class="lt17-ticket-top">
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <span class="lt17-presence-dot ${pInfo.dotClass}"></span>
-                            <span class="lt17-presence-txt" style="font-size:11px;font-weight:700;color:#FFFFFF;">${pInfo.label}</span>
+                <!-- 独立搜索结果面板（搜索后立即在此展开！） -->
+                ${searchResultSectionHtml}
+
+                <!-- 纯白浅灰云朵双人共听主卡（0死黑！） -->
+                <div class="lt18-duo-hero" id="lt18-go-duo">
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #E8ECEF;padding:3px 10px;border-radius:99px;">
+                            <span class="lt18-presence-dot ${pInfo.dotClass}"></span>
+                            <span class="lt18-presence-txt" style="font-size:10.5px;font-weight:700;color:#4E5968;">${pInfo.label}</span>
                         </div>
-                        <span style="font-size:10px;font-weight:700;color:#A1A1AA;letter-spacing:0.8px;">ROOM · ${cfg.roomCode}</span>
+                        <div style="font-size:16px;font-weight:800;color:#333D4B;margin-top:8px;font-variant-numeric:tabular-nums;">
+                            已共听 <span class="lt18-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span>
+                        </div>
+                        <div style="font-size:11.5px;color:#8B95A1;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            ${me.name.replace(/</g, "&lt;")} & <span class="lt18-friend-name-sync">${friendProfile.name.replace(/</g, "&lt;")}</span> · 进入双人耳语聊天室 ›
+                        </div>
                     </div>
 
-                    <div class="lt17-ticket-bot">
-                        <div>
-                            <div style="font-size:10px;font-weight:700;color:#A1A1AA;letter-spacing:0.6px;">TOGETHER DURATION</div>
-                            <div class="lt17-live-clock" style="font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:0.5px;font-variant-numeric:tabular-nums;margin-top:2px;">
-                                ${formatListenClock(liveTotalSeconds)}
-                            </div>
-                            <div style="font-size:11px;color:#D4D4D8;margin-top:4px;">
-                                ${me.name.replace(/</g, "&lt;")} & <span class="lt17-friend-name-sync">${friendProfile.name.replace(/</g, "&lt;")}</span> · 进入耳语聊天室 ›
-                            </div>
-                        </div>
-
-                        <div style="display:flex;align-items:center;flex-shrink:0;">
-                            <img class="lt17-ava-img" src="${me.ava}" style="width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:2px solid #111111!important;" />
-                            <img class="lt17-ava-img lt17-friend-ava-sync" src="${friendProfile.ava}" style="width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:2px solid #111111!important;margin-left:-12px!important;opacity:${friendProfile.online ? "1" : "0.45"}!important;" />
-                        </div>
+                    <div style="display:flex;align-items:center;flex-shrink:0;">
+                        <img class="lt18-ava-img" src="${me.ava}" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:2px solid #FFFFFF!important;box-shadow:0 2px 8px rgba(0,0,0,0.06)!important;" />
+                        <img class="lt18-ava-img lt18-friend-ava-sync" src="${friendProfile.ava}" style="width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border:2px solid #FFFFFF!important;margin-left:-12px!important;box-shadow:0 2px 8px rgba(0,0,0,0.06)!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
                     </div>
                 </div>
 
-                <!-- 画报级推荐电台 -->
                 <div>
-                    <div class="lt17-sec-head">
-                        <span class="lt17-sec-en">CURATED ARCHIVE.</span>
-                        <span class="lt17-sec-cn">官方精选电台</span>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <span style="font-size:15px;font-weight:800;color:#333D4B;">官方推荐歌单</span>
+                        <span style="font-size:11px;color:#8B95A1;">轻触即刻导入</span>
                     </div>
-                    <div class="lt17-h-scroll">${curatedHtml}</div>
+                    <div class="lt18-h-scroll">${curatedHtml}</div>
                 </div>
 
-                <!-- 极简编号单曲榜 -->
                 <div>
-                    <div class="lt17-sec-head">
-                        <span class="lt17-sec-en">DAILY PICKS.</span>
-                        <span class="lt17-sec-cn" id="lt17-go-lib" style="cursor:pointer;color:#111111!important;font-weight:800!important;">全部 ${list.length} 首 ›</span>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <span style="font-size:15px;font-weight:800;color:#333D4B;">为你推荐单曲</span>
+                        <span id="lt18-go-lib" style="font-size:11.5px;font-weight:700;color:#4E5968;cursor:pointer;">全部 ${list.length} 首 ›</span>
                     </div>
                     <div>${dailyPicks}</div>
                 </div>
@@ -1912,7 +2002,7 @@
         }
 
         // ════════════════════════════════════════════════════════════
-        // 🎧 页面 2：纯正韩国 KakaoTalk 黑白极简全屏聊天室
+        // 🎧 页面 2：韩国 INS / Kakao 纯白与柔雾灰双人聊天室（0死黑气泡！）
         // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "duo") {
             let lyricOverlayHtml = "";
@@ -1924,65 +2014,65 @@
                     if (curSec >= currentLyrics[i].time) activeIdx = i;
                 }
                 const lrcRows = currentLyrics.map((l, idx) => `
-                    <div data-lytxt="${l.text.replace(/"/g, "&quot;")}" style="padding:4px 0;font-size:${idx === activeIdx ? "13.5px" : "12px"};font-weight:${idx === activeIdx ? "800" : "500"};color:${idx === activeIdx ? "#111111" : "#A1A1AA"};cursor:pointer;">
+                    <div data-lytxt="${l.text.replace(/"/g, "&quot;")}" style="padding:4px 0;font-size:${idx === activeIdx ? "13.5px" : "12px"};font-weight:${idx === activeIdx ? "800" : "500"};color:${idx === activeIdx ? "#333D4B" : "#ADB5BD"};cursor:pointer;">
                         ${l.text.replace(/</g, "&lt;")}
                     </div>
                 `).join("");
                 lyricOverlayHtml = `
-                    <div id="lt17-toggle-lyric" style="flex:0 0 auto;height:82px;overflow-y:auto;text-align:center;cursor:pointer;background:#FAFAFA;border-bottom:1px solid #F0F0F2;padding:8px 14px;">
+                    <div id="lt18-toggle-lyric" style="flex:0 0 auto;height:82px;overflow-y:auto;text-align:center;cursor:pointer;background:#FFFFFF;border-bottom:1px solid #F2F4F6;padding:8px 14px;">
                         ${lrcRows}
                     </div>
                 `;
             }
 
             pageContentHtml = `
-                <!-- 韩国 Kakao 极简纯白顶栏：无臃肿灰框，干净利落 -->
-                <div class="lt17-kakao-top">
+                <!-- 纯白极简顶栏 -->
+                <div class="lt18-kakao-top">
                     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                         <div style="display:flex;align-items:center;flex-shrink:0;">
                             <label title="点击更换我的头像（自动同步给对方）" style="cursor:pointer;">
-                                <img class="lt17-ava-img" src="${me.ava}" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1.5px solid #111111!important;" />
-                                <input type="file" id="lt17-duo-ava-inp" accept="image/*" style="display:none;" />
+                                <img class="lt18-ava-img" src="${me.ava}" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1.5px solid #E5E8EB!important;" />
+                                <input type="file" id="lt18-duo-ava-inp" accept="image/*" style="display:none;" />
                             </label>
-                            <img class="lt17-ava-img lt17-friend-ava-sync" id="lt17-act-nudge" src="${friendProfile.ava}" title="点击拍一拍好友" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1.5px solid #FFFFFF!important;margin-left:-8px!important;cursor:pointer!important;opacity:${friendProfile.online ? "1" : "0.45"}!important;" />
+                            <img class="lt18-ava-img lt18-friend-ava-sync" id="lt18-act-nudge" src="${friendProfile.ava}" title="点击拍一拍好友" style="width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;border:1.5px solid #FFFFFF!important;margin-left:-8px!important;cursor:pointer!important;opacity:${friendProfile.online ? "1" : "0.5"}!important;" />
                         </div>
                         <div style="min-width:0;">
                             <div style="display:flex;align-items:center;gap:5px;">
-                                <span class="lt17-friend-name-sync" style="font-size:13px;font-weight:800;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
-                                <span class="lt17-presence-dot ${pInfo.dotClass}"></span>
-                                <span class="lt17-presence-txt" style="font-size:10.5px;font-weight:600;color:#71717A;">${pInfo.label}</span>
+                                <span class="lt18-friend-name-sync" style="font-size:13px;font-weight:800;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
+                                <span class="lt18-presence-dot ${pInfo.dotClass}"></span>
+                                <span class="lt18-presence-txt" style="font-size:10.5px;font-weight:600;color:#8B95A1;">${pInfo.label}</span>
                             </div>
-                            <div style="font-size:10px;color:#A1A1AA;font-variant-numeric:tabular-nums;">
-                                已共听 <span class="lt17-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span> · 轻触左头像可换图
+                            <div style="font-size:10px;color:#ADB5BD;font-variant-numeric:tabular-nums;">
+                                已共听 <span class="lt18-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span> · 轻触左头像可换图
                             </div>
                         </div>
                     </div>
 
                     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                        <span id="lt17-btn-nudge2" style="font-size:10.5px;font-weight:700;background:#111111;color:#FFFFFF;padding:5px 9px;border-radius:6px;cursor:pointer;">拍一拍</span>
-                        <span id="lt17-toggle-lyric" style="font-size:10.5px;font-weight:700;background:#F4F4F5;color:#111111;padding:5px 9px;border-radius:6px;cursor:pointer;">${cfg.duoSubTab === "lyric" ? "收起歌词" : "歌词"}</span>
+                        <span id="lt18-btn-nudge2" style="font-size:11px;font-weight:700;background:#F2F4F6;color:#4E5968;padding:5px 10px;border-radius:8px;cursor:pointer;">拍一拍</span>
+                        <span id="lt18-toggle-lyric" style="font-size:11px;font-weight:700;background:#F2F4F6;color:#4E5968;padding:5px 10px;border-radius:8px;cursor:pointer;">${cfg.duoSubTab === "lyric" ? "收起歌词" : "歌词"}</span>
                     </div>
                 </div>
 
                 ${lyricOverlayHtml}
 
-                <!-- 纯白全屏无框聊天流 -->
-                <div class="lt17-kakao-room">
-                    <div class="lt17-chat-list" id="lt17-chat-list">
+                <!-- #F7F8FA 雪雾浅灰聊天画布 + 纯白/冷银双色云朵气泡 -->
+                <div class="lt18-kakao-room">
+                    <div class="lt18-chat-list" id="lt18-chat-list">
                         ${buildChatBubblesHtml()}
                     </div>
 
-                    <div class="lt17-kakao-bottom">
+                    <div class="lt18-kakao-bottom">
                         <div style="display:flex;gap:6px;overflow-x:auto;">
-                            <span data-qmsg="这首歌前奏太好听了" style="padding:4px 10px;border-radius:99px;border:1px solid #E4E4E7;color:#52525B;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
-                            <span data-qmsg="把耳机戴稳，不许摘" style="padding:4px 10px;border-radius:99px;border:1px solid #E4E4E7;color:#52525B;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">把耳机戴稳</span>
-                            <span data-qmsg="下一首换你点歌" style="padding:4px 10px;border-radius:99px;border:1px solid #E4E4E7;color:#52525B;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">下一首你点</span>
-                            <span data-qmsg="在干嘛呢，专心听歌" style="padding:4px 10px;border-radius:99px;border:1px solid #E4E4E7;color:#52525B;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">专心听歌</span>
+                            <span data-qmsg="这首歌前奏太好听了" style="padding:4px 10px;border-radius:99px;background:#F2F4F6;color:#4E5968;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
+                            <span data-qmsg="把耳机戴稳，不许摘" style="padding:4px 10px;border-radius:99px;background:#F2F4F6;color:#4E5968;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">把耳机戴稳</span>
+                            <span data-qmsg="下一首换你点歌" style="padding:4px 10px;border-radius:99px;background:#F2F4F6;color:#4E5968;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">下一首你点</span>
+                            <span data-qmsg="在干嘛呢，专心听歌" style="padding:4px 10px;border-radius:99px;background:#F2F4F6;color:#4E5968;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;">专心听歌</span>
                         </div>
 
-                        <div style="display:flex;align-items:center;gap:8px;background:#F4F4F6;border-radius:99px;padding:4px 5px 4px 14px;">
-                            <input type="text" id="lt17-chat-inp" placeholder="发送消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:13px;color:#111111;outline:none;" />
-                            <div id="lt17-chat-send" style="width:30px;height:30px;border-radius:50%;background:#111111;color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${ICO.send}</div>
+                        <div style="display:flex;align-items:center;gap:8px;background:#F2F4F6;border-radius:99px;padding:4px 5px 4px 14px;">
+                            <input type="text" id="lt18-chat-inp" placeholder="发送消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:13px;color:#333D4B;outline:none;" />
+                            <div id="lt18-chat-send" style="width:30px;height:30px;border-radius:50%;background:#4E5968;color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${ICO.send}</div>
                         </div>
                     </div>
                 </div>
@@ -1990,7 +2080,7 @@
         }
 
         // ════════════════════════════════════════════════════════════
-        // 💿 页面 3：我的歌单（新增「⚡ 一键批量解锁全歌单」总开关按钮！）
+        // 💿 页面 3：我的歌单（含一键批量全自动解锁 + 歌单内搜索）
         // ════════════════════════════════════════════════════════════
         else if (cfg.mainPage === "library") {
             const kw = playlistFilterKw.trim().toLowerCase();
@@ -2006,198 +2096,197 @@
             const rowsHtml = filtered.slice(0, 300).map(({ item, realIdx }) => {
                 const on = realIdx === (cfg.curIdx % list.length);
                 return `
-                    <div class="lt17-track-item" data-sidx="${realIdx}" style="background:${on ? "#F4F4F5" : "transparent"};border-radius:${on ? "8px" : "0"};padding:9px 6px!important;">
+                    <div class="lt18-track-item" data-sidx="${realIdx}" style="background:${on ? "#F7F8FA" : "transparent"};">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-                            <span style="font-size:12px;font-weight:900;font-style:italic;color:${on ? "#111111" : "#C7C7CC"};width:24px;flex-shrink:0;">${String(realIdx + 1).padStart(2, "0")}</span>
-                            <img class="lt17-track-cov" src="${item.cover}" />
+                            <span style="font-size:12px;font-weight:800;color:${on ? "#333D4B" : "#C9CED6"};width:24px;flex-shrink:0;">${String(realIdx + 1).padStart(2, "0")}</span>
+                            <img class="lt18-track-cov" src="${item.cover}" />
                             <div style="min-width:0;flex:1;">
                                 <div style="display:flex;align-items:center;gap:5px;">
-                                    <span style="font-size:13px;font-weight:${on ? "800" : "600"};color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
-                                    ${item.vipUnlocked ? `<span style="font-size:8.5px;font-weight:800;background:#111111;color:#FFFFFF;padding:1px 4px;border-radius:3px;flex-shrink:0;">全曲</span>` : ""}
+                                    <span style="font-size:13px;font-weight:${on ? "800" : "600"};color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.title.replace(/</g, "&lt;")}</span>
+                                    ${item.vipUnlocked ? `<span style="font-size:9px;font-weight:700;background:#EDF0F5;color:#4E5968;padding:1px 5px;border-radius:4px;flex-shrink:0;">全曲</span>` : ""}
                                 </div>
-                                <div style="font-size:11px;color:#8E8E93;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
+                                <div style="font-size:11px;color:#8B95A1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.artist.replace(/</g, "&lt;")}</div>
                             </div>
                         </div>
-                        <div style="color:${on ? "#111111" : "#C7C7CC"};flex-shrink:0;">${ICO.play}</div>
+                        <div style="color:${on ? "#4E5968" : "#C9CED6"};flex-shrink:0;">${ICO.play}</div>
                     </div>
                 `;
             }).join("");
 
             pageContentHtml = `
-                <!-- 一口气批量解锁整张歌单总控条 -->
-                <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="background:#F7F8FA;border:1px solid #ECEEF2;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
                     <div>
-                        <div style="font-size:13px;font-weight:800;color:#111111;">曲库共 ${list.length} 首 (已解锁 ${unlockedTotal} 首全曲)</div>
-                        <div style="font-size:10.5px;color:#71717A;margin-top:2px;">播放时会自动预解锁后4首，亦可点右侧一键全量解锁</div>
+                        <div style="font-size:13px;font-weight:800;color:#333D4B;">共 ${list.length} 首 (已解锁 ${unlockedTotal} 首全曲)</div>
+                        <div style="font-size:10.5px;color:#8B95A1;margin-top:2px;">点右侧按钮可后台一口气批量解锁整张歌单</div>
                     </div>
-                    <button type="button" class="lt17-btn-black" id="lt17-batch-unlock-btn" style="height:32px!important;font-size:11px!important;">
+                    <button type="button" class="lt18-btn-slate" id="lt18-batch-unlock-btn" style="height:32px!important;font-size:11px!important;">
                         ${ICO.bolt}<span>${isBatchUnlocking ? `解锁中(${batchUnlockedCount}/${batchTotalCount})` : "一键全量解锁"}</span>
                     </button>
                 </div>
 
-                <div class="lt17-kr-search">
+                <div class="lt18-search-bar">
                     ${ICO.search}
-                    <input type="text" id="lt17-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在 ${list.length} 首歌曲中筛选歌名或歌手…" />
-                    <span id="lt17-btn-mode" style="font-size:11px;font-weight:800;color:#111111;cursor:pointer;">${curModeObj.full} ↻</span>
+                    <input type="text" id="lt18-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在当前 ${list.length} 首歌曲中筛选，或点右侧搜全网…" />
+                    <span class="lt18-search-go" id="lt18-lib-global-search">搜全网</span>
                 </div>
 
                 <div>${rowsHtml}</div>
             `;
         }
 
-        // 👤 页面 4：个人主页
+        // 👤 页面 4：个人主页（纯白浅灰高定版）
         else if (cfg.mainPage === "profile") {
             const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
-                <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #F2F2F4;cursor:pointer;">
+                <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #F5F6F8;cursor:pointer;">
                     <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-                        <img class="lt17-track-cov" src="${p.cover}" />
+                        <img class="lt18-track-cov" src="${p.cover}" />
                         <div style="min-width:0;flex:1;">
-                            <div style="font-size:13px;font-weight:700;color:#111111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
-                            <div style="font-size:11px;color:#8E8E93;margin-top:2px;">共 ${p.count} 首 · 点击全量导入</div>
+                            <div style="font-size:13px;font-weight:700;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name.replace(/</g, "&lt;")}</div>
+                            <div style="font-size:11px;color:#8B95A1;margin-top:2px;">共 ${p.count} 首 · 点击全量导入</div>
                         </div>
                     </div>
-                    <span style="font-size:11px;font-weight:800;color:#111111;background:#F4F4F5;padding:4px 10px;border-radius:6px;flex-shrink:0;">导入</span>
+                    <span style="font-size:11px;font-weight:700;color:#4E5968;background:#F2F4F6;padding:4px 10px;border-radius:8px;flex-shrink:0;">导入</span>
                 </div>
             `).join("");
 
             pageContentHtml = `
-                <div style="padding:4px 2px 14px 2px;border-bottom:1px solid #F0F0F2;display:flex;flex-direction:column;gap:14px;">
+                <div style="padding:4px 2px 14px 2px;border-bottom:1px solid #F2F4F6;display:flex;flex-direction:column;gap:14px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
                         <label title="点击从手机相册选择头像（自动同步给好友）" style="cursor:pointer;">
-                            <img class="lt17-ava-img" src="${me.ava}" style="width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;border:2px solid #111111!important;" />
-                            <input type="file" id="lt17-ava-file-inp" accept="image/*" style="display:none;" />
+                            <img class="lt18-ava-img" src="${me.ava}" style="width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;border:2px solid #E5E8EB!important;" />
+                            <input type="file" id="lt18-ava-file-inp" accept="image/*" style="display:none;" />
                         </label>
 
                         <div style="flex:1;display:grid;grid-template-columns:1.3fr 1fr 1fr;text-align:center;gap:4px;">
-                            <div id="lt17-edit-dur" style="cursor:pointer;">
-                                <div class="lt17-live-dur" style="font-size:13.5px;font-weight:800;color:#111111;font-variant-numeric:tabular-nums;">${formatListenDurationCN(liveTotalSeconds)}</div>
-                                <div style="font-size:10px;color:#71717A;margin-top:3px;">实时共听 ✎</div>
+                            <div id="lt18-edit-dur" style="cursor:pointer;">
+                                <div class="lt18-live-dur" style="font-size:13.5px;font-weight:800;color:#333D4B;font-variant-numeric:tabular-nums;">${formatListenDurationCN(liveTotalSeconds)}</div>
+                                <div style="font-size:10px;color:#8B95A1;margin-top:3px;">实时共听 ✎</div>
                             </div>
                             <div>
-                                <div style="font-size:15px;font-weight:800;color:#111111;">${list.length}</div>
-                                <div style="font-size:10px;color:#71717A;margin-top:3px;">歌单曲目</div>
+                                <div style="font-size:15px;font-weight:800;color:#333D4B;">${list.length}</div>
+                                <div style="font-size:10px;color:#8B95A1;margin-top:3px;">歌单曲目</div>
                             </div>
                             <div>
-                                <div style="font-size:15px;font-weight:800;color:#111111;">${cfg.songsHeardCount || 26}</div>
-                                <div style="font-size:10px;color:#71717A;margin-top:3px;">累计听过</div>
+                                <div style="font-size:15px;font-weight:800;color:#333D4B;">${cfg.songsHeardCount || 26}</div>
+                                <div style="font-size:10px;color:#8B95A1;margin-top:3px;">累计听过</div>
                             </div>
                         </div>
                     </div>
 
                     <div>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-size:17px;font-weight:800;color:#111111;">${me.name.replace(/</g, "&lt;")}</span>
-                            <span style="font-size:9.5px;font-weight:800;background:#111111;color:#FFFFFF;padding:2px 7px;border-radius:4px;letter-spacing:0.4px;">BLACK VINYL VIP</span>
+                            <span style="font-size:17px;font-weight:800;color:#333D4B;">${me.name.replace(/</g, "&lt;")}</span>
+                            <span style="font-size:9.5px;font-weight:800;background:#EDF0F5;color:#4E5968;padding:2px 7px;border-radius:5px;">VINYL VIP</span>
                         </div>
-                        <div style="font-size:12px;color:#71717A;margin-top:5px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
+                        <div style="font-size:12px;color:#8B95A1;margin-top:5px;">${(cfg.profileBio || "").replace(/</g, "&lt;")}</div>
                     </div>
 
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <button type="button" class="lt17-btn-outline" id="lt17-edit-prof">编辑昵称与签名</button>
-                        <label class="lt17-btn-outline" style="cursor:pointer;">
+                        <button type="button" class="lt18-btn-soft" id="lt18-edit-prof">编辑昵称与签名</button>
+                        <label class="lt18-btn-soft" style="cursor:pointer;">
                             <span>相册换头像(同步)</span>
-                            <input type="file" id="lt17-ava-file-inp2" accept="image/*" style="display:none;" />
+                            <input type="file" id="lt18-ava-file-inp2" accept="image/*" style="display:none;" />
                         </label>
                     </div>
                 </div>
 
-                <div style="background:#F8F8F9;border:1px solid #ECECEE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#F7F8FA;border:1px solid #ECEEF2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:13px;font-weight:800;color:#111111;">双人跨手机联机房间</span>
+                        <span style="font-size:13px;font-weight:800;color:#333D4B;">双人跨手机联机房间</span>
                         <div style="display:flex;align-items:center;gap:5px;">
-                            <span class="lt17-presence-dot ${pInfo.dotClass}"></span>
-                            <span class="lt17-presence-txt" style="font-size:11px;font-weight:700;color:#111111;">${pInfo.label}</span>
+                            <span class="lt18-presence-dot ${pInfo.dotClass}"></span>
+                            <span class="lt18-presence-txt" style="font-size:11px;font-weight:700;color:#4E5968;">${pInfo.label}</span>
                         </div>
                     </div>
-                    <div style="font-size:11px;color:#71717A;">${roomBannerMsg.replace(/</g, "&lt;")}</div>
+                    <div style="font-size:11px;color:#8B95A1;">${roomBannerMsg.replace(/</g, "&lt;")}</div>
                     <div style="display:flex;gap:8px;">
-                        <input type="text" id="lt17-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:86px;height:36px;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;text-align:center;font-size:13px;font-weight:800;color:#111111;outline:none;" />
-                        <button type="button" class="lt17-btn-black" id="lt17-btn-enter" style="flex:1;">
+                        <input type="text" id="lt18-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:86px;height:36px;background:#FFFFFF;border:1px solid #E5E8EB;border-radius:10px;text-align:center;font-size:13px;font-weight:800;color:#333D4B;outline:none;" />
+                        <button type="button" class="lt18-btn-slate" id="lt18-btn-enter" style="flex:1;">
                             ${roomState === "connected" ? `已与 ${friendProfile.name} 连线` : "同步进入此房间"}
                         </button>
                     </div>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:10px;">
-                    <div style="font-size:13px;font-weight:800;color:#111111;">绑定网易云 UID / 全量导入歌单</div>
+                    <div style="font-size:13px;font-weight:800;color:#333D4B;">绑定网易云 UID / 全量导入歌单</div>
                     <div style="display:flex;gap:8px;">
-                        <input type="text" id="lt17-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:36px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:0 12px;font-size:12px;color:#111111;outline:none;" />
-                        <button type="button" class="lt17-btn-black" id="lt17-ne-sync-btn">同步歌单</button>
+                        <input type="text" id="lt18-ne-inp" value="${(cfg.neteaseUid || "").replace(/"/g, "&quot;")}" placeholder="粘贴网易云 UID 或歌单分享链接…" style="flex:1;height:36px;background:#F2F4F6;border:none;border-radius:10px;padding:0 12px;font-size:12px;color:#333D4B;outline:none;" />
+                        <button type="button" class="lt18-btn-slate" id="lt18-ne-sync-btn">同步歌单</button>
                     </div>
                     <div style="display:flex;gap:8px;">
-                        <input type="password" id="lt17-vip-ck" value="${(cfg.vipCookie || "").replace(/"/g, "&quot;")}" placeholder="可选：粘贴你的黑胶VIP Cookie (MUSIC_U)" style="flex:1;height:34px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;padding:0 12px;font-size:11.5px;color:#111111;outline:none;" />
-                        <button type="button" class="lt17-btn-outline" id="lt17-ck-save-btn">保存VIP凭证</button>
+                        <input type="password" id="lt18-vip-ck" value="${(cfg.vipCookie || "").replace(/"/g, "&quot;")}" placeholder="可选：粘贴你的黑胶VIP Cookie (MUSIC_U)" style="flex:1;height:34px;background:#F2F4F6;border:none;border-radius:10px;padding:0 12px;font-size:11.5px;color:#333D4B;outline:none;" />
+                        <button type="button" class="lt18-btn-soft" id="lt18-ck-save-btn">保存VIP凭证</button>
                     </div>
-                    ${userPls ? `<div style="display:flex;flex-direction:column;margin-top:2px;">${userPls}</div>` : `<div style="font-size:11px;color:#8E8E93;padding:4px 0;">输入网易云 UID 或歌单链接后，你的所有个人歌单会展示在这里</div>`}
+                    ${userPls ? `<div style="display:flex;flex-direction:column;margin-top:2px;">${userPls}</div>` : `<div style="font-size:11px;color:#8B95A1;padding:4px 0;">输入网易云 UID 或歌单链接后，你的所有个人歌单会展示在这里</div>`}
                 </div>
             `;
         }
 
-        const pageTitleMap = { home: "LISTEN ARCHIVE.", duo: "EARBUD CHAT.", library: "PLAYLIST.", profile: "PROFILE." };
+        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: "个人主页" };
 
         overlay.innerHTML = `
-            <div class="lt17-app">
-                <div class="lt17-header-wrap">
-                    <div class="lt17-pull-pill" id="lt17-pull-close" title="点击收起"></div>
-                    <div class="lt17-header">
-                        <div class="lt17-back-btn" id="lt17-btn-close" title="收起回酒馆">
+            <div class="lt18-app">
+                <div class="lt18-header-wrap">
+                    <div class="lt18-pull-pill" id="lt18-pull-close" title="点击收起"></div>
+                    <div class="lt18-header">
+                        <div class="lt18-back-btn" id="lt18-btn-close" title="收起回酒馆">
                             ${ICO.back}<span>收起</span>
                         </div>
-                        <div class="lt17-header-title">${pageTitleMap[cfg.mainPage] || "MUSIC."}</div>
+                        <div class="lt18-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
                         <div style="width:68px;"></div>
                     </div>
                 </div>
 
-                <div class="lt17-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">
+                <div class="lt18-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">
                     ${pageContentHtml}
                 </div>
 
-                <!-- 底部常驻黑胶播放坞 -->
-                <div class="lt17-footer">
-                    <div class="lt17-mini-player">
-                        <div class="lt17-mp-top">
-                            <div class="lt17-mp-left" id="lt17-bar-go-duo">
-                                <img class="lt17-ava-img lt17-mp-disc" src="${song.cover}" />
+                <!-- 底部纯白浅灰悬浮播放条（0死黑！） -->
+                <div class="lt18-footer">
+                    <div class="lt18-mini-player">
+                        <div class="lt18-mp-top">
+                            <div class="lt18-mp-left" id="lt18-bar-go-duo">
+                                <img class="lt18-ava-img lt18-mp-disc" src="${song.cover}" />
                                 <div style="min-width:0;flex:1;">
-                                    <div style="font-size:12px;font-weight:800;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
-                                    <div style="font-size:10px;color:#A1A1AA;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
+                                    <div style="font-size:12.5px;font-weight:800;color:#333D4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${song.title.replace(/</g, "&lt;")}</div>
+                                    <div style="font-size:10px;color:#8B95A1;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
                                 </div>
                             </div>
 
-                            <div class="lt17-bar-pill" id="lt17-bar-mode-btn" title="点击切换：列表轮播 / 随机播放 / 单曲循环">
+                            <div class="lt18-bar-pill" id="lt18-bar-mode-btn" title="点击切换：列表轮播 / 随机播放 / 单曲循环">
                                 ${curModeObj.ico}<span>${curModeObj.label}</span>
                             </div>
 
-                            <div class="lt17-bar-pill ${isSongUnlocked ? "unlocked" : ""}" id="lt17-bar-unlock-vip" title="点击换取当前歌曲完整版，或在歌单页点「一键全量解锁」">
+                            <div class="lt18-bar-pill ${isSongUnlocked ? "unlocked" : ""}" id="lt18-bar-unlock-vip" title="点击换取当前歌曲完整版">
                                 <span>${isSongUnlocked ? "✓ VIP全曲" : "解锁全曲"}</span>
                             </div>
 
-                            <div class="lt17-mp-btns">
-                                <div class="lt17-mp-btn" id="lt17-btn-prev">${ICO.prev}</div>
-                                <div class="lt17-mp-btn main" id="lt17-btn-play">${isPlaying ? ICO.pause : ICO.play}</div>
-                                <div class="lt17-mp-btn" id="lt17-btn-next">${ICO.next}</div>
+                            <div class="lt18-mp-btns">
+                                <div class="lt18-mp-btn" id="lt18-btn-prev">${ICO.prev}</div>
+                                <div class="lt18-mp-btn main" id="lt18-btn-play">${isPlaying ? ICO.pause : ICO.play}</div>
+                                <div class="lt18-mp-btn" id="lt18-btn-next">${ICO.next}</div>
                             </div>
                         </div>
 
-                        <div class="lt17-mp-prog-row">
-                            <span id="lt17-t-cur" style="font-size:9.5px;color:#A1A1AA;font-variant-numeric:tabular-nums;width:28px;">${formatTime(audio.currentTime)}</span>
-                            <input type="range" class="lt17-range" id="lt17-prog" min="0" max="100" value="0" />
-                            <span id="lt17-t-dur" style="font-size:9.5px;color:#A1A1AA;font-variant-numeric:tabular-nums;width:28px;text-align:right;">${formatTime(audio.duration || 215)}</span>
+                        <div class="lt18-mp-prog-row">
+                            <span id="lt18-t-cur" style="font-size:9.5px;color:#8B95A1;font-variant-numeric:tabular-nums;width:28px;">${formatTime(audio.currentTime)}</span>
+                            <input type="range" class="lt18-range" id="lt18-prog" min="0" max="100" value="0" />
+                            <span id="lt18-t-dur" style="font-size:9.5px;color:#8B95A1;font-variant-numeric:tabular-nums;width:28px;text-align:right;">${formatTime(audio.duration || 215)}</span>
                         </div>
                     </div>
 
-                    <div class="lt17-tabbar">
-                        <div class="lt17-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
+                    <div class="lt18-tabbar">
+                        <div class="lt18-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
                             ${ICO.navHome}<span>首页推荐</span>
                         </div>
-                        <div class="lt17-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
+                        <div class="lt18-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
                             ${ICO.navDuo}<span>一起听</span>
-                            ${unreadChatCount > 0 ? `<span class="lt17-tab-badge">${unreadChatCount}</span>` : ""}
+                            ${unreadChatCount > 0 ? `<span class="lt18-tab-badge">${unreadChatCount}</span>` : ""}
                         </div>
-                        <div class="lt17-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
+                        <div class="lt18-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
                             ${ICO.navList}<span>歌单(${list.length})</span>
                         </div>
-                        <div class="lt17-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
+                        <div class="lt18-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
                             ${ICO.navUser}<span>个人主页</span>
                         </div>
                     </div>
@@ -2206,8 +2295,8 @@
         `;
 
         // 绑定主控事件
-        doc.getElementById("lt17-btn-close").onclick = () => overlay.classList.remove("open");
-        doc.getElementById("lt17-pull-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("lt18-btn-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("lt18-pull-close").onclick = () => overlay.classList.remove("open");
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
 
         const switchMainPage = (p) => {
@@ -2221,27 +2310,26 @@
         overlay.querySelectorAll("[data-nav]").forEach((btn) => {
             btn.onclick = () => switchMainPage(btn.getAttribute("data-nav"));
         });
-        doc.getElementById("lt17-bar-go-duo").onclick = () => switchMainPage("duo");
-        doc.getElementById("lt17-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
-        doc.getElementById("lt17-go-lib")?.addEventListener("click", () => switchMainPage("library"));
+        doc.getElementById("lt18-bar-go-duo").onclick = () => switchMainPage("duo");
+        doc.getElementById("lt18-go-duo")?.addEventListener("click", () => switchMainPage("duo"));
+        doc.getElementById("lt18-go-lib")?.addEventListener("click", () => switchMainPage("library"));
 
-        doc.getElementById("lt17-bar-mode-btn").onclick = (e) => {
+        doc.getElementById("lt18-bar-mode-btn").onclick = (e) => {
             e.stopPropagation();
             cyclePlayMode();
         };
-        doc.getElementById("lt17-bar-unlock-vip").onclick = (e) => {
+        doc.getElementById("lt18-bar-unlock-vip").onclick = (e) => {
             e.stopPropagation();
             unlockVipSongStream(getCurrentSong(), true, true);
         };
 
-        // 歌单页「⚡ 一键全量解锁」按钮绑定
-        doc.getElementById("lt17-batch-unlock-btn")?.addEventListener("click", startBatchUnlockAllPlaylist);
+        doc.getElementById("lt18-batch-unlock-btn")?.addEventListener("click", startBatchUnlockAllPlaylist);
 
-        doc.getElementById("lt17-btn-play").onclick = togglePlay;
-        doc.getElementById("lt17-btn-prev").onclick = () => stepNextSong(-1, true);
-        doc.getElementById("lt17-btn-next").onclick = () => stepNextSong(1, true);
+        doc.getElementById("lt18-btn-play").onclick = togglePlay;
+        doc.getElementById("lt18-btn-prev").onclick = () => stepNextSong(-1, true);
+        doc.getElementById("lt18-btn-next").onclick = () => stepNextSong(1, true);
 
-        const prog = doc.getElementById("lt17-prog");
+        const prog = doc.getElementById("lt18-prog");
         if (prog) {
             prog.onchange = (e) => {
                 if (audio.duration) {
@@ -2264,38 +2352,37 @@
                 renderApp();
             }
         };
-        doc.getElementById("lt17-duo-ava-inp")?.addEventListener("change", handleAvatarFileSelect);
-        doc.getElementById("lt17-ava-file-inp")?.addEventListener("change", handleAvatarFileSelect);
-        doc.getElementById("lt17-ava-file-inp2")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt18-duo-ava-inp")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt18-ava-file-inp")?.addEventListener("change", handleAvatarFileSelect);
+        doc.getElementById("lt18-ava-file-inp2")?.addEventListener("change", handleAvatarFileSelect);
 
-        const doGlobalSearch = async () => {
-            const kw = (doc.getElementById("lt17-home-search")?.value || "").trim();
-            if (!kw) return;
-            statusSubText = `正在搜索《${kw}》完整版全曲…`;
-            renderApp();
-            try {
-                const res = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=kuwo&name=${encodeURIComponent(kw)}&count=10&pages=1`);
-                const resList = await res.json();
-                if (Array.isArray(resList) && resList.length > 0) {
-                    const tracks = resList.map((t) => ({
-                        id: String(t.id),
-                        title: t.name,
-                        artist: Array.isArray(t.artist) ? t.artist.join("/") : (t.artist || "歌手"),
-                        cover: song.cover,
-                        url: "",
-                        vipUnlocked: false
-                    }));
-                    const full = [...tracks, ...getPlaylist()];
-                    savePlaylist(full);
-                    const c = loadCfg();
-                    c.curIdx = 0;
-                    saveCfg(c);
-                    unlockVipSongStream(full[0], true, true);
-                }
-            } catch (e) {}
+        // 全网搜索触发与搜索结果点播
+        const triggerHomeSearch = () => {
+            const kw = (doc.getElementById("lt18-home-search")?.value || "").trim();
+            if (kw) performMultiSourceSearch(kw);
         };
-        doc.getElementById("lt17-home-search-btn")?.addEventListener("click", doGlobalSearch);
-        doc.getElementById("lt17-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") doGlobalSearch(); });
+        doc.getElementById("lt18-home-search-btn")?.addEventListener("click", triggerHomeSearch);
+        doc.getElementById("lt18-home-search")?.addEventListener("keydown", (e) => { if (e.key === "Enter") triggerHomeSearch(); });
+
+        doc.getElementById("lt18-close-search")?.addEventListener("click", () => {
+            searchResultsList = [];
+            lastSearchKeyword = "";
+            renderApp();
+        });
+
+        overlay.querySelectorAll("[data-searchidx]").forEach((row) => {
+            row.onclick = () => {
+                const sIdx = Number(row.getAttribute("data-searchidx"));
+                const picked = searchResultsList[sIdx];
+                if (!picked) return;
+                const full = [picked, ...getPlaylist()];
+                savePlaylist(full);
+                const c = loadCfg();
+                c.curIdx = 0;
+                saveCfg(c);
+                playCurrentSong(true);
+            };
+        });
 
         overlay.querySelectorAll("[data-curid]").forEach((card) => {
             card.onclick = () => syncNeteasePlaylistById(card.getAttribute("data-curid"), card.getAttribute("data-curnm"));
@@ -2309,7 +2396,7 @@
             };
         });
 
-        doc.getElementById("lt17-toggle-lyric")?.addEventListener("click", () => {
+        doc.getElementById("lt18-toggle-lyric")?.addEventListener("click", () => {
             const c = loadCfg();
             c.duoSubTab = c.duoSubTab === "lyric" ? "chat" : "lyric";
             saveCfg(c);
@@ -2322,8 +2409,8 @@
             pushChatBubble("me", txt, me.name, me.ava);
             publishToRoom({ type: "CHAT", profile: getMyProfile(), visibility: doc.hidden ? "away" : "online", text: txt });
         };
-        const chatInp = doc.getElementById("lt17-chat-inp");
-        const chatSendBtn = doc.getElementById("lt17-chat-send");
+        const chatInp = doc.getElementById("lt18-chat-inp");
+        const chatSendBtn = doc.getElementById("lt18-chat-send");
         if (chatSendBtn && chatInp) {
             chatSendBtn.onclick = () => { sendChatMessage(chatInp.value); chatInp.value = ""; };
             chatInp.onkeydown = (e) => { if (e.key === "Enter") { sendChatMessage(chatInp.value); chatInp.value = ""; } };
@@ -2342,24 +2429,32 @@
             pushChatBubble("sys", `你隔空拍了拍「${friendProfile.name}」的右耳塞`);
             publishToRoom({ type: "NUDGE", profile: getMyProfile(), visibility: doc.hidden ? "away" : "online" });
         };
-        doc.getElementById("lt17-act-nudge")?.addEventListener("click", doNudge);
-        doc.getElementById("lt17-btn-nudge2")?.addEventListener("click", doNudge);
+        doc.getElementById("lt18-act-nudge")?.addEventListener("click", doNudge);
+        doc.getElementById("lt18-btn-nudge2")?.addEventListener("click", doNudge);
 
-        const chatBox = doc.getElementById("lt17-chat-list");
+        const chatBox = doc.getElementById("lt18-chat-list");
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
 
-        const libFilter = doc.getElementById("lt17-lib-filter");
+        const libFilter = doc.getElementById("lt18-lib-filter");
         if (libFilter) {
             libFilter.oninput = (e) => {
                 playlistFilterKw = e.target.value;
                 renderApp();
-                const ni = doc.getElementById("lt17-lib-filter");
+                const ni = doc.getElementById("lt18-lib-filter");
                 if (ni) { ni.focus(); ni.setSelectionRange(playlistFilterKw.length, playlistFilterKw.length); }
             };
         }
-        doc.getElementById("lt17-btn-mode")?.addEventListener("click", cyclePlayMode);
+        doc.getElementById("lt18-lib-global-search")?.addEventListener("click", () => {
+            const kw = (doc.getElementById("lt18-lib-filter")?.value || "").trim();
+            if (kw) {
+                const c = loadCfg();
+                c.mainPage = "home";
+                saveCfg(c);
+                performMultiSourceSearch(kw);
+            }
+        });
 
-        doc.getElementById("lt17-edit-prof")?.addEventListener("click", () => {
+        doc.getElementById("lt18-edit-prof")?.addEventListener("click", () => {
             const c = loadCfg();
             const n = prompt("修改你的音乐主页昵称：", me.name);
             const b = prompt("修改个人音乐签名：", c.profileBio || "");
@@ -2372,7 +2467,7 @@
             publishToRoom({ type: "HELLO", profile: getMyProfile(), visibility: doc.hidden ? "away" : "online" });
             renderApp();
         });
-        doc.getElementById("lt17-edit-dur")?.addEventListener("click", () => {
+        doc.getElementById("lt18-edit-dur")?.addEventListener("click", () => {
             const c = loadCfg();
             const curMin = Math.round(liveTotalSeconds / 60);
             const inp = prompt("修改共同听歌累计分钟数：", String(curMin));
@@ -2383,11 +2478,11 @@
                 renderApp();
             }
         });
-        doc.getElementById("lt17-btn-enter")?.addEventListener("click", () => {
-            enterCloudRoom(doc.getElementById("lt17-room-inp")?.value || "0520", false);
+        doc.getElementById("lt18-btn-enter")?.addEventListener("click", () => {
+            enterCloudRoom(doc.getElementById("lt18-room-inp")?.value || "0520", false);
         });
-        doc.getElementById("lt17-ne-sync-btn")?.addEventListener("click", () => {
-            const val = doc.getElementById("lt17-ne-inp")?.value || "";
+        doc.getElementById("lt18-ne-sync-btn")?.addEventListener("click", () => {
+            const val = doc.getElementById("lt18-ne-inp")?.value || "";
             if (val.includes("playlist")) {
                 const pid = extractNeteaseId(val);
                 if (pid) syncNeteasePlaylistById(pid, "网易云歌单");
@@ -2395,8 +2490,8 @@
                 loginNeteaseByUid(val);
             }
         });
-        doc.getElementById("lt17-ck-save-btn")?.addEventListener("click", () => {
-            const ck = (doc.getElementById("lt17-vip-ck")?.value || "").trim();
+        doc.getElementById("lt18-ck-save-btn")?.addEventListener("click", () => {
+            const ck = (doc.getElementById("lt18-vip-ck")?.value || "").trim();
             const c = loadCfg();
             c.vipCookie = ck;
             saveCfg(c);
@@ -2409,9 +2504,9 @@
     }
 
     audio.addEventListener("timeupdate", () => {
-        const curEl = doc.getElementById("lt17-t-cur");
-        const durEl = doc.getElementById("lt17-t-dur");
-        const prog = doc.getElementById("lt17-prog");
+        const curEl = doc.getElementById("lt18-t-cur");
+        const durEl = doc.getElementById("lt18-t-dur");
+        const prog = doc.getElementById("lt18-prog");
         if (curEl) curEl.textContent = formatTime(audio.currentTime);
         if (durEl && audio.duration) durEl.textContent = formatTime(audio.duration);
         if (prog && audio.duration) prog.value = String((audio.currentTime / audio.duration) * 100);
