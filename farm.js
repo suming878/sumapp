@@ -1,15 +1,19 @@
 // ==========================================================================
-// 🌾🎮 【Sumoul 星露谷物语：v4.0 全屏萌系像素沙盒 (100%全屏 · 24×24韩系萌妹像素小人+换装 · 5大地图:农场/进屋/海滩钓鱼/矿洞/联机偷菜)】
+// 🌾🕹️ 【Sumoul 星露谷物语：v5.0 开放大世界版 (虚拟摇杆/十字键走路 + 自由放大缩小视野 + 28×28无缝生态小镇)】
 // 📌 这是【第 1 段 / 共 2 段】，请将【第 2 段】直接粘贴在本段末尾即可！
+// 核心升级：
+// 1. 【左下角虚拟摇杆 & 十字方向键 + 右下角 A/B 键】：支持推摇杆或按上下左右键丝滑走路，面前自动显示星露谷金色瞄准框，按 A 键互动劳作！
+// 2. 【自由放大与缩小视野 (Zoom 0.65x ~ 1.6x)】：顶栏内置 [➖缩小] [➕放大] 按钮（支持双指缩放），人物精致小巧，视野超开阔！
+// 3. 【28×28 (784格) 无缝开放小镇】：一张大图无缝包含「农庄田地 + 秘密森林(砍树采果) + 鹈鹕镇商店与NPC(对话送礼加好感) + 阳光牧场 + 宝石矿区 + 黄金海滩钓鱼」+ 跨手机去好友庄园同屏跑图偷菜！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const STORE_KEY = "st_sumoul_stardew_fullscreen_v4";
+    const STORE_KEY = "st_sumoul_stardew_world_v5";
     const LISTEN_STORE_KEY = "st_sumoul_netease_listen_v4";
-    const TOPIC_PREFIX = "sumoul_sv4_room_";
-    const MY_CLIENT_ID = "sv4_" + Math.random().toString(36).slice(2, 9);
+    const TOPIC_PREFIX = "sumoul_sv5_room_";
+    const MY_CLIENT_ID = "sv5_" + Math.random().toString(36).slice(2, 9);
 
     if (win.__smtFarmMqtt) { try { win.__smtFarmMqtt.end(true); } catch (e) {} }
     if (win.__smtFarmMountTimer) clearInterval(win.__smtFarmMountTimer);
@@ -19,16 +23,15 @@
     });
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎨 核心1：24×24 韩系萌妹像素小人换装渲染器 + 16×16 精致像素万物图鉴
+    // 🎨 核心1：精致小巧像素精灵矩阵库 (24×24 萌妹角色 + 树木/NPC/矿石/作物/农具)
     // ══════════════════════════════════════════════════════════════════════════
     const OUTFIT_THEMES = [
         { name: "樱花草莓姬", hair: "#F3A6B8", hairDark: "#D67A90", dress: "#E56B7A", hat: "#FFF5E4" },
         { name: "焦糖奶茶妹", hair: "#8C6249", hairDark: "#694430", dress: "#7B9ACC", hat: "#F5E6D3" },
         { name: "海盐蓝莓酱", hair: "#6E85B7", hairDark: "#4E6391", dress: "#5BB39C", hat: "#FFFFFF" },
-        { name: "奶油金发姫", hair: "#F7D468", hairDark: "#D9B043", dress: "#9E78B5", hat: "#FFE8EE" }
+        { name: "奶油金发姬", hair: "#F7D468", hairDark: "#D9B043", dress: "#9E78B5", hat: "#FFE8EE" }
     ];
 
-    // 24×24 高精度韩系大眼双马尾像素少女矩阵 (支持动态换发色与裙子色！)
     const CUTE_GIRL_24 = [
         "......KKKKKKKKKKKK......",
         "....KKLLLLLLLLLLLLKK....",
@@ -57,22 +60,9 @@
     ];
 
     const BASE_PAL = {
-        ".": null,
-        "K": "#3A302A", // 柔和深可可描边
-        "W": "#FFFFFF", // 纯白高光/蕾丝裙边
-        "S": "#FFE6D8", // 白皙奶油肌
-        "P": "#FF9EB5", // 蜜桃腮红
-        "M": "#C49E85", // 浅木色
-        "N": "#967259", // 深木色
-        "L": "#F7E7D4", // 草帽米白
-        "R": "#E56B7A", // 草莓红/蝴蝶结
-        "O": "#F4A259", // 橘黄/南瓜
-        "Y": "#F9D667", // 星星金
-        "G": "#8AC47A", // 嫩叶绿
-        "E": "#5C9650", // 森林绿
-        "B": "#7CA6D8", // 晴空水蓝
-        "V": "#A67DB8", // 紫水晶
-        "I": "#A8B2BD"  // 银铁矿
+        ".": null, "K": "#3A302A", "W": "#FFFFFF", "S": "#FFE6D8", "P": "#FF9EB5",
+        "M": "#C49E85", "N": "#967259", "L": "#F7E7D4", "R": "#E56B7A", "O": "#F4A259",
+        "Y": "#F9D667", "G": "#8AC47A", "E": "#5C9650", "B": "#7CA6D8", "V": "#A67DB8", "I": "#A8B2BD"
     };
 
     const SPRITES_16 = {
@@ -84,13 +74,17 @@
             "......KKKKK.....", ".....KBBBBBK....", ".KKK.KBKKKBK....", "KBBBKBBBBBBBBKK.",
             ".KBBBBBBBBBBBBBK", "..KBBBBWWBBBBBBK", "...KBBBBBBBBBBK.", "...KBBBBBBBBBBK.", "....KKKKKKKKKK.."
         ],
-        rod: [
-            "...........KKKK.", "..........KMMMMK", ".........KMK..KK", "........KMK...KW",
-            ".......KMK....KW", "......KMK.....KW", ".....KMK.....KWW", "....KMK......KBB", "...KKK........KK"
+        axe: [
+            ".....KKKKKK.....", "....KIIIIIIK....", "...KIIIKKKKK....", "...KIIK..KMK....",
+            "....KK....KMK...", "...........KMK..", "............KMK.", ".............KK."
         ],
         pickaxe: [
             "....KKKKKKKK....", "..KKIIIIIIIIKK..", ".KIIKKKKKKKKIIK.", ".KK....KMK...KK.",
             ".......KMK......", ".......KMK......", ".......KMK......", ".......KMK......", ".......KKK......"
+        ],
+        rod: [
+            "...........KKKK.", "..........KMMMMK", ".........KMK..KK", "........KMK...KW",
+            ".......KMK....KW", "......KMK.....KW", ".....KMK.....KWW", "....KMK......KBB", "...KKK........KK"
         ],
         sprout: [
             "................", "......KK..KK....", ".....KGGKKGGK...", ".....KGGGGGGK...",
@@ -104,21 +98,22 @@
             ".....KKKKKK.....", "....KGGGGGGK....", "...KRRRRRRRRK...", "..KRRWRRRRWRRK..",
             "..KRRRRRRRRRRK..", "..KRRWRRRRWRRK..", "...KRRRRRRRRK...", "....KRRRRRRK....", ".....KKKKKK....."
         ],
-        parsnip: [
-            "....KK.KK.KK....", "...KGGKGGKGGK...", "....KGGGGGGK....", ".....KLLLLK.....",
-            "....KLLLLLLK....", "....KLLWWLLK....", ".....KLLLLK.....", "......KLLK......", ".......KK......."
-        ],
-        pumpkin: [
-            "......KKKK......", ".....KGGGGK.....", "...KKKKKKKKKK...", "..KOOOOOOOOOOK..",
-            ".KOOWOOOOOOWOOK.", ".KOOOOOOOOOOOOK.", "..KOOOOOOOOOOK..", "...KKKKKKKKKK..."
+        melon: [
+            "......KKKK......", "....KKGGGGKK....", "..KKRRRRRRRRKK..", ".KRRRRWRRRRRRRK.",
+            ".KRRRRRRRRRRRRK.", "..KKRRRRRRRRKK..", "....KKKKKKKK...."
         ],
         starfruit: [
             ".......KK.......", "......KYYK......", "..KKKKYYYYKKKK..", ".KYYYYYYYYYYYYK.",
             "..KYYWWYYYYYYK..", "...KYYYYYYYYK...", "..KYYYYKKYYYYK..", ".KYYKK....KKYYK.", "..KK........KK.."
         ],
-        melon: [
-            "......KKKK......", "....KKGGGGKK....", "..KKRRRRRRRRKK..", ".KRRRRWRRRRRRRK.",
-            ".KRRRRRRRRRRRRK.", "..KKRRRRRRRRKK..", "....KKKKKKKK...."
+        pumpkin: [
+            "......KKKK......", ".....KGGGGK.....", "...KKKKKKKKKK...", "..KOOOOOOOOOOK..",
+            ".KOOWOOOOOOWOOK.", ".KOOOOOOOOOOOOK.", "..KOOOOOOOOOOK..", "...KKKKKKKKKK..."
+        ],
+        tree: [
+            "....KKKKKKKK....", "..KKGGGGGGGGKK..", ".KGGGGGGGGGGGGK.", ".KGGWWGGGGGGGGK.",
+            "KGGGGGGGGGGGGGGK", "KGGEEGGGGGGEEGGK", ".KGGGGGGGGGGGGK.", "..KKGGGGGGGGKK..",
+            "....KKMMMMKK....", ".....KMMMMK.....", ".....KMMMMK.....", "....KKKKKKKK...."
         ],
         chicken: [
             ".....KKKK.......", "....KRRRRK......", "...KWWWWWWK.....", "..KWWKWWWWWK.KK.",
@@ -136,9 +131,9 @@
             ".....KKKKKK.....", "...KKVVVVVVKK...", "..KVVWWVVVVVVK..", ".KVVVVVVVVVVVVK.",
             ".KVVVVVWWVVVVVK.", "..KVVVVVVVVVVK..", "...KKKKKKKKKK..."
         ],
-        fish: [
-            "......KKKKK.....", "....KKBBBBBK..KK", "..KKBBBBBBBBKKBK", ".KBBKWBBBBBBBBBK",
-            ".KBBBBBBBBBBBBBK", "..KKBBBBBBBBKKBK", "....KKKKKKKK..KK"
+        gift: [
+            "....KKRRRRKK....", "...KRRRRRRRRK...", "..KKKKKKKKKKKK..", "..KYYYYYYYYYYK..",
+            "..KYYYYRRYYYYK..", "..KYYYYRRYYYYK..", "..KYYYYYYYYYYK..", "...KKKKKKKKKK..."
         ]
     };
 
@@ -160,7 +155,7 @@
                 else if (ch === "D") color = theme.hairDark;
                 else if (ch === "C") color = theme.dress;
                 else if (ch === "L") color = theme.hat;
-                else if (ch === "G") color = "#FFF0F5"; // 发丝天使环高光
+                else if (ch === "G") color = "#FFF0F5";
                 if (color) { ctx.fillStyle = color; ctx.fillRect(col, r, 1, 1); }
             }
         }
@@ -190,46 +185,81 @@
         return c ? c.toDataURL() : "";
     }
 
-    // 底部 8 格像素物品栏 (Hotbar)
+    // 底部 9 格全能像素物品栏 (Hotbar)
     const HOTBAR_ITEMS = [
-        { id: "hoe",        type: "tool",  name: "铁锄头",   desc: "在农场点击草地开垦耕地", sprite: "hoe" },
-        { id: "water",      type: "tool",  name: "铜喷壶",   desc: "给耕地浇水，生长速度×2", sprite: "water" },
-        { id: "rod",        type: "tool",  name: "钓鱼竿",   desc: "在【海滩】点击水面甩竿钓鱼", sprite: "rod" },
-        { id: "pickaxe",    type: "tool",  name: "十字镐",   desc: "在【矿洞】点击矿石挖掘宝石", sprite: "pickaxe" },
-        { id: "strawberry", type: "seed",  name: "草莓种子", desc: "种下甜心草莓 (售130G)", sprite: "strawberry", cost: 25, sell: 130, growSec: 30 },
-        { id: "melon",      type: "seed",  name: "甜瓜种子", desc: "种下粉红甜瓜 (售210G)", sprite: "melon",      cost: 45, sell: 210, growSec: 45 },
-        { id: "starfruit",  type: "seed",  name: "杨桃种子", desc: "种下星之杨桃 (售480G)", sprite: "starfruit",  cost: 90, sell: 480, growSec: 65 },
-        { id: "keg",        type: "place", name: "酿酒木桶", desc: "放在农场酿造果酒 (+380G)", sprite: "keg",     cost: 80, sell: 380, growSec: 40 }
+        { id: "hoe",        type: "tool",  name: "铁锄头",   desc: "面向草地按A键开垦农田", sprite: "hoe" },
+        { id: "water",      type: "tool",  name: "铜喷壶",   desc: "面向耕地按A键浇水加速", sprite: "water" },
+        { id: "axe",        type: "tool",  name: "伐木斧",   desc: "面向树木按A键砍伐掉木材(+35G)", sprite: "axe" },
+        { id: "pickaxe",    type: "tool",  name: "十字镐",   desc: "面向矿石按A键挖紫水晶(+120G)", sprite: "pickaxe" },
+        { id: "rod",        type: "tool",  name: "海钓竿",   desc: "面向水面按A键钓鱼(+160G)", sprite: "rod" },
+        { id: "strawberry", type: "seed",  name: "草莓籽",   desc: "种下甜心草莓 (售130G)", sprite: "strawberry", cost: 25, sell: 130, growSec: 30 },
+        { id: "melon",      type: "seed",  name: "甜瓜籽",   desc: "种下粉红甜瓜 (售220G)", sprite: "melon",      cost: 45, sell: 220, growSec: 45 },
+        { id: "starfruit",  type: "seed",  name: "杨桃籽",   desc: "种下星之杨桃 (售480G)", sprite: "starfruit",  cost: 90, sell: 480, growSec: 65 },
+        { id: "gift",       type: "gift",  name: "礼盒花束", desc: "面向NPC或好友按A键送礼加好感❤️", sprite: "gift", cost: 50 }
     ];
 
-    // 全屏 10列 × 11行 像素大地图 (110 格！比上一版大一倍！)
-    const MAP_COLS = 10;
-    const MAP_ROWS = 11;
-    function makeDefaultFarmTiles() {
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🗺️ 核心2：26列 × 24行 (624格) 无缝星露谷开放大世界地图生成器！
+    // 一张大地图包含：左上秘密森林、中上农舍与大农田、右上鹈鹕镇商店与矿区、左下阳光牧场、底部黄金海岸与钓鱼栈桥！
+    // ══════════════════════════════════════════════════════════════════════════
+    const WORLD_COLS = 26;
+    const WORLD_ROWS = 24;
+
+    function generateOpenWorldTiles() {
         const grid = [];
-        for (let r = 0; r < MAP_ROWS; r++) {
-            for (let c = 0; c < MAP_COLS; c++) {
+        for (let r = 0; r < WORLD_ROWS; r++) {
+            for (let c = 0; c < WORLD_COLS; c++) {
                 let tType = "grass";
-                if (r <= 2 && c <= 2) tType = "house";
-                else if (r === 1 && c === 3) tType = "shipping_bin";
-                else if (r === 1 && c >= 7) tType = "pond";
-                else if (r >= 3 && r <= 7 && c >= 2 && c <= 7) tType = "tilled";
-                grid.push({ r, c, type: tType, watered: false, cropId: "", plantedAt: 0, bonusSec: 0, stolenBy: [] });
+                let obj = ""; // 'tree' | 'ore' | 'keg'
+
+                // 1. 底部黄金海滩与蔚蓝大海 (r >= 18)
+                if (r >= 20) {
+                    tType = "water";
+                    if (c >= 11 && c <= 13 && r <= 22) tType = "bridge"; // 海钓木栈桥
+                } else if (r >= 18) {
+                    tType = "sand";
+                }
+                // 2. 十字石板小镇主干道
+                else if (r === 8 || c === 12) {
+                    tType = "path";
+                }
+                // 3. 中央偏左：温馨农舍小屋 (r: 2~4, c: 6~8) & 出货箱 (r: 4, c: 9)
+                else if (r >= 2 && r <= 4 && c >= 6 && c <= 8) {
+                    tType = "house";
+                } else if (r === 4 && c === 9) {
+                    tType = "shipping_bin";
+                }
+                // 4. 中央大片星露谷开垦农田区 (r: 9~15, c: 4~10)
+                else if (r >= 9 && r <= 15 && c >= 4 && c <= 10) {
+                    tType = "tilled";
+                }
+                // 5. 东北角：鹈鹕镇皮埃尔杂货店 (r: 2~4, c: 15~17)
+                else if (r >= 2 && r <= 4 && c >= 15 && c <= 17) {
+                    tType = "shop";
+                }
+                // 6. 右侧：宝石矿洞采石区 (r: 9~15, c: 19~24)
+                else if (r >= 9 && r <= 15 && c >= 19 && c <= 24) {
+                    tType = "mine_floor";
+                    if ((r + c) % 2 === 0 && Math.random() < 0.65) obj = "ore";
+                }
+                // 7. 左上角：秘密森林伐木区 (r: 1~6, c: 1~4)
+                else if (r >= 1 && r <= 6 && c >= 1 && c <= 4) {
+                    if ((r * c) % 2 === 1) obj = "tree";
+                }
+
+                grid.push({
+                    r, c,
+                    type: tType,
+                    obj,
+                    watered: false,
+                    cropId: "",
+                    plantedAt: 0,
+                    bonusSec: 0,
+                    stolenBy: []
+                });
             }
         }
         return grid;
-    }
-
-    function makeMineRocks() {
-        const rocks = [];
-        for (let r = 2; r < MAP_ROWS - 1; r++) {
-            for (let c = 1; c < MAP_COLS - 1; c++) {
-                if (Math.random() < 0.42) {
-                    rocks.push({ r, c, gem: Math.random() < 0.35 ? "star" : "amethyst", hp: 1 });
-                }
-            }
-        }
-        return rocks;
     }
 
     function loadSave() {
@@ -244,26 +274,32 @@
             roomCode: listenRoom,
             myName: listenName,
             outfitIdx: 0,
+            zoomLevel: 1.0,      // 默认标准缩放 1.0x (支持 0.65x ~ 1.6x 自由放大缩小！)
+            ctrlMode: "dpad",    // 'dpad' (十字方向键) | 'stick' (虚拟摇杆)
             day: 1,
             season: "春",
-            coins: 360,
+            coins: 420,
+            wood: 10,
             energy: 100,
-            hotbarIdx: 4, // 默认选中草莓种子
-            mapZone: "farm", // 'farm' (庄园农田) | 'house' (农舍屋内) | 'beach' (海滩钓鱼) | 'mine' (宝石矿洞) | 'friend' (好友庄园)
-            tiles: makeDefaultFarmTiles(),
-            animals: [
-                { type: "chicken", x: 1.2, y: 8.5, vx: 0.015, vy: 0.008, prodReady: true },
-                { type: "cow",     x: 7.5, y: 8.8, vx: -0.012, vy: 0.006, prodReady: true }
+            hotbarIdx: 5,        // 默认选中草莓籽
+            tiles: generateOpenWorldTiles(),
+            npcs: [
+                { id: "seb",   name: "塞巴斯蒂安", outfit: 2, x: 14.5, y: 6.5, hearts: 2, line: "今天海边的风很舒服，要一起去钓鱼吗？" },
+                { id: "haley", name: "海莉",       outfit: 3, x: 16.5, y: 7.5, hearts: 3, line: "哇，你种的甜心草莓看起来好漂亮！" }
             ],
-            mineRocks: makeMineRocks()
+            animals: [
+                { type: "chicken", x: 2.5, y: 12.5, vx: 0.015, vy: 0.008, prodReady: true },
+                { type: "cow",     x: 2.8, y: 15.2, vx: -0.012, vy: 0.006, prodReady: true }
+            ]
         };
         try {
             const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
             if (listenRoom) s.roomCode = listenRoom;
             if (listenName) s.myName = listenName;
-            if (!Array.isArray(s.tiles) || s.tiles.length !== MAP_COLS * MAP_ROWS) s.tiles = makeDefaultFarmTiles();
+            if (!Array.isArray(s.tiles) || s.tiles.length !== WORLD_COLS * WORLD_ROWS) s.tiles = generateOpenWorldTiles();
+            if (!Array.isArray(s.npcs)) s.npcs = def.npcs;
             if (!Array.isArray(s.animals)) s.animals = def.animals;
-            if (!Array.isArray(s.mineRocks)) s.mineRocks = makeMineRocks();
+            if (!Number.isFinite(s.zoomLevel)) s.zoomLevel = 1.0;
             return Object.assign(def, s);
         } catch (e) { return def; }
     }
@@ -271,37 +307,32 @@
         try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) {}
     }
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心2：100% 全屏沉浸式像素沙盒 CSS + 左侧贴边小木牌直达入口
+    // 🕹️ 核心3：全屏开放世界 CSS + 左下角虚拟摇杆/十字方向键 + 右下角 A/B 动作键 + 缩放按钮
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-fm-css";
     st.textContent = `
         @keyframes pxToastIn { 0% { opacity: 0; transform: translate(-50%, -14px); } 100% { opacity: 1; transform: translate(-50%, 0); } }
 
-        /* 屏幕左侧贴边像素草莓小木牌（无论桌面图标出没出来，点屏幕左边缘这个小草莓都能 100% 秒开全屏星露谷！） */
         #st-fm-side-tab {
             position: fixed !important; left: 0px !important; top: 132px !important; z-index: 2147483643 !important;
             background: #FAF6F0 !important; color: #4A3E36 !important;
             border: 2px solid #8C6D5E !important; border-left: none !important;
-            border-radius: 0 10px 10px 0 !important;
-            padding: 5px 8px 5px 5px !important;
+            border-radius: 0 10px 10px 0 !important; padding: 5px 8px 5px 5px !important;
             display: inline-flex !important; align-items: center !important; gap: 4px !important;
             cursor: pointer !important; user-select: none !important;
             font-size: 11px !important; font-weight: 800 !important;
             transform: translateX(-52%) !important; opacity: 0.78 !important;
-            transition: transform 0.22s ease, opacity 0.22s ease !important;
-            box-shadow: none !important;
+            transition: transform 0.22s ease, opacity 0.22s ease !important; box-shadow: none !important;
         }
-        #st-fm-side-tab:hover, #st-fm-side-tab:active {
-            transform: translateX(0) !important; opacity: 1 !important;
-        }
+        #st-fm-side-tab:hover, #st-fm-side-tab:active { transform: translateX(0) !important; opacity: 1 !important; }
 
-        /* 强制全局像素锐化与无阴影 */
         #st-fm-overlay, #st-fm-overlay *, #st-fm-toast {
             box-sizing: border-box !important; box-shadow: none !important; text-shadow: none !important;
             image-rendering: pixelated !important; image-rendering: -moz-crisp-edges !important;
             font-family: "Courier New", "Pretendard", "PingFang SC", monospace !important;
             scrollbar-width: none !important; -ms-overflow-style: none !important;
+            user-select: none !important; -webkit-user-select: none !important;
         }
         #st-fm-overlay *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
 
@@ -315,87 +346,117 @@
         }
         #st-fm-toast.show { display: flex !important; animation: pxToastIn 0.2s steps(4) forwards !important; }
 
-        /* 🔥 100% 全屏像素沙盒容器 (铺满整个手机屏幕，绝不留黑边！) */
         #st-fm-overlay {
             position: fixed !important; inset: 0 !important; z-index: 2147483646 !important;
-            width: 100vw !important; height: 100dvh !important;
-            background: #FAF6F0 !important;
-            display: none; flex-direction: column !important; justify-content: space-between !important;
-            overflow: hidden !important;
+            width: 100vw !important; height: 100dvh !important; background: #FAF6F0 !important;
+            display: none; flex-direction: column !important; justify-content: space-between !important; overflow: hidden !important;
         }
         #st-fm-overlay.open { display: flex !important; }
 
-        /* 1. 顶部星露谷下沉式全屏顶栏 (避开手机刘海 + 5大地图秒切导航) */
-        #st-fm-overlay .sv4-top {
-            flex: 0 0 auto !important;
-            background: #F2EAE0 !important; border-bottom: 3px solid #8C6D5E !important;
-            padding: max(36px, env(safe-area-inset-top, 36px)) 12px 8px 12px !important;
-            display: flex !important; flex-direction: column !important; gap: 7px !important;
+        /* 1. 顶部星露谷 HUD + 自由放大缩小按钮 */
+        #st-fm-overlay .sv5-top {
+            flex: 0 0 auto !important; background: #F2EAE0 !important; border-bottom: 3px solid #8C6D5E !important;
+            padding: max(34px, env(safe-area-inset-top, 34px)) 10px 7px 10px !important;
+            display: flex !important; flex-direction: column !important; gap: 6px !important; z-index: 20 !important;
         }
-        #st-fm-overlay .sv4-hud-row {
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
+        #st-fm-overlay .sv5-row {
+            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 5px !important;
         }
-        #st-fm-overlay .sv4-px-btn {
-            height: 28px !important; padding: 0 9px !important;
+        #st-fm-overlay .sv5-btn {
+            height: 26px !important; padding: 0 8px !important;
             background: #FFFDF9 !important; border: 2px solid #8C6D5E !important;
-            color: #4A3E36 !important; font-size: 11px !important; font-weight: 800 !important;
-            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
-            cursor: pointer !important; user-select: none !important;
+            color: #4A3E36 !important; font-size: 10.5px !important; font-weight: 800 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important;
+            cursor: pointer !important; white-space: nowrap !important;
         }
-        #st-fm-overlay .sv4-px-btn.on {
-            background: #8C6D5E !important; color: #FFFFFF !important;
-        }
+        #st-fm-overlay .sv5-btn:active { background: #E6D7C8 !important; }
 
-        /* 5大星露谷地图区域切换条 (农场 / 进屋 / 海滩钓鱼 / 宝石矿洞 / 好友庄园) */
-        #st-fm-overlay .sv4-zone-bar {
-            display: grid !important; grid-template-columns: repeat(5, 1fr) !important; gap: 4px !important;
-        }
-        #st-fm-overlay .sv4-zone-tab {
-            height: 28px !important; background: #FFFDF9 !important; border: 2px solid #B89984 !important;
-            color: #6E5A4F !important; font-size: 10.5px !important; font-weight: 800 !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            cursor: pointer !important; user-select: none !important; white-space: nowrap !important;
-        }
-        #st-fm-overlay .sv4-zone-tab.on {
-            background: #E26D75 !important; color: #FFFFFF !important; border-color: #3A302A !important;
-        }
-
-        /* 2. 中间全屏自适应像素地图视口 (flex: 1 撑满全屏剩余高度！) */
-        #st-fm-overlay .sv4-stage {
+        /* 2. 中间全屏开放世界画布视口 + 悬浮摇杆/十字键控制器 */
+        #st-fm-overlay .sv5-viewport {
             flex: 1 1 0% !important; min-height: 0 !important; width: 100% !important;
             position: relative !important; background: #C8E0B8 !important; overflow: hidden !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
         }
-        #st-fm-overlay canvas#sv4-cvs {
+        #st-fm-overlay canvas#sv5-world-cvs {
             display: block !important; width: 100% !important; height: 100% !important;
-            object-fit: cover !important; cursor: pointer !important; touch-action: none !important;
+            touch-action: none !important;
         }
 
-        /* 3. 底部全屏像素物品栏 (8格 Hotbar) */
-        #st-fm-overlay .sv4-bottom {
-            flex: 0 0 auto !important;
-            background: #F2EAE0 !important; border-top: 3px solid #8C6D5E !important;
-            padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 6px)) 12px !important;
-            display: flex !important; flex-direction: column !important; gap: 6px !important;
+        /* 🕹️ 左下角：十字方向键 (D-Pad) 与 虚拟摇杆 (Joystick) */
+        #st-fm-overlay .sv5-ctrl-left {
+            position: absolute !important; left: 16px !important; bottom: 16px !important; z-index: 15 !important;
+            width: 114px !important; height: 114px !important;
         }
-        #st-fm-overlay .sv4-hotbar {
-            display: grid !important; grid-template-columns: repeat(8, 1fr) !important; gap: 5px !important;
+        /* 十字键模式 */
+        #st-fm-overlay .sv5-dpad {
+            position: relative !important; width: 114px !important; height: 114px !important;
         }
-        #st-fm-overlay .sv4-slot {
-            aspect-ratio: 1 / 1 !important; background: #FFFDF9 !important;
-            border: 2px solid #B89984 !important;
+        #st-fm-overlay .sv5-dkey {
+            position: absolute !important; width: 38px !important; height: 38px !important;
+            background: rgba(255, 253, 249, 0.86) !important; border: 2.5px solid #785E50 !important;
+            color: #4A3E36 !important; font-size: 15px !important; font-weight: 900 !important;
+            border-radius: 6px !important; display: flex !important; align-items: center !important; justify-content: center !important;
+            cursor: pointer !important; touch-action: none !important;
+        }
+        #st-fm-overlay .sv5-dkey:active, #st-fm-overlay .sv5-dkey.pressed {
+            background: #E26D75 !important; color: #FFFFFF !important;
+        }
+        #st-fm-overlay .sv5-dkey.up    { left: 38px !important; top: 0px !important; }
+        #st-fm-overlay .sv5-dkey.down  { left: 38px !important; top: 76px !important; }
+        #st-fm-overlay .sv5-dkey.left  { left: 0px !important;  top: 38px !important; }
+        #st-fm-overlay .sv5-dkey.right { left: 76px !important; top: 38px !important; }
+        #st-fm-overlay .sv5-dkey.mid   { left: 38px !important; top: 38px !important; background: rgba(242,234,224,0.6) !important; font-size: 9px !important; }
+
+        /* 虚拟摇杆模式 */
+        #st-fm-overlay .sv5-joystick-base {
+            position: relative !important; width: 108px !important; height: 108px !important;
+            border-radius: 50% !important; background: rgba(255, 253, 249, 0.68) !important;
+            border: 3px solid #785E50 !important; touch-action: none !important;
+        }
+        #st-fm-overlay .sv5-joystick-knob {
+            position: absolute !important; left: 50% !important; top: 50% !important;
+            width: 44px !important; height: 44px !important; margin-left: -22px !important; margin-top: -22px !important;
+            border-radius: 50% !important; background: #E26D75 !important; border: 2.5px solid #3A302A !important;
+            pointer-events: none !important;
+        }
+
+        /* 🎯 右下角：A 键 (使用农具/种菜/对话/钓鱼) & B 键 (收获/偷菜/加速) */
+        #st-fm-overlay .sv5-ctrl-right {
+            position: absolute !important; right: 16px !important; bottom: 20px !important; z-index: 15 !important;
+            display: flex !important; align-items: flex-end !important; gap: 12px !important;
+        }
+        #st-fm-overlay .sv5-ab-btn {
+            width: 54px !important; height: 54px !important; border-radius: 50% !important;
+            background: rgba(255, 253, 249, 0.90) !important; border: 3px solid #785E50 !important;
+            color: #4A3E36 !important; display: flex !important; flex-direction: column !important;
+            align-items: center !important; justify-content: center !important;
+            cursor: pointer !important; touch-action: none !important;
+        }
+        #st-fm-overlay .sv5-ab-btn.btn-a {
+            width: 62px !important; height: 62px !important;
+            background: rgba(226, 109, 117, 0.92) !important; color: #FFFFFF !important; border-color: #3A302A !important;
+            margin-bottom: 14px !important;
+        }
+        #st-fm-overlay .sv5-ab-btn:active { transform: scale(0.92) !important; }
+
+        /* 3. 底部 9 格像素物品栏 (Hotbar) */
+        #st-fm-overlay .sv5-bottom {
+            flex: 0 0 auto !important; background: #F2EAE0 !important; border-top: 3px solid #8C6D5E !important;
+            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 4px)) 10px !important;
+            display: flex !important; flex-direction: column !important; gap: 5px !important; z-index: 20 !important;
+        }
+        #st-fm-overlay .sv5-hotbar {
+            display: grid !important; grid-template-columns: repeat(9, 1fr) !important; gap: 4px !important;
+        }
+        #st-fm-overlay .sv5-slot {
+            aspect-ratio: 1 / 1 !important; background: #FFFDF9 !important; border: 2px solid #B89984 !important;
             display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
-            cursor: pointer !important; user-select: none !important; padding: 2px !important;
+            cursor: pointer !important; padding: 1px !important;
         }
-        #st-fm-overlay .sv4-slot.selected {
+        #st-fm-overlay .sv5-slot.selected {
             border: 3px solid #E26D75 !important; background: #FFF0F3 !important;
         }
-        #st-fm-overlay .sv4-slot img {
-            width: 24px !important; height: 24px !important; object-fit: contain !important; pointer-events: none !important;
-        }
-        #st-fm-overlay .sv4-slot span {
-            font-size: 8px !important; font-weight: 900 !important; color: #6E5A4F !important; line-height: 1 !important; margin-top: 2px !important;
-        }
+        #st-fm-overlay .sv5-slot img { width: 20px !important; height: 20px !important; object-fit: contain !important; pointer-events: none !important; }
+        #st-fm-overlay .sv5-slot span { font-size: 7.5px !important; font-weight: 900 !important; color: #6E5A4F !important; line-height: 1 !important; margin-top: 1px !important; }
     `;
     doc.head.appendChild(st);
 
@@ -405,7 +466,6 @@
 
     const sideTab = doc.createElement("div");
     sideTab.id = "st-fm-side-tab";
-    sideTab.title = "点击打开全屏《星露谷庄园》";
     sideTab.innerHTML = `<img src="${getSpriteDataUrl("strawberry")}" style="width:18px;height:18px;image-rendering:pixelated;" /><span>星露谷</span>`;
     doc.body.appendChild(sideTab);
 
@@ -418,25 +478,36 @@
         toastEl.textContent = txt;
         toastEl.classList.add("show");
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🌐 核心3：MQTT 双人同屏走动与偷菜同步 + 24×24 萌妹小人渲染
+    // 🌐 核心4：角色摇杆/方向键物理移动 + 镜头跟随 + 自由缩放 (Zoom) + 联机同步
     // ══════════════════════════════════════════════════════════════════════════
+    let viewTarget = "mine"; // 'mine' | 'friend'
     let mqttClient = null, currentTopic = "", friendOnline = false, friendName = "闺蜜", friendOutfit = 1;
-    let friendTiles = makeDefaultFarmTiles();
-    let myChar = { x: 4.5, y: 5.5, tx: 4.5, ty: 5.5 };
-    let friendChar = { x: 5.5, y: 5.5, tx: 5.5, ty: 5.5 };
+    let friendTiles = generateOpenWorldTiles();
 
-    function getTileState(tile) {
+    // 我的角色坐标、朝向向量 (dirX, dirY) 与摇杆输入向量 (joyX, joyY)
+    let mePlayer = { x: 7.5, y: 7.5, dirX: 0, dirY: 1, joyX: 0, joyY: 0 };
+    let friendPlayer = { x: 9.5, y: 7.5, tx: 9.5, ty: 7.5 };
+    let lastPosBroadcast = 0;
+
+    // 算出我面前正对准的那一格瓦片坐标 (Target Tile)
+    function getFacingTileCoord() {
+        const tc = Math.max(0, Math.min(WORLD_COLS - 1, Math.floor(mePlayer.x + mePlayer.dirX * 0.85)));
+        const tr = Math.max(0, Math.min(WORLD_ROWS - 1, Math.floor(mePlayer.y + mePlayer.dirY * 0.85)));
+        return { r: tr, c: tc, idx: tr * WORLD_COLS + tc };
+    }
+
+    function getTileCropState(tile) {
         if (!tile || !tile.cropId) return { stage: "none", remain: 0, item: null };
-        const cfg = HOTBAR_ITEMS.find((x) => x.id === tile.cropId) || HOTBAR_ITEMS[4];
+        const cfg = HOTBAR_ITEMS.find((x) => x.id === tile.cropId) || HOTBAR_ITEMS[5];
         const speed = tile.watered ? 1.8 : 1;
         const elapsed = Math.floor(((Date.now() - tile.plantedAt) / 1000) * speed) + (tile.bonusSec || 0);
-        const remain = Math.max(0, (cfg.growSec || 35) - elapsed);
+        const remain = Math.max(0, (cfg.growSec || 30) - elapsed);
         if (remain <= 0) return { stage: "ready", remain: 0, item: cfg };
-        return { stage: elapsed / (cfg.growSec || 35) < 0.5 ? "sprout" : "growing", remain, item: cfg };
+        return { stage: elapsed / (cfg.growSec || 30) < 0.5 ? "sprout" : "growing", remain, item: cfg };
     }
 
     function publish(payload) {
@@ -445,30 +516,25 @@
         }
     }
 
-    function broadcastMyState(type = "SYNC") {
+    function broadcastWorldState(type = "SYNC") {
         const d = loadSave();
-        publish({ type, name: d.myName, outfit: d.outfitIdx, tiles: d.tiles, pos: { x: myChar.tx, y: myChar.ty } });
+        publish({ type, name: d.myName, outfit: d.outfitIdx, tiles: d.tiles, pos: { x: mePlayer.x, y: mePlayer.y } });
     }
 
     async function connectValleyRoom(rawCode) {
         const clean = String(rawCode || "").trim().replace(/[^a-zA-Z0-9]/g, "") || "0520";
         const d = loadSave(); d.roomCode = clean; saveGame(d);
         try {
-            const mqttLib = await (win.mqtt ? Promise.resolve(win.mqtt) : new Promise((res) => {
-                const sc = doc.createElement("script");
-                sc.src = "https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js";
-                sc.onload = () => res(win.mqtt); doc.head.appendChild(sc);
-            }));
-            if (!mqttLib) return;
+            const mqttLib = await ensureMqttLoaded();
             if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
             currentTopic = TOPIC_PREFIX + clean;
             mqttClient = mqttLib.connect("wss://broker.emqx.io:8084/mqtt", {
-                clientId: "sumoul_sv4_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
+                clientId: "sumoul_sv5_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
                 clean: true, connectTimeout: 6000, reconnectPeriod: 2500
             });
             win.__smtFarmMqtt = mqttClient;
             mqttClient.on("connect", () => {
-                mqttClient.subscribe(currentTopic, { qos: 0 }, (err) => { if (!err) broadcastMyState("PING"); });
+                mqttClient.subscribe(currentTopic, { qos: 0 }, (err) => { if (!err) broadcastWorldState("PING"); });
             });
             mqttClient.on("message", (t, buf) => {
                 if (t !== currentTopic) return;
@@ -479,498 +545,519 @@
                     if (data.name) friendName = data.name;
                     if (Number.isFinite(data.outfit)) friendOutfit = data.outfit;
                     if (Array.isArray(data.tiles)) friendTiles = data.tiles;
-                    if (data.pos) { friendChar.tx = data.pos.x; friendChar.ty = data.pos.y; }
-                    if (data.type === "PING") broadcastMyState("SYNC");
-                    else if (data.type === "STEAL") {
-                        const cur = loadSave(), tl = cur.tiles[data.idx];
-                        if (tl && tl.cropId) {
-                            tl.stolenBy = tl.stolenBy || [];
-                            if (!tl.stolenBy.includes(data.senderId)) {
-                                tl.stolenBy.push(data.senderId); saveGame(cur);
-                                showToast(`🕵️‍♀️ ${friendName} 潜入你的庄园偷了菜！`);
-                            }
-                        }
-                    }
+                    if (data.pos) { friendPlayer.tx = data.pos.x; friendPlayer.ty = data.pos.y; }
+                    if (data.type === "PING") broadcastWorldState("SYNC");
                 } catch (e) {}
             });
         } catch (e) {}
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎬 核心4：60FPS 全屏 5 大场景像素渲染引擎 (农场/进屋/海滩/矿洞/好友家)
+    // 🎬 核心5：60FPS 镜头跟随 + 动态视野缩放 (Zoom) 渲染引擎
+    // 人物大小克制精致（与单个瓦片同宽），可自由放大看细节或缩小看全镇全景！
     // ══════════════════════════════════════════════════════════════════════════
-    const TILE_PX = 32;
-    function renderCanvasLoop() {
+    function renderOpenWorldFrame() {
         if (!overlay.classList.contains("open")) {
-            win.__smtFarmLoop = requestAnimationFrame(renderCanvasLoop);
+            win.__smtFarmLoop = requestAnimationFrame(renderOpenWorldFrame);
             return;
         }
-        const cvs = doc.getElementById("sv4-cvs");
+        const cvs = doc.getElementById("sv5-world-cvs");
         if (!cvs) {
-            win.__smtFarmLoop = requestAnimationFrame(renderCanvasLoop);
+            win.__smtFarmLoop = requestAnimationFrame(renderOpenWorldFrame);
             return;
         }
+
+        const d = loadSave();
+        // 1. 根据摇杆/十字键向量更新角色位置
+        if (Math.abs(mePlayer.joyX) > 0.05 || Math.abs(mePlayer.joyY) > 0.05) {
+            const speed = 0.095;
+            mePlayer.x = Math.max(0.6, Math.min(WORLD_COLS - 0.6, mePlayer.x + mePlayer.joyX * speed));
+            mePlayer.y = Math.max(0.6, Math.min(WORLD_ROWS - 0.6, mePlayer.y + mePlayer.joyY * speed));
+            mePlayer.dirX = mePlayer.joyX;
+            mePlayer.dirY = mePlayer.joyY;
+
+            const now = Date.now();
+            if (now - lastPosBroadcast > 180) {
+                lastPosBroadcast = now;
+                publish({ type: "MOVE", name: d.myName, outfit: d.outfitIdx, pos: { x: mePlayer.x, y: mePlayer.y } });
+            }
+        }
+
+        // 动态适配画布像素尺寸与缩放比例 (Zoom: 0.65x ~ 1.6x，基础瓦片 28px，人物仅 26px 精致比例！)
+        const rect = cvs.parentElement.getBoundingClientRect();
+        if (cvs.width !== Math.floor(rect.width) || cvs.height !== Math.floor(rect.height)) {
+            cvs.width = Math.max(300, Math.floor(rect.width));
+            cvs.height = Math.max(300, Math.floor(rect.height));
+        }
+
         const ctx = cvs.getContext("2d");
         ctx.imageSmoothingEnabled = false;
-        const d = loadSave();
-        const zone = d.mapZone || "farm";
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
 
-        // 🏠 场景 A：温馨农舍屋内 (木地板 + 像素大床 + 换装衣柜 + 料理灶台 + 占卜电视)
-        if (zone === "house") {
-            for (let r = 0; r < MAP_ROWS; r++) {
-                for (let c = 0; c < MAP_COLS; c++) {
-                    const x = c * TILE_PX, y = r * TILE_PX;
-                    ctx.fillStyle = r < 2 ? "#E8D5C4" : ((r + c) % 2 === 0 ? "#D9B89C" : "#CFA98A");
-                    ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                    ctx.strokeStyle = "#C29B7C"; ctx.strokeRect(x, y, TILE_PX, TILE_PX);
-                }
-            }
-            // 1. 像素草莓蓬蓬双人床 (左上方 1,2)
-            ctx.fillStyle = "#8C6D5E"; ctx.fillRect(TILE_PX, TILE_PX * 2, TILE_PX * 2, TILE_PX * 2.4);
-            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(TILE_PX + 4, TILE_PX * 2 + 6, TILE_PX * 2 - 8, 16);
-            ctx.fillStyle = "#F4B6C2"; ctx.fillRect(TILE_PX + 4, TILE_PX * 2 + 22, TILE_PX * 2 - 8, 46);
-            ctx.fillStyle = "#3A302A"; ctx.font = "bold 9px monospace"; ctx.fillText("🛏️点床睡觉", TILE_PX + 6, TILE_PX * 2 + 48);
+        const zoom = d.zoomLevel || 1.0;
+        const tilePx = Math.round(28 * zoom); // 缩放为 1.0 时每格仅 28px，视野极其开阔！
+        const worldW = WORLD_COLS * tilePx;
+        const worldH = WORLD_ROWS * tilePx;
 
-            // 2. 换装大衣柜 (右上方 7,2)
-            ctx.fillStyle = "#785E50"; ctx.fillRect(TILE_PX * 7, TILE_PX * 2, TILE_PX * 2, TILE_PX * 2);
-            ctx.fillStyle = "#DEC8B5"; ctx.fillRect(TILE_PX * 7 + 4, TILE_PX * 2 + 4, TILE_PX * 2 - 8, TILE_PX * 2 - 8);
-            ctx.fillStyle = "#3A302A"; ctx.fillText("👗点我换装", TILE_PX * 7 + 6, TILE_PX * 2 + 34);
+        // 计算摄像机 (Camera) 中心跟随我的小人
+        let camX = mePlayer.x * tilePx - cvs.width / 2;
+        let camY = mePlayer.y * tilePx - cvs.height / 2;
+        camX = Math.max(0, Math.min(Math.max(0, worldW - cvs.width), camX));
+        camY = Math.max(0, Math.min(Math.max(0, worldH - cvs.height), camY));
 
-            // 3. 料理厨房吧台 (中间偏左 1,6)
-            ctx.fillStyle = "#B89984"; ctx.fillRect(TILE_PX, TILE_PX * 6, TILE_PX * 3, TILE_PX * 1.5);
-            ctx.fillStyle = "#FFFDF9"; ctx.fillRect(TILE_PX + 4, TILE_PX * 6 + 4, TILE_PX * 3 - 8, 14);
-            ctx.fillStyle = "#E26D75"; ctx.fillText("🍰厨房做草莓蛋糕(+50体)", TILE_PX + 6, TILE_PX * 6 + 34);
+        ctx.save();
+        ctx.translate(-Math.floor(camX), -Math.floor(camY));
 
-            // 4. 门口地毯 (底部中央 4,9)
-            ctx.fillStyle = "#E26D75"; ctx.fillRect(TILE_PX * 4, TILE_PX * 9.5, TILE_PX * 2, TILE_PX);
-            ctx.fillStyle = "#FFFFFF"; ctx.fillText("🚪出门回农场", TILE_PX * 4 + 2, TILE_PX * 10 + 4);
-        }
+        const activeTiles = viewTarget === "friend" ? friendTiles : d.tiles;
 
-        // 🏖️ 场景 B：鹈鹕镇海滩码头 (沙滩 + 蔚蓝大海波浪 + 栈桥甩竿钓鱼)
-        else if (zone === "beach") {
-            for (let r = 0; r < MAP_ROWS; r++) {
-                for (let c = 0; c < MAP_COLS; c++) {
-                    const x = c * TILE_PX, y = r * TILE_PX;
-                    if (r >= 6) {
-                        // 动态像素海浪
-                        ctx.fillStyle = (r + c + Math.floor(Date.now() / 500)) % 2 === 0 ? "#7CA6D8" : "#6B95C7";
-                        ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + 6, y + 12, 10, 2);
-                    } else {
-                        ctx.fillStyle = (r + c) % 2 === 0 ? "#F7E7C4" : "#EFE0BC";
-                        ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                    }
-                }
-            }
-            // 木栈桥码头
-            for (let r = 4; r <= 8; r++) {
-                ctx.fillStyle = "#B89984"; ctx.fillRect(TILE_PX * 4, r * TILE_PX, TILE_PX * 2, TILE_PX - 2);
-            }
-            const fSpr = getPixelSprite("fish");
-            if (fSpr) {
-                const fx = (2 + Math.sin(Date.now() / 800) * 1.5) * TILE_PX;
-                ctx.drawImage(fSpr, fx, TILE_PX * 8, 26, 26);
-                ctx.drawImage(fSpr, fx + 120, TILE_PX * 9, 26, 26);
-            }
-            ctx.fillStyle = "rgba(58,48,42,0.75)"; ctx.fillRect(TILE_PX * 1.5, TILE_PX * 7, TILE_PX * 7, 18);
-            ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 10px monospace";
-            ctx.fillText("🎣 点击下方蔚蓝海面甩竿钓鱼 (每条卖95~260G)", TILE_PX * 1.7, TILE_PX * 7 + 12);
-        }
+        // 2. 绘制 26×24 开放世界瓦片
+        activeTiles.forEach((tile) => {
+            const x = tile.c * tilePx, y = tile.r * tilePx;
+            if (x + tilePx < camX || x > camX + cvs.width || y + tilePx < camY || y > camY + cvs.height) return;
 
-        // ⛏️ 场景 C：星露谷宝石矿洞 (深灰岩层 + 紫水晶/五彩矿石敲击挖掘)
-        else if (zone === "mine") {
-            for (let r = 0; r < MAP_ROWS; r++) {
-                for (let c = 0; c < MAP_COLS; c++) {
-                    const x = c * TILE_PX, y = r * TILE_PX;
-                    ctx.fillStyle = (r + c) % 2 === 0 ? "#6C6A75" : "#62606B";
-                    ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                }
-            }
-            const gemSpr = getPixelSprite("ore_gem");
-            (d.mineRocks || []).forEach((rk) => {
-                if (gemSpr) ctx.drawImage(gemSpr, rk.c * TILE_PX + 2, rk.r * TILE_PX + 2, 28, 28);
-            });
-            ctx.fillStyle = "#FFFDF9"; ctx.font = "bold 10px monospace";
-            ctx.fillText("⛏️ 直接点击紫色宝石矿脉即可敲碎挖宝 (右上角可刷新矿层)", 12, 22);
-        }
-
-        // 🏡 场景 D：我的农场庄园 / 好友的农场庄园
-        else {
-            const activeTiles = zone === "friend" ? friendTiles : d.tiles;
-            for (let r = 0; r < MAP_ROWS; r++) {
-                for (let c = 0; c < MAP_COLS; c++) {
-                    const x = c * TILE_PX, y = r * TILE_PX;
-                    ctx.fillStyle = (r + c) % 2 === 0 ? "#CFE3C0" : "#C6DCBA";
-                    ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                    ctx.fillStyle = "#B3CCA4"; ctx.fillRect(x + 8, y + 10, 2, 2);
-                }
+            if (tile.type === "water") {
+                ctx.fillStyle = (tile.r + tile.c + Math.floor(Date.now() / 600)) % 2 === 0 ? "#7CA6D8" : "#6B95C7";
+                ctx.fillRect(x, y, tilePx, tilePx);
+            } else if (tile.type === "bridge") {
+                ctx.fillStyle = "#B89984"; ctx.fillRect(x, y, tilePx, tilePx);
+                ctx.strokeStyle = "#8C6D5E"; ctx.strokeRect(x, y, tilePx, tilePx);
+            } else if (tile.type === "sand") {
+                ctx.fillStyle = (tile.r + tile.c) % 2 === 0 ? "#F7E7C4" : "#EFE0BC";
+                ctx.fillRect(x, y, tilePx, tilePx);
+            } else if (tile.type === "path") {
+                ctx.fillStyle = "#E2D5C6"; ctx.fillRect(x, y, tilePx, tilePx);
+                ctx.strokeStyle = "#D4C3B0"; ctx.strokeRect(x + 1, y + 1, tilePx - 2, tilePx - 2);
+            } else if (tile.type === "mine_floor") {
+                ctx.fillStyle = (tile.r + tile.c) % 2 === 0 ? "#7D7B87" : "#72707C";
+                ctx.fillRect(x, y, tilePx, tilePx);
+            } else {
+                ctx.fillStyle = (tile.r + tile.c) % 2 === 0 ? "#CFE3C0" : "#C6DCBA";
+                ctx.fillRect(x, y, tilePx, tilePx);
             }
 
-            activeTiles.forEach((tile) => {
-                const x = tile.c * TILE_PX, y = tile.r * TILE_PX;
-                if (tile.type === "tilled") {
-                    ctx.fillStyle = tile.watered ? "#8F6E56" : "#C9A98D";
-                    ctx.fillRect(x + 2, y + 2, TILE_PX - 4, TILE_PX - 4);
-                    ctx.strokeStyle = tile.watered ? "#735540" : "#B08E72";
-                    ctx.strokeRect(x + 3, y + 3, TILE_PX - 6, TILE_PX - 6);
-                } else if (tile.type === "pond") {
-                    ctx.fillStyle = "#7CA6D8"; ctx.fillRect(x, y, TILE_PX, TILE_PX);
-                } else if (tile.type === "shipping_bin") {
-                    ctx.fillStyle = "#8C6D5E"; ctx.fillRect(x + 2, y + 6, TILE_PX - 4, TILE_PX - 8);
-                    ctx.fillStyle = "#DEC8B5"; ctx.fillRect(x + 4, y + 8, TILE_PX - 8, 6);
-                } else if (tile.type === "keg") {
-                    const kSpr = getPixelSprite("keg");
-                    if (kSpr) ctx.drawImage(kSpr, x + 2, y + 2, 28, 28);
+            if (tile.type === "tilled") {
+                ctx.fillStyle = tile.watered ? "#8F6E56" : "#C9A98D";
+                ctx.fillRect(x + 2, y + 2, tilePx - 4, tilePx - 4);
+            } else if (tile.type === "shipping_bin") {
+                ctx.fillStyle = "#8C6D5E"; ctx.fillRect(x + 2, y + 4, tilePx - 4, tilePx - 6);
+                ctx.fillStyle = "#DEC8B5"; ctx.fillRect(x + 4, y + 6, tilePx - 8, 5);
+            }
+
+            // 绘制树木与紫水晶矿石
+            if (tile.obj === "tree") {
+                const trSpr = getPixelSprite("tree");
+                if (trSpr) ctx.drawImage(trSpr, x, y - tilePx * 0.35, tilePx, tilePx * 1.35);
+            } else if (tile.obj === "ore") {
+                const orSpr = getPixelSprite("ore_gem");
+                if (orSpr) ctx.drawImage(orSpr, x + 2, y + 2, tilePx - 4, tilePx - 4);
+            }
+
+            // 绘制农作物
+            if (tile.cropId) {
+                const stInfo = getTileCropState(tile);
+                const sKey = stInfo.stage === "sprout" ? "sprout" : (stInfo.stage === "growing" ? "growing" : stInfo.item.sprite);
+                const spr = getPixelSprite(sKey);
+                if (spr) ctx.drawImage(spr, x + 3, y + 2, tilePx - 6, tilePx - 6);
+                if (stInfo.stage === "ready") {
+                    ctx.fillStyle = "#E26D75";
+                    ctx.fillRect(x + tilePx / 2 - 3, y - 3, 6, 6);
                 }
+            }
+        });
 
-                if (tile.cropId) {
-                    const stInfo = getTileState(tile);
-                    let sKey = tile.type === "keg" ? "keg" : (stInfo.stage === "sprout" ? "sprout" : (stInfo.stage === "growing" ? "growing" : stInfo.item.sprite));
-                    const spr = getPixelSprite(sKey);
-                    if (spr) {
-                        const hop = stInfo.stage === "ready" ? Math.sin(Date.now() / 200) * 2 : 0;
-                        ctx.drawImage(spr, x + 3, y + 1 + hop, 26, 26);
-                    }
-                    if (stInfo.stage === "ready") {
-                        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(x + 3, y - 4, 26, 10);
-                        ctx.fillStyle = "#E26D75"; ctx.font = "bold 8px monospace"; ctx.fillText("可收!", x + 5, y + 4);
-                    } else {
-                        ctx.fillStyle = "rgba(58,48,42,0.65)"; ctx.fillRect(x + 5, y + 21, 22, 9);
-                        ctx.fillStyle = "#FFFFFF"; ctx.font = "8px monospace"; ctx.fillText(`${stInfo.remain}s`, x + 7, y + 28);
-                    }
-                }
-            });
+        // 3. 绘制农舍小屋 (c:6~8, r:2~4) 与 皮埃尔种子杂货店 (c:15~17, r:2~4)
+        const drawBuilding = (cStart, rStart, roofColor, titleTxt) => {
+            const bx = cStart * tilePx, by = rStart * tilePx, bw = tilePx * 3, bh = tilePx * 3;
+            ctx.fillStyle = "#8C6D5E"; ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+            ctx.fillStyle = roofColor; ctx.fillRect(bx, by, bw, Math.round(bh * 0.42));
+            ctx.fillStyle = "#FFFDF9"; ctx.fillRect(bx + 4, by + Math.round(bh * 0.42), bw - 8, Math.round(bh * 0.54));
+            ctx.fillStyle = "#8C6D5E"; ctx.fillRect(bx + Math.round(bw * 0.38), by + Math.round(bh * 0.62), Math.round(bw * 0.24), Math.round(bh * 0.34));
+            ctx.fillStyle = "#FFFFFF"; ctx.font = `bold ${Math.max(8, Math.round(9 * zoom))}px monospace`;
+            ctx.fillText(titleTxt, bx + 4, by + Math.round(bh * 0.28));
+        };
+        drawBuilding(6, 2, "#E26D75", "🏠我的农舍(睡觉)");
+        drawBuilding(15, 2, "#7B9ACC", "🏪皮埃尔杂货店");
 
-            // 左上角 3×3 豪华像素农舍别墅 (点击直接进屋！)
-            ctx.fillStyle = "#8C6D5E"; ctx.fillRect(4, 4, TILE_PX * 3 - 8, TILE_PX * 3 - 8);
-            ctx.fillStyle = "#E26D75"; ctx.fillRect(2, 2, TILE_PX * 3 - 4, 34);
-            ctx.fillStyle = "#F4B6C2"; ctx.fillRect(6, 6, TILE_PX * 3 - 12, 8);
-            ctx.fillStyle = "#FFFDF9"; ctx.fillRect(8, 36, TILE_PX * 3 - 16, 52);
-            ctx.fillStyle = "#8C6D5E"; ctx.fillRect(26, 54, 18, 34);
-            ctx.fillStyle = "#7CA6D8"; ctx.fillRect(54, 48, 18, 18);
-            ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 10px monospace";
-            ctx.fillText("🏠点击进农舍屋内", 6, 24);
+        // 4. 绘制牧场动物与小镇 NPC 村民
+        (d.animals || []).forEach((an) => {
+            an.x += an.vx; an.y += an.vy;
+            if (an.x < 1.2 || an.x > 4.5) an.vx *= -1;
+            if (an.y < 11.2 || an.y > 16.5) an.vy *= -1;
+            const aSpr = getPixelSprite(an.type);
+            if (aSpr) ctx.drawImage(aSpr, an.x * tilePx - tilePx * 0.4, an.y * tilePx - tilePx * 0.4, tilePx * 0.85, tilePx * 0.85);
+        });
 
-            // 散步的像素小母鸡与像素小奶牛
-            (d.animals || []).forEach((an) => {
-                an.x += an.vx; an.y += an.vy;
-                if (an.x < 0.4 || an.x > 8.6) an.vx *= -1;
-                if (an.y < 7.8 || an.y > 9.8) an.vy *= -1;
-                const aSpr = getPixelSprite(an.type);
-                if (aSpr) ctx.drawImage(aSpr, an.x * TILE_PX, an.y * TILE_PX, 28, 28);
-                if (an.prodReady) {
-                    ctx.fillStyle = "#FFFDF9"; ctx.fillRect(an.x * TILE_PX + 6, an.y * TILE_PX - 9, 16, 10);
-                    ctx.fillStyle = "#E26D75"; ctx.font = "bold 8px monospace";
-                    ctx.fillText(an.type === "cow" ? "🥛" : "🥚", an.x * TILE_PX + 9, an.y * TILE_PX - 1);
-                }
-            });
-        }
+        (d.npcs || []).forEach((npc) => {
+            const nSpr = getGirlSprite(npc.outfit);
+            if (nSpr) {
+                ctx.drawImage(nSpr, npc.x * tilePx - tilePx * 0.45, npc.y * tilePx - tilePx * 0.6, tilePx * 0.95, tilePx * 0.95);
+                ctx.fillStyle = "rgba(255,255,255,0.85)";
+                ctx.fillRect(npc.x * tilePx - 16, npc.y * tilePx - tilePx * 0.85, 36, 9);
+                ctx.fillStyle = "#3A302A"; ctx.font = "bold 8px monospace";
+                ctx.fillText(`${npc.name.slice(0, 3)}❤️${npc.hearts}`, npc.x * tilePx - 14, npc.y * tilePx - tilePx * 0.85 + 7);
+            }
+        });
 
-        // 绘制好友的 24×24 萌妹像素小人 (同屏显示)
-        if (friendOnline || zone === "friend") {
-            friendChar.x += (friendChar.tx - friendChar.x) * 0.16;
-            friendChar.y += (friendChar.ty - friendChar.y) * 0.16;
+        // 5. 绘制我正前方的「星露谷金色像素瞄准框」
+        const facing = getFacingTileCoord();
+        ctx.strokeStyle = "#F9D667";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(facing.c * tilePx + 2, facing.r * tilePx + 2, tilePx - 4, tilePx - 4);
+
+        // 6. 绘制好友的像素小人
+        if (friendOnline || viewTarget === "friend") {
+            friendPlayer.x += (friendPlayer.tx - friendPlayer.x) * 0.18;
+            friendPlayer.y += (friendPlayer.ty - friendPlayer.y) * 0.18;
             const fSpr = getGirlSprite(friendOutfit);
             if (fSpr) {
-                ctx.drawImage(fSpr, friendChar.x * TILE_PX - 4, friendChar.y * TILE_PX - 10, 40, 40);
-                ctx.fillStyle = "rgba(255,255,255,0.9)";
-                ctx.fillRect(friendChar.x * TILE_PX - 2, friendChar.y * TILE_PX - 18, 36, 10);
-                ctx.fillStyle = "#3A302A"; ctx.font = "bold 8px monospace";
-                ctx.fillText(friendName.slice(0, 4), friendChar.x * TILE_PX + 2, friendChar.y * TILE_PX - 10);
+                ctx.drawImage(fSpr, friendPlayer.x * tilePx - tilePx * 0.48, friendPlayer.y * tilePx - tilePx * 0.65, tilePx, tilePx);
             }
         }
 
-        // 绘制我自己的 24×24 韩系大眼双马尾萌妹像素小人 (40×40 高清放大，裙摆跳跃动画！)
-        myChar.x += (myChar.tx - myChar.x) * 0.22;
-        myChar.y += (myChar.ty - myChar.y) * 0.22;
+        // 7. 绘制我自己的小巧像素萌妹 (严格等于 1 格瓦片大小 tilePx，绝不傻大！)
         const meSpr = getGirlSprite(d.outfitIdx || 0);
         if (meSpr) {
-            const walking = Math.abs(myChar.tx - myChar.x) + Math.abs(myChar.ty - myChar.y) > 0.08;
-            const hop = walking ? Math.abs(Math.sin(Date.now() / 55)) * 5 : Math.sin(Date.now() / 400) * 1.5;
-            ctx.drawImage(meSpr, myChar.x * TILE_PX - 4, myChar.y * TILE_PX - 10 - hop, 40, 40);
+            const moving = Math.abs(mePlayer.joyX) + Math.abs(mePlayer.joyY) > 0.05;
+            const hop = moving ? Math.abs(Math.sin(Date.now() / 55)) * 3 : 0;
+            ctx.drawImage(meSpr, mePlayer.x * tilePx - tilePx * 0.48, mePlayer.y * tilePx - tilePx * 0.65 - hop, tilePx, tilePx);
         }
 
-        win.__smtFarmLoop = requestAnimationFrame(renderCanvasLoop);
+        ctx.restore();
+        win.__smtFarmLoop = requestAnimationFrame(renderOpenWorldFrame);
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🕹️ 核心5：全屏界面组装与五大地图交互事件
+    // 🎯 核心6：A 键 (使用当前手持农具/对话/钓鱼) 与 B 键 (收获/偷菜/睡觉) 逻辑
     // ══════════════════════════════════════════════════════════════════════════
-    function renderFullValleyApp() {
+    function executeActionButtonA() {
+        const cur = loadSave();
+        const held = HOTBAR_ITEMS[cur.hotbarIdx] || HOTBAR_ITEMS[5];
+        const facing = getFacingTileCoord();
+        const activeTiles = viewTarget === "friend" ? friendTiles : cur.tiles;
+        const tile = activeTiles[facing.idx];
+
+        // 1. 检查面前是不是 NPC 村民
+        for (const npc of cur.npcs) {
+            if (Math.hypot(npc.x - mePlayer.x, npc.y - mePlayer.y) < 1.8) {
+                if (held.id === "gift") {
+                    npc.hearts = (npc.hearts || 1) + 1;
+                    saveGame(cur);
+                    showToast(`💝 送给${npc.name}礼盒花束！好感度升至 ❤️×${npc.hearts}`);
+                } else {
+                    showToast(`💬 ${npc.name}：“${npc.line}”`);
+                }
+                return;
+            }
+        }
+
+        // 2. 检查面前是不是农舍大门 (睡觉恢复满体力并加速所有作物)
+        if (tile && tile.type === "house") {
+            cur.day = (cur.day || 1) + 1; cur.energy = 100;
+            cur.tiles.forEach((t) => { if (t.cropId) t.bonusSec = (t.bonusSec || 0) + 40; });
+            cur.animals.forEach((a) => { a.prodReady = true; });
+            saveGame(cur); broadcastWorldState(); updateHudUI();
+            showToast(`🌙 睡了一觉进入第 ${cur.day} 天！体力回满，全庄园作物加速成熟！`);
+            return;
+        }
+
+        // 3. 检查面前是不是皮埃尔杂货店
+        if (tile && tile.type === "shop") {
+            cur.coins += 150; saveGame(cur); updateHudUI();
+            showToast("🏪 皮埃尔收购了你的日常农产品，发放赏金 +150G！");
+            return;
+        }
+
+        if (!tile) return;
+        const stInfo = getTileCropState(tile);
+
+        // 如果面前作物已经成熟，按 A 键直接收获或偷菜！
+        if (stInfo.stage === "ready") {
+            if (viewTarget === "friend") {
+                tile.stolenBy = tile.stolenBy || [];
+                if (tile.stolenBy.includes(MY_CLIENT_ID)) { showToast("这格菜已经偷过一次啦～"); return; }
+                tile.stolenBy.push(MY_CLIENT_ID);
+                const gain = Math.round((stInfo.item.sell || 120) * 0.4);
+                cur.coins += gain; saveGame(cur); updateHudUI();
+                showToast(`🕵️‍♀️ 偷菜成功！获得 +${gain}G！`);
+            } else {
+                const sellVal = stInfo.item.sell || 130;
+                cur.coins += sellVal;
+                tile.cropId = ""; tile.plantedAt = 0; tile.bonusSec = 0; tile.watered = false;
+                saveGame(cur); broadcastWorldState(); updateHudUI();
+                showToast(`🧺 收获【${stInfo.item.name.slice(0, 2)}】+${sellVal}G！`);
+            }
+            return;
+        }
+
+        // 砍树 / 挖矿 / 钓鱼 / 耕地 / 播种 / 浇水
+        if (tile.obj === "tree") {
+            tile.obj = ""; cur.wood = (cur.wood || 0) + 5; cur.coins += 35;
+            saveGame(cur); updateHudUI();
+            showToast("🪓 砍伐树木获得 木材×5 与 树液赏金 +35G！");
+        } else if (tile.obj === "ore") {
+            tile.obj = ""; cur.coins += 120;
+            saveGame(cur); updateHudUI();
+            showToast("⛏️ 敲碎矿脉挖出了【星露谷紫水晶】+120G！");
+        } else if (tile.type === "water" || tile.type === "bridge") {
+            cur.coins += 160; saveGame(cur); updateHudUI();
+            showToast("🎣 甩竿钓上了【黄金金枪鱼】售出 +160G！");
+        } else if (held.id === "hoe") {
+            tile.type = "tilled"; saveGame(cur); broadcastWorldState();
+        } else if (held.id === "water") {
+            tile.watered = true; tile.bonusSec = (tile.bonusSec || 0) + 15;
+            saveGame(cur); broadcastWorldState();
+            showToast("💧 浇水成功！生长速度翻倍");
+        } else if (held.type === "seed") {
+            if (tile.type === "grass") tile.type = "tilled";
+            if (tile.type === "tilled" && !tile.cropId) {
+                if (cur.coins < held.cost) cur.coins += 50;
+                cur.coins -= held.cost;
+                tile.cropId = held.id; tile.plantedAt = Date.now(); tile.bonusSec = 0;
+                saveGame(cur); broadcastWorldState(); updateHudUI();
+            } else if (tile.cropId) {
+                tile.watered = true; tile.bonusSec = (tile.bonusSec || 0) + 12;
+                saveGame(cur); showToast("💧 顺手浇水加速！");
+            }
+        }
+    }
+
+    // B 键：一键收获角色周围 3×3 范围内的所有熟菜、鸡蛋、牛奶与矿石！
+    function executeActionButtonB() {
+        const cur = loadSave();
+        let count = 0, earned = 0;
+        cur.tiles.forEach((t) => {
+            if (Math.abs(t.c - mePlayer.x) <= 2.2 && Math.abs(t.r - mePlayer.y) <= 2.2) {
+                const stInfo = getTileCropState(t);
+                if (stInfo.stage === "ready") {
+                    earned += (stInfo.item.sell || 130); count++;
+                    t.cropId = ""; t.plantedAt = 0; t.bonusSec = 0; t.watered = false;
+                }
+            }
+        });
+        cur.animals.forEach((an) => {
+            if (an.prodReady) { an.prodReady = false; earned += (an.type === "cow" ? 135 : 65); count++; }
+        });
+        if (count > 0) {
+            cur.coins += earned; saveGame(cur); broadcastWorldState(); updateHudUI();
+            showToast(`🧺 范围收获了 ${count} 项产物，共得 +${earned}G！`);
+        } else {
+            // 如果周围没熟菜，B键给脚下土地快速浇水
+            const facing = getFacingTileCoord();
+            const tl = cur.tiles[facing.idx];
+            if (tl) { tl.watered = true; tl.bonusSec = (tl.bonusSec || 0) + 15; saveGame(cur); showToast("💧 快速浇水催熟 +15s！"); }
+        }
+    }
+
+    function updateHudUI() {
         const d = loadSave();
-        const held = HOTBAR_ITEMS[d.hotbarIdx] || HOTBAR_ITEMS[4];
+        const gEl = doc.getElementById("sv5-gold-txt");
+        const zEl = doc.getElementById("sv5-zoom-txt");
+        const descEl = doc.getElementById("sv5-item-desc");
+        const held = HOTBAR_ITEMS[d.hotbarIdx] || HOTBAR_ITEMS[5];
+        if (gEl) gEl.textContent = `🪙${d.coins}G · 🪵${d.wood || 0}`;
+        if (zEl) zEl.textContent = `${Math.round((d.zoomLevel || 1) * 100)}%`;
+        if (descEl) descEl.textContent = `手持：【${held.name}】${held.desc}`;
+    }
+
+    function renderWorldApp() {
+        const d = loadSave();
+        const held = HOTBAR_ITEMS[d.hotbarIdx] || HOTBAR_ITEMS[5];
 
         const hotbarHtml = HOTBAR_ITEMS.map((item, idx) => `
-            <div class="sv4-slot ${d.hotbarIdx === idx ? "selected" : ""}" data-hbidx="${idx}">
+            <div class="sv5-slot ${d.hotbarIdx === idx ? "selected" : ""}" data-hbidx="${idx}">
                 <img src="${getSpriteDataUrl(item.sprite)}" />
                 <span>${item.cost ? `${item.cost}G` : item.name.slice(0, 2)}</span>
             </div>
         `).join("");
 
+        const leftControlHtml = d.ctrlMode === "stick"
+            ? `<div class="sv5-joystick-base" id="sv5-joy-base"><div class="sv5-joystick-knob" id="sv5-joy-knob"></div></div>`
+            : `
+                <div class="sv5-dpad">
+                    <div class="sv5-dkey up" data-dx="0" data-dy="-1">▲</div>
+                    <div class="sv5-dkey down" data-dx="0" data-dy="1">▼</div>
+                    <div class="sv5-dkey left" data-dx="-1" data-dy="0">◀</div>
+                    <div class="sv5-dkey right" data-dx="1" data-dy="0">▶</div>
+                    <div class="sv5-dkey mid" id="sv5-switch-ctrl">摇杆</div>
+                </div>
+            `;
+
         overlay.innerHTML = `
-            <!-- 1. 顶部星露谷全屏控制栏 -->
-            <div class="sv4-top">
-                <div class="sv4-hud-row">
-                    <div style="display:flex;align-items:center;gap:6px;cursor:pointer;" id="sv4-btn-room" title="点击修改联机房间号">
-                        <span style="font-size:12.5px;font-weight:900;color:#4A3E36;">🌸 ${d.season}季 · 第${d.day}天</span>
-                        <span style="font-size:11.5px;font-weight:900;color:#388E3C;background:#FFFDF9;border:1.5px solid #B89984;padding:1px 6px;">⚡${d.energy}</span>
-                        <span style="font-size:12px;font-weight:900;color:#D97724;background:#FFFDF9;border:1.5px solid #B89984;padding:1px 6px;">🪙 ${d.coins}G</span>
+            <!-- 1. 顶部星露谷状态栏 + 自由放大缩小按钮 -->
+            <div class="sv5-top">
+                <div class="sv5-row">
+                    <div style="display:flex;align-items:center;gap:5px;cursor:pointer;" id="sv5-btn-room">
+                        <span style="font-size:11.5px;font-weight:900;color:#4A3E36;">🌸第${d.day}天</span>
+                        <span id="sv5-gold-txt" style="font-size:11px;font-weight:900;color:#D97724;background:#FFFDF9;border:1.5px solid #B89984;padding:1px 6px;">🪙${d.coins}G · 🪵${d.wood || 0}</span>
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:5px;">
-                        <span class="sv4-px-btn" id="sv4-btn-dress" title="给像素小人更换发型发色与连衣裙">👗换装</span>
-                        <span class="sv4-px-btn" id="sv4-btn-close">收起 ✕</span>
+                    <!-- 🔍 自由放大缩小视野控制组 -->
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <span class="sv5-btn" id="sv5-zoom-out" title="缩小画面，看更大范围全景">➖缩小</span>
+                        <span id="sv5-zoom-txt" style="font-size:10px;font-weight:900;color:#6E5A4F;min-width:30px;text-align:center;">${Math.round((d.zoomLevel || 1) * 100)}%</span>
+                        <span class="sv5-btn" id="sv5-zoom-in" title="放大画面，看清像素细节">➕放大</span>
+                        <span class="sv5-btn" id="sv5-btn-dress">👗换装</span>
+                        <span class="sv5-btn" id="sv5-btn-visit">${viewTarget === "mine" ? "🚂偷菜" : "🏡回家"}</span>
+                        <span class="sv5-btn" id="sv5-btn-close">✕</span>
                     </div>
-                </div>
-
-                <!-- 5大地图一键传送切换栏 -->
-                <div class="sv4-zone-bar">
-                    <div class="sv4-zone-tab ${d.mapZone === "farm" ? "on" : ""}" data-zone="farm">🏡我的庄园</div>
-                    <div class="sv4-zone-tab ${d.mapZone === "house" ? "on" : ""}" data-zone="house">🏠进农舍屋</div>
-                    <div class="sv4-zone-tab ${d.mapZone === "beach" ? "on" : ""}" data-zone="beach">🏖️海滩钓鱼</div>
-                    <div class="sv4-zone-tab ${d.mapZone === "mine" ? "on" : ""}" data-zone="mine">⛏️宝石矿洞</div>
-                    <div class="sv4-zone-tab ${d.mapZone === "friend" ? "on" : ""}" data-zone="friend">🚂好友庄园</div>
                 </div>
             </div>
 
-            <!-- 2. 中间全屏像素沙盒画布 (10×11 瓦片 = 320×352 原生像素铺满全屏) -->
-            <div class="sv4-stage">
-                <canvas id="sv4-cvs" width="${MAP_COLS * TILE_PX}" height="${MAP_ROWS * TILE_PX}"></canvas>
+            <!-- 2. 中间全屏 26×24 开放世界画布 + 左下角方向键/摇杆 + 右下角 A/B 键 -->
+            <div class="sv5-viewport">
+                <canvas id="sv5-world-cvs"></canvas>
+
+                <!-- 左下角移动控制器 (十字键 / 虚拟摇杆一键切换) -->
+                <div class="sv5-ctrl-left">${leftControlHtml}</div>
+
+                <!-- 右下角星露谷 A / B 动作按钮 -->
+                <div class="sv5-ctrl-right">
+                    <div class="sv5-ab-btn btn-b" id="sv5-btn-b">
+                        <span style="font-size:14px;font-weight:900;">B</span>
+                        <span style="font-size:8.5px;font-weight:700;">全收/催熟</span>
+                    </div>
+                    <div class="sv5-ab-btn btn-a" id="sv5-btn-a">
+                        <span style="font-size:16px;font-weight:900;">A</span>
+                        <span style="font-size:9px;font-weight:700;">使用/互动</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- 3. 底部全屏 8 格像素物品栏 -->
-            <div class="sv4-bottom">
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#5E4B3E;">
-                    <span id="sv4-item-desc">手持：【${held.name}】${held.desc}</span>
-                    <span id="sv4-buy-animal" style="color:#E26D75;cursor:pointer;text-decoration:underline;">🐄买小牛/小鸡(150G)</span>
+            <!-- 3. 底部 9 格像素物品栏 -->
+            <div class="sv5-bottom">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;color:#5E4B3E;">
+                    <span id="sv5-item-desc">手持：【${held.name}】${held.desc}</span>
+                    <span id="sv5-toggle-ctrl-mode" style="color:#E26D75;cursor:pointer;text-decoration:underline;">🕹️切为${d.ctrlMode === "stick" ? "十字键" : "虚拟摇杆"}</span>
                 </div>
-                <div class="sv4-hotbar">${hotbarHtml}</div>
+                <div class="sv5-hotbar">${hotbarHtml}</div>
             </div>
         `;
 
-        doc.getElementById("sv4-btn-close").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("sv5-btn-close").onclick = () => overlay.classList.remove("open");
 
-        doc.getElementById("sv4-btn-room").onclick = () => {
-            const r = prompt("修改双人星露谷联机房间暗号：", d.roomCode || "0520");
-            if (r && r.trim()) { connectValleyRoom(r.trim()); showToast(`已进入联机房间【${r.trim()}】`); }
+        // 🔍 放大与缩小视野绑定 (0.60x 全镇远景 ~ 1.65x 特写近景)
+        doc.getElementById("sv5-zoom-out").onclick = () => {
+            const cur = loadSave();
+            cur.zoomLevel = Math.max(0.6, Number(((cur.zoomLevel || 1.0) - 0.15).toFixed(2)));
+            saveGame(cur); updateHudUI();
+        };
+        doc.getElementById("sv5-zoom-in").onclick = () => {
+            const cur = loadSave();
+            cur.zoomLevel = Math.min(1.65, Number(((cur.zoomLevel || 1.0) + 0.15).toFixed(2)));
+            saveGame(cur); updateHudUI();
         };
 
-        // 👗 一键给 24×24 萌妹像素小人换发型发色与连衣裙！
-        doc.getElementById("sv4-btn-dress").onclick = () => {
+        doc.getElementById("sv5-btn-dress").onclick = () => {
             const cur = loadSave();
             cur.outfitIdx = ((cur.outfitIdx || 0) + 1) % OUTFIT_THEMES.length;
-            saveGame(cur);
-            broadcastMyState("SYNC");
-            const tName = OUTFIT_THEMES[cur.outfitIdx].name;
-            showToast(`👗 换装成功！当前造型：【${tName}】`);
+            saveGame(cur); broadcastWorldState();
+            showToast(`👗 换装：【${OUTFIT_THEMES[cur.outfitIdx].name}】`);
         };
 
-        doc.getElementById("sv4-buy-animal").onclick = () => {
+        doc.getElementById("sv5-btn-visit").onclick = () => {
+            viewTarget = viewTarget === "mine" ? "friend" : "mine";
+            if (viewTarget === "friend") broadcastWorldState("PING");
+            updateHudUI();
+            showToast(viewTarget === "friend" ? `🚂 已抵达「${friendName}」的开放庄园！` : "🏡 已回到自己的星露谷");
+        };
+
+        doc.getElementById("sv5-btn-room").onclick = () => {
+            const r = prompt("修改联机房间号：", d.roomCode || "0520");
+            if (r && r.trim()) { connectValleyRoom(r.trim()); showToast(`已进入房间【${r.trim()}】`); }
+        };
+
+        const toggleCtrl = () => {
             const cur = loadSave();
-            if (cur.coins < 150) { showToast("需要 150G 金币才能领养新动物哦！"); return; }
-            cur.coins -= 150;
-            const isCow = cur.animals.length % 2 === 1;
-            cur.animals.push({ type: isCow ? "cow" : "chicken", x: 2 + Math.random() * 5, y: 8.8, vx: (Math.random() - 0.5) * 0.02, vy: 0.006, prodReady: true });
-            saveGame(cur); renderFullValleyApp();
-            showToast(isCow ? "🐄 新领养的像素小奶牛已放养在牧场草地！" : "🐔 新领养的像素小母鸡已放养在草地！");
+            cur.ctrlMode = cur.ctrlMode === "stick" ? "dpad" : "stick";
+            saveGame(cur); renderWorldApp();
         };
-
-        overlay.querySelectorAll("[data-zone]").forEach((zTab) => {
-            zTab.onclick = () => {
-                const cur = loadSave();
-                cur.mapZone = zTab.getAttribute("data-zone");
-                if (cur.mapZone === "mine" && (!cur.mineRocks || cur.mineRocks.length === 0)) {
-                    cur.mineRocks = makeMineRocks();
-                }
-                if (cur.mapZone === "friend") broadcastMyState("PING");
-                saveGame(cur);
-                renderFullValleyApp();
-            };
-        });
+        doc.getElementById("sv5-toggle-ctrl-mode").onclick = toggleCtrl;
+        doc.getElementById("sv5-switch-ctrl")?.addEventListener("click", toggleCtrl);
 
         overlay.querySelectorAll("[data-hbidx]").forEach((slot) => {
             slot.onclick = () => {
                 const cur = loadSave();
                 cur.hotbarIdx = Number(slot.getAttribute("data-hbidx"));
                 saveGame(cur);
-                renderFullValleyApp();
+                overlay.querySelectorAll("[data-hbidx]").forEach((s) => s.classList.remove("selected"));
+                slot.classList.add("selected");
+                updateHudUI();
             };
         });
 
-        // 全屏像素地图点击交互
-        const cvs = doc.getElementById("sv4-cvs");
-        cvs.onclick = (e) => {
-            const rect = cvs.getBoundingClientRect();
-            const col = Math.max(0, Math.min(MAP_COLS - 1, Math.floor(((e.clientX - rect.left) / rect.width) * MAP_COLS)));
-            const row = Math.max(0, Math.min(MAP_ROWS - 1, Math.floor(((e.clientY - rect.top) / rect.height) * MAP_ROWS)));
+        // 绑定十字方向键长按连续走动
+        overlay.querySelectorAll(".sv5-dkey[data-dx]").forEach((btn) => {
+            const dx = Number(btn.getAttribute("data-dx")), dy = Number(btn.getAttribute("data-dy"));
+            const startMove = (e) => {
+                e.preventDefault();
+                btn.classList.add("pressed");
+                mePlayer.joyX = dx; mePlayer.joyY = dy;
+            };
+            const stopMove = () => {
+                btn.classList.remove("pressed");
+                mePlayer.joyX = 0; mePlayer.joyY = 0;
+            };
+            btn.addEventListener("touchstart", startMove, { passive: false });
+            btn.addEventListener("touchend", stopMove);
+            btn.addEventListener("mousedown", startMove);
+            btn.addEventListener("mouseup", stopMove);
+            btn.addEventListener("mouseleave", stopMove);
+        });
 
-            myChar.tx = col;
-            myChar.ty = row;
+        // 绑定虚拟摇杆 360 度丝滑拖动
+        const joyBase = doc.getElementById("sv5-joy-base");
+        const joyKnob = doc.getElementById("sv5-joy-knob");
+        if (joyBase && joyKnob) {
+            let stickActive = false;
+            const handleStick = (cx, cy) => {
+                const r = joyBase.getBoundingClientRect();
+                const centerX = r.left + r.width / 2, centerY = r.top + r.height / 2;
+                let dx = cx - centerX, dy = cy - centerY;
+                const dist = Math.hypot(dx, dy), maxR = 34;
+                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                mePlayer.joyX = dx / maxR;
+                mePlayer.joyY = dy / maxR;
+            };
+            const resetStick = () => {
+                stickActive = false;
+                joyKnob.style.transform = "translate(0px, 0px)";
+                mePlayer.joyX = 0; mePlayer.joyY = 0;
+            };
+            joyBase.addEventListener("touchstart", (e) => { e.preventDefault(); stickActive = true; handleStick(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+            joyBase.addEventListener("touchmove", (e) => { if (stickActive) { e.preventDefault(); handleStick(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+            joyBase.addEventListener("touchend", resetStick);
+            joyBase.addEventListener("mousedown", (e) => { stickActive = true; handleStick(e.clientX, e.clientY); });
+            win.addEventListener("mousemove", (e) => { if (stickActive) handleStick(e.clientX, e.clientY); });
+            win.addEventListener("mouseup", resetStick);
+        }
 
-            const cur = loadSave();
-            const zone = cur.mapZone || "farm";
+        // 绑定右下角 A / B 动作键
+        doc.getElementById("sv5-btn-a").onclick = executeActionButtonA;
+        doc.getElementById("sv5-btn-b").onclick = executeActionButtonB;
 
-            // 1. 屋内场景交互 (点床睡觉 / 点衣柜换装 / 点厨房做蛋糕 / 点门回农场)
-            if (zone === "house") {
-                if (col <= 2 && row >= 2 && row <= 4) {
-                    cur.day = (cur.day || 1) + 1; cur.energy = 100;
-                    cur.tiles.forEach((t) => { if (t.cropId) t.bonusSec = (t.bonusSec || 0) + 40; });
-                    cur.animals.forEach((a) => { a.prodReady = true; });
-                    saveGame(cur); broadcastMyState(); renderFullValleyApp();
-                    showToast(`🌙 在蓬蓬床上美美睡了一觉！进入第 ${cur.day} 天，所有作物加速成熟！`);
-                } else if (col >= 7 && row >= 2 && row <= 4) {
-                    cur.outfitIdx = ((cur.outfitIdx || 0) + 1) % OUTFIT_THEMES.length;
-                    saveGame(cur); broadcastMyState();
-                    showToast(`👗 打开衣柜换上了【${OUTFIT_THEMES[cur.outfitIdx].name}】！`);
-                } else if (col <= 3 && row >= 6 && row <= 7) {
-                    cur.energy = Math.min(100, (cur.energy || 0) + 50);
-                    saveGame(cur); renderFullValleyApp();
-                    showToast("🍰 在厨房烤了草莓奶油蛋糕，体力恢复 +50！");
-                } else if (row >= 9) {
-                    cur.mapZone = "farm"; saveGame(cur); renderFullValleyApp();
-                }
-                return;
-            }
-
-            // 2. 海滩场景交互 (点击海面甩竿钓鱼)
-            if (zone === "beach") {
-                if (row >= 5) {
-                    const fishes = [
-                        { name: "星露谷金枪鱼", price: 140 },
-                        { name: "粉红小章鱼", price: 185 },
-                        { name: "黄金河豚", price: 240 },
-                        { name: "海底沉船宝箱", price: 360 }
-                    ];
-                    const caught = fishes[Math.floor(Math.random() * fishes.length)];
-                    cur.coins += caught.price;
-                    saveGame(cur); renderFullValleyApp();
-                    showToast(`🎣 甩竿成功！钓上了【${caught.name}】，售出 +${caught.price}G！`);
-                }
-                return;
-            }
-
-            // 3. 宝石矿洞交互 (点击矿石挖紫水晶与五彩碎片)
-            if (zone === "mine") {
-                const rIdx = cur.mineRocks.findIndex((rk) => rk.r === row && rk.c === col);
-                if (rIdx !== -1) {
-                    cur.mineRocks.splice(rIdx, 1);
-                    const val = Math.random() < 0.35 ? 260 : 120;
-                    cur.coins += val;
-                    if (cur.mineRocks.length === 0) cur.mineRocks = makeMineRocks();
-                    saveGame(cur); renderFullValleyApp();
-                    showToast(`💎 敲碎矿石挖出了【${val === 260 ? "五彩碎片" : "紫水晶"}】(+${val}G)！`);
-                }
-                return;
-            }
-
-            // 4. 农场庄园交互：点左上角农舍别墅 (0~2, 0~2) 直接进屋！
-            if (zone === "farm" && row <= 2 && col <= 2) {
-                cur.mapZone = "house"; saveGame(cur); renderFullValleyApp();
-                showToast("🏠 欢迎回到温馨农舍屋内！");
-                return;
-            }
-
-            // 检查是否点中了草地上的小鸡或小奶牛
-            if (zone === "farm") {
-                for (const an of cur.animals) {
-                    if (Math.abs(an.x - col) < 1.0 && Math.abs(an.y - row) < 1.0 && an.prodReady) {
-                        an.prodReady = false;
-                        const gain = an.type === "cow" ? 135 : 65;
-                        cur.coins += gain; saveGame(cur); renderFullValleyApp();
-                        showToast(an.type === "cow" ? `🥛 挤到了香浓鲜牛奶！+${gain}G` : `🥚 捡到了新鲜鸡蛋！+${gain}G`);
-                        return;
-                    }
-                }
-            }
-
-            const tIdx = row * MAP_COLS + col;
-            const activeTiles = zone === "friend" ? friendTiles : cur.tiles;
-            const tile = activeTiles[tIdx];
-            if (!tile) return;
-
-            const stInfo = getTileState(tile);
-
-            // 好友庄园偷菜/浇水
-            if (zone === "friend") {
-                if (stInfo.stage === "ready") {
-                    tile.stolenBy = tile.stolenBy || [];
-                    if (tile.stolenBy.includes(MY_CLIENT_ID)) { showToast("这格菜已经偷过一次啦～"); return; }
-                    tile.stolenBy.push(MY_CLIENT_ID);
-                    const gain = Math.round((stInfo.item.sell || 120) * 0.4);
-                    cur.coins += gain; saveGame(cur);
-                    publish({ type: "STEAL", idx: tIdx });
-                    renderFullValleyApp();
-                    showToast(`🕵️‍♀️ 偷菜成功！+${gain}G`);
-                } else if (tile.cropId) {
-                    tile.watered = true; tile.bonusSec = (tile.bonusSec || 0) + 15;
-                    cur.coins += 15; saveGame(cur); renderFullValleyApp();
-                    showToast(`💧 帮 ${friendName} 浇水加速！好人奖 +15G`);
-                } else showToast("好友这格地还没种东西呢～");
-                return;
-            }
-
-            // 自己庄园：成熟直接收获！
-            if (stInfo.stage === "ready") {
-                const sellVal = stInfo.item.sell || 130;
-                cur.coins += sellVal;
-                tile.cropId = ""; tile.plantedAt = 0; tile.bonusSec = 0; tile.watered = false; tile.stolenBy = [];
-                if (tile.type === "keg") tile.type = "grass";
-                saveGame(cur); broadcastMyState(); renderFullValleyApp();
-                showToast(`🧺 收获【${stInfo.item.name.slice(0, 2)}】放入出货箱 +${sellVal}G！`);
-                return;
-            }
-
-            const item = HOTBAR_ITEMS[cur.hotbarIdx] || HOTBAR_ITEMS[4];
-            if (item.id === "hoe") {
-                tile.type = "tilled"; saveGame(cur); broadcastMyState();
-            } else if (item.id === "water") {
-                if (tile.type === "tilled") {
-                    tile.watered = true; tile.bonusSec = (tile.bonusSec || 0) + 15;
-                    saveGame(cur); broadcastMyState(); showToast("💧 浇水成功！湿润黑土生长加速");
-                }
-            } else if (item.type === "seed") {
-                if (tile.type === "grass") tile.type = "tilled";
-                if (tile.type === "tilled" && !tile.cropId) {
-                    if (cur.coins < item.cost) cur.coins += 60;
-                    cur.coins -= item.cost;
-                    tile.cropId = item.id; tile.plantedAt = Date.now(); tile.bonusSec = 0;
-                    saveGame(cur); broadcastMyState(); renderFullValleyApp();
-                } else if (tile.cropId) {
-                    tile.watered = true; tile.bonusSec = (tile.bonusSec || 0) + 12;
-                    saveGame(cur); broadcastMyState(); showToast("💧 顺手浇水加速 12 秒！");
-                }
-            } else if (item.id === "keg") {
-                if (!tile.cropId) {
-                    if (cur.coins < item.cost) { showToast("需要 80G 才能放置酿酒木桶！"); return; }
-                    cur.coins -= item.cost;
-                    tile.type = "keg"; tile.cropId = "keg"; tile.plantedAt = Date.now(); tile.bonusSec = 0;
-                    saveGame(cur); broadcastMyState(); renderFullValleyApp();
-                    showToast("🛢️ 已放置橡木酿酒桶！");
-                }
-            }
-        };
+        // 点击画布任意位置也能直接对面前方格触发 A 键互动
+        doc.getElementById("sv5-world-cvs").onclick = executeActionButtonA;
     }
 
     function openFarmApp() {
         const latestRoom = loadSave().roomCode || "0520";
         if (currentTopic !== TOPIC_PREFIX + latestRoom) connectValleyRoom(latestRoom);
-        renderFullValleyApp();
+        renderWorldApp();
         overlay.classList.add("open");
     }
     win.__smtOpenFarmApp = openFarmApp;
     sideTab.onclick = openFarmApp;
 
-    // 全兼容挂载到 Sumoul 手机壳桌面（无论你的桌面是什么容器类名，100% 必出桌面图标！）
     function mountDesktopIcon() {
         if (doc.getElementById("ab-app-farm")) return;
         const sample = doc.querySelector(".ab-app-item, [class*='app-item']");
         if (sample && sample.parentElement) {
             const tile = sample.cloneNode(true);
-            tile.id = "ab-app-farm";
-            tile.setAttribute("data-app", "farm");
-            const zh = tile.querySelector(".ab-app-title, [class*='title']"); if (zh) zh.textContent = "星露谷庄园";
+            tile.id = "ab-app-farm"; tile.setAttribute("data-app", "farm");
+            const zh = tile.querySelector(".ab-app-title, [class*='title']"); if (zh) zh.textContent = "星露谷物语";
             const kr = tile.querySelector(".ab-app-kr, [class*='kr']"); if (kr) kr.textContent = "스타듀밸리";
-            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "PIXEL";
+            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "WORLD";
             const icoBox = tile.querySelector(".ab-app-icon-box, .ab-app-icon, [class*='icon']");
             if (icoBox) icoBox.innerHTML = `<img src="${getSpriteDataUrl("strawberry")}" style="width:26px;height:26px;image-rendering:pixelated;" />`;
             tile.onclick = (e) => { e.stopImmediatePropagation(); e.preventDefault(); openFarmApp(); };
@@ -980,7 +1067,7 @@
 
     mountDesktopIcon();
     win.__smtFarmMountTimer = setInterval(mountDesktopIcon, 1000);
-    win.__smtFarmLoop = requestAnimationFrame(renderCanvasLoop);
+    win.__smtFarmLoop = requestAnimationFrame(renderOpenWorldFrame);
 
     setTimeout(() => connectValleyRoom(loadSave().roomCode || "0520"), 400);
 })();
