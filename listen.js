@@ -2121,7 +2121,7 @@
                 return `
                     <div class="lt22-track-item" data-sidx="${idx}" style="background:${on ? "var(--lt-bg-sub)" : "transparent"};border-radius:${on ? "10px" : "0"};">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-                            // 👇 从上一条末尾的 <span style="font-size:11.5px;... 这一行直接替换接上即可：
+                            <span style="font-size:11.5px;... 这一行直接替换接上即可：
                             <span style="font-size:11.5px;font-weight:700;color:${on ? "var(--lt-text-main)" : "var(--lt-text-sub)"};width:18px;flex-shrink:0;font-variant-numeric:tabular-nums;">${String(idx + 1).padStart(2, "0")}</span>
                             <img class="lt22-track-cov" src="${cleanImageUrl(item.cover, "cover")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'cover')" />
                             <div style="min-width:0;flex:1;">
