@@ -1,9 +1,6 @@
 // ==========================================================================
 // 🎧🤍 【Sumoul App 全屏音乐软件：v25.0 (点击好友进对方主页 · 特别关注置顶/底部删除 · 0.3秒并发解锁 · Melon极简底栏)】
-// 核心升级：
-// 1. 【点击好友头像进入「对方的主页」】：移除头像上难看的 × 与易误触的长按！点击好友圆头像直接打开她的专属主页（展示对方大头像、在线状态、共听默契度、呼叫共听、修改备注头像）！
-// 2. 【特别关注置顶 & 底部安全删除】：在对方主页最底部设有「★ 设为特别关注(自动置顶首位)」与「🗑️ 删除该好友」，美观且零误删！
-// 3. 【完整保留】：0.3秒五路并发极速解锁 + 韩国Melon 48px一线式播放栏 + 0阴影全扁平白灰 + 600P超清头像 + 切后台不断音！
+// 📌 使用说明：这是【第 1 段（上半段）】，请将【第 2 段（下半段）】直接粘贴在本段末尾即可！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -142,13 +139,12 @@
     }
 
     // 好友数据库管理（支持 isSpecial 特别关注自动置顶排序！）
-    letselectedFriendDetail = null; // 当前点开正在查看「对方主页」的好友对象
+    let selectedFriendDetail = null;
     function getSavedFriends() {
         try {
             const arr = JSON.parse(localStorage.getItem(FRIENDS_DB_KEY) || "[]");
             if (Array.isArray(arr)) {
                 arr.forEach((f) => { f.ava = cleanImageUrl(f.ava, "friend"); });
-                // 特别关注的好友永远自动排在最前面！
                 arr.sort((a, b) => (b.isSpecial ? 1 : 0) - (a.isSpecial ? 1 : 0));
                 return arr;
             }
@@ -186,8 +182,8 @@
         if (item) {
             item.isSpecial = !item.isSpecial;
             saveFriendsList(list);
-            if (letselectedFriendDetail && letselectedFriendDetail.name === targetName) {
-                letselectedFriendDetail.isSpecial = item.isSpecial;
+            if (selectedFriendDetail && selectedFriendDetail.name === targetName) {
+                selectedFriendDetail.isSpecial = item.isSpecial;
             }
             showSimpleNotice(item.isSpecial ? `★ 已将「${targetName}」设为特别关注并置顶` : `已取消「${targetName}」的特别关注`);
             renderApp();
@@ -201,7 +197,7 @@
         if (friendProfile.name === targetName && !friendProfile.online) {
             friendProfile = { name: "未连线好友", ava: FALLBACK_AVA_FRIEND, online: false };
         }
-        letselectedFriendDetail = null;
+        selectedFriendDetail = null;
         showSimpleNotice(`✓ 已从好友圈移除「${targetName}」`);
         renderApp();
     }
@@ -302,9 +298,6 @@
         return h > 0 ? `${h}时${String(m).padStart(2, "0")}分${String(s).padStart(2, "0")}秒` : `${String(m).padStart(2, "0")}分${String(s).padStart(2, "0")}秒`;
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🤍 v25.0 韩国全扁平无阴影白灰 CSS
-    // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-lt-css";
     st.textContent = `
@@ -409,33 +402,25 @@
         #st-lt-overlay .lt25-msg-row.me { flex-direction: row-reverse !important; }
         #st-lt-overlay .lt25-bubble { padding: 8px 12px !important; font-size: 12.5px !important; font-weight: 500 !important; word-break: break-word !important; border-radius: 4px 14px 14px 14px !important; background: var(--lt-bg-main) !important; color: var(--lt-text-main) !important; border: 1px solid var(--lt-border) !important; }
         #st-lt-overlay .lt25-msg-row.me .lt25-bubble { border-radius: 14px 4px 14px 14px !important; background: var(--lt-my-bub) !important; color: var(--lt-my-bub-txt) !important; border: 1px solid var(--lt-border) !important; }
-        #st-lt-overlay .lt25-kakao-bottom { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 8px 14px 10px 14px !important; display: flex !important; flex-direction: column !important; gap: 7px !important; }
-
-        /* X × IG 个人主页 & 好友专属主页 */
+        #st-lt-overlay .lt25-kakao-bottom { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 8px 14px 10px 14px !important; display: flex !important; flex-direction: column !important; gap: 7px !important;
+        }
         #st-lt-overlay .lt25-x-hero { position: relative !important; width: 100% !important; height: 148px !important; min-height: 148px !important; flex-shrink: 0 !important; }
         #st-lt-overlay .lt25-x-banner { width: 100% !important; height: 106px !important; border-radius: 16px !important; object-fit: cover !important; background-color: var(--lt-bg-soft) !important; border: 1px solid var(--lt-border) !important; display: block !important; cursor: pointer !important; }
         #st-lt-overlay .lt25-x-ava-wrap { position: absolute !important; left: 16px !important; top: 68px !important; width: 76px !important; height: 76px !important; border-radius: 50% !important; background: var(--lt-bg-main) !important; padding: 3.5px !important; cursor: pointer !important; z-index: 6 !important; }
         #st-lt-overlay .lt25-x-actions { position: absolute !important; right: 4px !important; top: 114px !important; display: flex !important; align-items: center !important; gap: 6px !important; z-index: 6 !important; }
 
-        /* 干净无 × 的好友圆头像圈（特别关注带 ★ 角标） */
         #st-lt-overlay .lt25-ig-stories { display: flex !important; align-items: flex-start !important; gap: 14px !important; overflow-x: auto !important; padding: 6px 2px 4px 2px !important; }
         #st-lt-overlay .lt25-story-item { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important; width: 62px !important; flex: 0 0 62px !important; cursor: pointer !important; user-select: none !important; }
         #st-lt-overlay .lt25-story-ring { width: 58px !important; height: 58px !important; border-radius: 50% !important; padding: 2.5px !important; border: 1.5px solid var(--lt-border) !important; background: var(--lt-bg-main) !important; position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; }
         #st-lt-overlay .lt25-story-ring.online { border-color: #34C78A !important; }
         #st-lt-overlay .lt25-story-ring.special { border-color: var(--lt-accent-bg) !important; }
-        #st-lt-overlay .lt25-star-badge {
-            position: absolute !important; right: -1px !important; bottom: -1px !important; z-index: 11 !important;
-            width: 17px !important; height: 17px !important; border-radius: 50% !important;
-            background: var(--lt-accent-bg) !important; color: #FFFFFF !important; border: 1.5px solid #FFFFFF !important;
-            font-size: 9px !important; display: flex !important; align-items: center !important; justify-content: center !important;
-        }
+        #st-lt-overlay .lt25-star-badge { position: absolute !important; right: -1px !important; bottom: -1px !important; z-index: 11 !important; width: 17px !important; height: 17px !important; border-radius: 50% !important; background: var(--lt-accent-bg) !important; color: #FFFFFF !important; border: 1.5px solid #FFFFFF !important; font-size: 9px !important; display: flex !important; align-items: center !important; justify-content: center !important; }
 
         #st-lt-overlay .lt25-prof-tabs { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; border-bottom: 1px solid var(--lt-border) !important; text-align: center !important; }
         #st-lt-overlay .lt25-ptab { padding: 8px 0 !important; font-size: 12px !important; font-weight: 600 !important; color: var(--lt-text-sub) !important; cursor: pointer !important; position: relative !important; }
         #st-lt-overlay .lt25-ptab.on { color: var(--lt-text-main) !important; font-weight: 800 !important; }
         #st-lt-overlay .lt25-ptab.on::after { content: "" !important; position: absolute !important; left: 22% !important; right: 22% !important; bottom: -1px !important; height: 2px !important; background: var(--lt-accent-bg) !important; }
 
-        /* 韩国 Melon 极简一线式播放底栏 */
         #st-lt-overlay .lt25-footer { flex: 0 0 auto !important; background: var(--lt-bg-main) !important; border-top: 1px solid var(--lt-border) !important; padding: 0 0 calc(4px + env(safe-area-inset-bottom, 4px)) 0 !important; display: flex !important; flex-direction: column !important; }
         #st-lt-overlay .lt25-sleek-bar { position: relative !important; height: 52px !important; padding: 0 16px !important; background: var(--lt-bg-main) !important; border-bottom: 1px solid var(--lt-border) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; }
         #st-lt-overlay .lt25-sb-left { display: flex !important; align-items: center !important; gap: 11px !important; min-width: 0 !important; flex: 1 !important; cursor: pointer !important; }
@@ -532,7 +517,6 @@
         saveCfg(c); updateMiniIsland(); renderApp(); overlay.classList.add("open");
     };
 
-    // 0.3 秒五路音源同毫秒并发竞速引擎
     let searchResultsList = [], isSearchingNow = false, lastSearchKeyword = "";
 
     async function performMultiSourceSearch(rawKw) {
@@ -619,11 +603,11 @@
             racers.push((async () => {
                 const sRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=search&source=${platform}&name=${encodeURIComponent(kw)}&count=1&pages=1`);
                 const sList = await sRes.json();
-                if (!Array.isArray(sList) || !sList[0]?.id) throw new Error("no match");
+                if (!Array.isArray(sList) || !sList[0]?.id) throw new Error("no");
                 const uRes = await fetch(`https://music-api.gdstudio.xyz/api.php?types=url&source=${platform}&id=${sList[0].id}&br=320`);
                 const uJson = await uRes.json();
                 if (uJson?.url && uJson.url.startsWith("http")) return uJson.url.replace(/^http:/, "https:");
-                throw new Error("no url");
+                throw new Error("no");
             })());
         });
 
@@ -633,7 +617,7 @@
                 const r1 = await fetch(`https://ncm.neno.top/song/url/v1?id=${sid}&level=exhigh&cookie=${encodeURIComponent(ck)}`);
                 const j1 = await r1.json();
                 if (j1?.data?.[0]?.url && !j1?.data?.[0]?.freeTrialInfo) return j1.data[0].url.replace(/^http:/, "https:");
-                throw new Error("trial");
+                throw new Error("no");
             })());
         }
 
@@ -642,14 +626,14 @@
                 const r5 = await fetch(`https://music-api.gdstudio.xyz/api.php?types=url&source=netease&id=${sid}&br=320`);
                 const j5 = await r5.json();
                 if (j5?.url && j5.url.startsWith("http")) return j5.url.replace(/^http:/, "https:");
-                throw new Error("no ne");
+                throw new Error("no");
             })());
             racers.push((async () => {
                 const r6 = await fetch(`https://api.leafone.cn/api/netease?id=${sid}`);
                 const j6 = await r6.json();
                 const u6 = j6?.data?.url || j6?.url;
                 if (u6 && u6.startsWith("http")) return u6.replace(/^http:/, "https:");
-                throw new Error("no leaf");
+                throw new Error("no");
             })());
         }
 
@@ -758,13 +742,12 @@
                 }
             } catch (e) {}
         }
-        showSimpleNotice("⚠️ 歌单可能设为隐私或接口繁忙，请确认输入公开歌单ID");
-        statusSubText = ""; renderApp(); return false;
+        showSimpleNotice("⚠️ 歌单可能设为隐私或接口繁忙"); statusSubText = ""; renderApp(); return false;
     }
 
     async function loginNeteaseByUid(rawUid) {
         const uid = extractNeteaseId(rawUid);
-        if (!uid) { showSimpleNotice("⚠️ 请输入正确的网易云数字 UID 或歌单链接"); return; }
+        if (!uid) { showSimpleNotice("⚠️ 请输入正确的网易云 UID 或歌单链接"); return; }
         statusSubText = `正在同步账号 ${uid}…`; renderApp();
         for (const uApi of [`https://music.163.com/api/user/playlist/?offset=0&limit=25&uid=${uid}`, `https://ncm.neno.top/user/playlist?uid=${uid}`, `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://music.163.com/api/user/playlist/?offset=0&limit=25&uid=${uid}`)}`]) {
             try {
@@ -925,7 +908,6 @@
 
     function handleIncomingRoomMessage(data) {
         if (!data || !data.type || data.senderId === MY_CLIENT_ID) return;
-
         if (data.type === "LEAVE_ROOM") {
             friendPresence = "offline"; friendProfile.online = false; friendLastSeenTs = 0;
             roomBannerMsg = `好友「${friendProfile.name}」已退出房间`;
@@ -1090,9 +1072,6 @@
         } catch (e) {}
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心5：界面渲染（点击好友圆头像打开「对方的主页」，底部设特别关注与删除）
-    // ══════════════════════════════════════════════════════════════════════════
     const miniIsland = doc.createElement("div");
     miniIsland.id = "st-lt-mini-island";
     miniIsland.style.left = `${Math.max(6, Math.min(win.innerWidth - 150, Number(initCfg.islandLeft) || 14))}px`;
@@ -1191,7 +1170,6 @@
         const curModeObj = modeInfoMap[cfg.playMode] || modeInfoMap.order;
         let pageContentHtml = "";
 
-        // 🏠 页面 1：首页推荐
         if (cfg.mainPage === "home") {
             let searchResultSectionHtml = "";
             if (isSearchingNow) {
@@ -1284,10 +1262,7 @@
                     <div>${dailyPicks}</div>
                 </div>
             `;
-        }
-
-        // 🎧 页面 2：双人聊天室
-        else if (cfg.mainPage === "duo") {
+        } else if (cfg.mainPage === "duo") {
             let lyricOverlayHtml = "";
             if (cfg.duoSubTab === "lyric") {
                 if (!currentLyrics.length) fetchLyricsForSong(song);
@@ -1310,32 +1285,22 @@
                         </div>
                         <div style="min-width:0;">
                             <div style="display:flex;align-items:center;gap:5px;">
-                                <span class="lt25-friend-name-sync" style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${
-                                <span class="lt25-friend-name-sync" 这一行直接替换接上即可：
                                 <span class="lt25-friend-name-sync" style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${friendProfile.name.replace(/</g, "&lt;")}</span>
                                 <span class="lt25-presence-dot ${pInfo.dotClass}"></span>
                                 <span class="lt25-presence-txt" style="font-size:10px;font-weight:500;color:var(--lt-text-sub);">${pInfo.label}</span>
                             </div>
-                            <div style="font-size:10px;color:var(--lt-text-sub);font-variant-numeric:tabular-nums;">
-                                共听 <span class="lt25-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span>
-                            </div>
+                            <div style="font-size:10px;color:var(--lt-text-sub);font-variant-numeric:tabular-nums;">共听 <span class="lt25-live-dur">${formatListenDurationCN(liveTotalSeconds)}</span></div>
                         </div>
                     </div>
-
                     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
                         <span id="lt25-btn-nudge2" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">拍一拍</span>
                         <span id="lt25-toggle-lyric" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);padding:4px 9px;border-radius:7px;cursor:pointer;">${cfg.duoSubTab === "lyric" ? "收起" : "歌词"}</span>
                         ${roomState !== "idle" ? `<span id="lt25-duo-leave-btn" style="font-size:10.5px;font-weight:600;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-sub);padding:4px 8px;border-radius:7px;cursor:pointer;">退房</span>` : ""}
                     </div>
                 </div>
-
                 ${lyricOverlayHtml}
-
                 <div class="lt25-kakao-room">
-                    <div class="lt25-chat-list" id="lt25-chat-list">
-                        ${buildChatBubblesHtml()}
-                    </div>
-
+                    <div class="lt25-chat-list" id="lt25-chat-list">${buildChatBubblesHtml()}</div>
                     <div class="lt25-kakao-bottom">
                         <div style="display:flex;gap:6px;overflow-x:auto;">
                             <span data-qmsg="这首歌前奏太好听了" style="padding:3.5px 9px;border-radius:6px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);font-size:10.5px;white-space:nowrap;cursor:pointer;">这首前奏好听</span>
@@ -1343,7 +1308,6 @@
                             <span data-qmsg="下一首换你点歌" style="padding:3.5px 9px;border-radius:6px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);font-size:10.5px;white-space:nowrap;cursor:pointer;">下一首你点</span>
                             <span data-qmsg="在干嘛呢，专心听歌" style="padding:3.5px 9px;border-radius:6px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);color:var(--lt-text-main);font-size:10.5px;white-space:nowrap;cursor:pointer;">专心听歌</span>
                         </div>
-
                         <div style="display:flex;align-items:center;gap:8px;background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:99px;padding:3.5px 4.5px 3.5px 13px;">
                             <input type="text" id="lt25-chat-inp" placeholder="发送消息给 ${friendProfile.name.replace(/"/g, "&quot;")}…" style="flex:1;border:none;background:transparent;font-size:12.5px;color:var(--lt-text-main);outline:none;" />
                             <div id="lt25-chat-send" style="width:28px;height:28px;border-radius:50%;background:var(--lt-accent-bg);color:#FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${ICO.send}</div>
@@ -1351,20 +1315,13 @@
                     </div>
                 </div>
             `;
-        }
-
-        // 💿 页面 3：我的歌单
-        else if (cfg.mainPage === "library") {
-            const kw = playlistFilterKw.trim().toLowerCase();
-            const filtered = [];
+        } else if (cfg.mainPage === "library") {
+            const kw = playlistFilterKw.trim().toLowerCase(), filtered = [];
             let unlockedTotal = 0;
             list.forEach((item, realIdx) => {
                 if (item.vipUnlocked) unlockedTotal++;
-                if (!kw || item.title.toLowerCase().includes(kw) || item.artist.toLowerCase().includes(kw)) {
-                    filtered.push({ item, realIdx });
-                }
+                if (!kw || item.title.toLowerCase().includes(kw) || item.artist.toLowerCase().includes(kw)) filtered.push({ item, realIdx });
             });
-
             const rowsHtml = filtered.slice(0, 300).map(({ item, realIdx }) => {
                 const on = realIdx === (cfg.curIdx % list.length);
                 return `
@@ -1395,41 +1352,28 @@
                         ${ICO.bolt}<span>${isBatchUnlocking ? `极速解锁中(${batchUnlockedCount}/${batchTotalCount})` : "一键全量解锁"}</span>
                     </button>
                 </div>
-
                 <div class="lt25-search-bar">
                     ${ICO.search}
                     <input type="text" id="lt25-lib-filter" value="${playlistFilterKw.replace(/"/g, "&quot;")}" placeholder="在当前 ${list.length} 首歌曲中筛选，或点右侧搜全网…" />
                     <span class="lt25-search-go" id="lt25-lib-global-search">搜全网</span>
                 </div>
-
                 <div>${rowsHtml}</div>
             `;
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // 👤 页面 4：个人主页 & 点击好友头像进入「对方的主页 (Friend Profile View)」
-        // ════════════════════════════════════════════════════════════
-        else if (cfg.mainPage === "profile") {
+        } else if (cfg.mainPage === "profile") {
             const bannerSrc = cleanImageUrl(cfg.profileBanner, "banner");
             const savedFriends = getSavedFriends();
             if (friendProfile.name && friendProfile.name !== "未连线好友" && friendProfile.name !== "等待好友" && !savedFriends.some((f) => f.name === friendProfile.name)) {
                 savedFriends.unshift({ name: friendProfile.name, ava: friendProfile.ava, roomCode: cfg.roomCode, isSpecial: false });
             }
 
-            // 🔥 如果当前点开了某位好友的头像，直接展示「对方的主页」（顶部背景墙+对方大头像+呼叫共听+最底部设特别关注与删除好友）！
-            if (letselectedFriendDetail) {
-                const fd = letselectedFriendDetail;
+            if (selectedFriendDetail) {
+                const fd = selectedFriendDetail;
                 const isFdOnline = (fd.name === friendProfile.name) && (friendPresence !== "offline");
                 pageContentHtml = `
-                    <!-- 返回我的主页顶条 -->
                     <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--lt-border);">
-                        <span class="lt25-btn-soft" id="lt25-back-my-prof" style="height:28px!important;padding:0 10px 0 6px!important;">
-                            ${ICO.back}<span>返回我的主页</span>
-                        </span>
+                        <span class="lt25-btn-soft" id="lt25-back-my-prof" style="height:28px!important;padding:0 10px 0 6px!important;">${ICO.back}<span>返回我的主页</span></span>
                         <span style="font-size:12px;font-weight:700;color:var(--lt-text-sub);">好友主页 · FRIEND PROFILE</span>
                     </div>
-
-                    <!-- 对方的 X 风格背景墙 + 大圆头像 -->
                     <div class="lt25-x-hero">
                         <img class="lt25-x-banner" src="${bannerSrc}" referrerpolicy="no-referrer" />
                         <div class="lt25-x-ava-wrap">
@@ -1440,8 +1384,6 @@
                             <button type="button" class="lt25-btn-slate" id="lt25-call-this-friend" style="height:30px!important;border-radius:999px!important;">🔔 呼叫TA共听</button>
                         </div>
                     </div>
-
-                    <!-- 对方的昵称、在线状态与简介 -->
                     <div style="padding:2px 4px 12px 4px;border-bottom:1px solid var(--lt-border);">
                         <div style="display:flex;align-items:center;gap:7px;">
                             <span style="font-size:18px;font-weight:800;color:var(--lt-text-main);">${fd.name.replace(/</g, "&lt;")}</span>
@@ -1452,8 +1394,6 @@
                         <div style="font-size:11.5px;color:var(--lt-text-sub);margin-top:2px;">@room_${(fd.roomCode || "0520").replace(/</g, "&lt;")} · 专属联机暗号</div>
                         <div style="font-size:12.5px;color:var(--lt-text-main);margin-top:8px;">${(fd.bio || "与你共享同一副蓝牙耳机 · 默契满分").replace(/</g, "&lt;")}</div>
                     </div>
-
-                    <!-- 我们俩的共听纪念数据卡片 -->
                     <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;">
                         <div>
                             <div class="lt25-live-dur" style="font-size:13.5px;font-weight:800;color:var(--lt-text-main);font-variant-numeric:tabular-nums;">${formatListenDurationCN(liveTotalSeconds)}</div>
@@ -1468,8 +1408,6 @@
                             <div style="font-size:10px;color:var(--lt-text-sub);margin-top:3px;">听歌合拍默契</div>
                         </div>
                     </div>
-
-                    <!-- 最底部：设为特别关注 & 删除该好友（安全不误触！） -->
                     <div style="margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                         <button type="button" class="${fd.isSpecial ? "lt25-btn-slate" : "lt25-btn-soft"}" id="lt25-toggle-special-btn" style="height:38px!important;border-radius:10px!important;font-size:12px!important;">
                             ${ICO.star}<span>${fd.isSpecial ? "已设为特别关注" : "设为特别关注"}</span>
@@ -1480,17 +1418,13 @@
                     </div>
                 `;
             } else {
-                // 展示我的主页（干净无 × 的好友圆头像圈，特别关注带 ★ 角标排最前）
                 const igCirclesHtml = savedFriends.map((f, fIdx) => {
                     const isOn = (f.name === friendProfile.name) && (friendPresence !== "offline");
                     return `
                         <div class="lt25-story-item" data-openfidx="${fIdx}" title="点击查看「${f.name}」的主页">
                             <div class="lt25-story-ring ${isOn ? "online" : (f.isSpecial ? "special" : "")}">
                                 <img class="lt25-ava-img" src="${cleanImageUrl(f.ava, "friend")}" referrerpolicy="no-referrer" onerror="window.__smtImgErr(this,'friend')" style="width:49px!important;height:49px!important;min-width:49px!important;min-height:49px!important;" />
-                                ${f.isSpecial
-                                    ? `<span class="lt25-star-badge">★</span>`
-                                    : `<span class="lt25-presence-dot ${isOn ? "online" : ""}" style="position:absolute!important;right:1px!important;bottom:1px!important;z-index:10!important;border:1.5px solid #FFF!important;width:10px!important;height:10px!important;"></span>`
-                                }
+                                ${f.isSpecial ? `<span class="lt25-star-badge">★</span>` : `<span class="lt25-presence-dot ${isOn ? "online" : ""}" style="position:absolute!important;right:1px!important;bottom:1px!important;z-index:10!important;border:1.5px solid #FFF!important;width:10px!important;height:10px!important;"></span>`}
                             </div>
                             <span style="font-size:10.5px;font-weight:${f.isSpecial ? "700" : "600"};color:var(--lt-text-main);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name.replace(/</g, "&lt;")}</span>
                         </div>
@@ -1499,7 +1433,6 @@
 
                 const subTab = cfg.profileSubTab || "playlists";
                 let subTabBodyHtml = "";
-
                 if (subTab === "playlists") {
                     const userPls = (cfg.neteaseUser?.playlists || []).map((p) => `
                         <div data-plid="${p.id}" data-plnm="${p.name.replace(/"/g, "&quot;")}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--lt-border);cursor:pointer;">
@@ -1513,9 +1446,7 @@
                             <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-main);background:var(--lt-bg-sub);border:1px solid var(--lt-border);padding:3px 9px;border-radius:6px;flex-shrink:0;">载入</span>
                         </div>
                     `).join("");
-                    subTabBodyHtml = userPls
-                        ? `<div style="display:flex;flex-direction:column;">${userPls}</div>`
-                        : `<div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:16px;text-align:center;font-size:11.5px;color:var(--lt-text-sub);">切到右侧「房间与绑定」输入网易云 UID，你的所有收藏歌单都会展示在这里</div>`;
+                    subTabBodyHtml = userPls ? `<div style="display:flex;flex-direction:column;">${userPls}</div>` : `<div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:16px;text-align:center;font-size:11.5px;color:var(--lt-text-sub);">切到「房间与绑定」输入网易云 UID，你的所有收藏歌单都会展示在这里</div>`;
                 } else if (subTab === "room") {
                     subTabBodyHtml = `
                         <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1530,15 +1461,10 @@
                                 <div style="font-size:10.5px;color:var(--lt-text-sub);">${roomBannerMsg.replace(/</g, "&lt;")}</div>
                                 <div style="display:flex;gap:6px;">
                                     <input type="text" id="lt25-room-inp" value="${(cfg.roomCode || "0520").replace(/"/g, "&quot;")}" maxlength="8" style="width:74px;height:34px;background:var(--lt-bg-main);border:1px solid var(--lt-border);border-radius:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--lt-text-main);outline:none;" />
-                                    <button type="button" class="lt25-btn-slate" id="lt25-btn-enter" style="flex:1;">
-                                        ${roomState === "connected" ? `已连线 (${friendProfile.name})` : "进入房间"}
-                                    </button>
-                                    <button type="button" class="lt25-btn-soft" id="lt25-btn-exit-room" style="height:34px!important;border-radius:8px!important;padding:0 11px!important;">
-                                        ${roomState === "idle" ? "✓ 已退出" : "退出房间"}
-                                    </button>
+                                    <button type="button" class="lt25-btn-slate" id="lt25-btn-enter" style="flex:1;">${roomState === "connected" ? `已连线 (${friendProfile.name})` : "进入房间"}</button>
+                                    <button type="button" class="lt25-btn-soft" id="lt25-btn-exit-room" style="height:34px!important;border-radius:8px!important;padding:0 11px!important;">${roomState === "idle" ? "✓ 已退出" : "退出房间"}</button>
                                 </div>
                             </div>
-
                             <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
                                 <div style="font-size:12.5px;font-weight:700;color:var(--lt-text-main);">绑定网易云 UID / 导入歌单</div>
                                 <div style="display:flex;gap:6px;">
@@ -1555,21 +1481,15 @@
                 } else if (subTab === "theme") {
                     const themeSwatchesHtml = Object.keys(THEMES).map((k) => {
                         const tObj = THEMES[k], isAct = (cfg.themeKey || "snow") === k && !cfg.customBubbleColor;
-                        return `
-                            <div data-tkey="${k}" style="background:var(--lt-bg-sub);border:${isAct ? "1.5px solid var(--lt-accent-bg)" : "1px solid var(--lt-border)"};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;">
-                                <span style="width:20px;height:20px;border-radius:50%;background:${tObj.dot};border:1px solid var(--lt-border);"></span>
-                                <span style="font-size:9.5px;font-weight:${isAct ? "700" : "500"};color:var(--lt-text-main);">${tObj.name}</span>
-                            </div>
-                        `;
+                        return `<div data-tkey="${k}" style="background:var(--lt-bg-sub);border:${isAct ? "1.5px solid var(--lt-accent-bg)" : "1px solid var(--lt-border)"};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;"><span style="width:20px;height:20px;border-radius:50%;background:${tObj.dot};border:1px solid var(--lt-border);"></span><span style="font-size:9.5px;font-weight:${isAct ? "700" : "500"};color:var(--lt-text-main);">${tObj.name}</span></div>`;
                     }).join("");
-
                     subTabBodyHtml = `
                         <div style="display:flex;flex-direction:column;gap:12px;">
                             <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${themeSwatchesHtml}</div>
                             <div style="background:var(--lt-bg-sub);border:1px solid var(--lt-border);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                 <div>
                                     <div style="font-size:12px;font-weight:700;color:var(--lt-text-main);">自定义主题色 & 聊天气泡色</div>
-                                    <div style="font-size:10px;color:var(--lt-text-sub);margin-top:2px;">点击右侧色块可自由调配你喜欢的颜色</div>
+                                    <div style="font-size:10px;color:var(--lt-text-sub);margin-top:2px;">点击右侧色块自由调配</div>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:8px;">
                                     <input type="color" id="lt25-custom-color-picker" value="${cfg.customBubbleColor || "#5A6575"}" style="width:32px;height:32px;border:1px solid var(--lt-border);border-radius:8px;background:transparent;cursor:pointer;padding:0;" />
@@ -1591,14 +1511,10 @@
                             <input type="file" id="lt25-ava-file-inp" accept="image/*" style="display:none;" />
                         </label>
                         <div class="lt25-x-actions">
-                            <label class="lt25-btn-soft" style="cursor:pointer;">
-                                <span>换超清头像</span>
-                                <input type="file" id="lt25-ava-file-inp2" accept="image/*" style="display:none;" />
-                            </label>
+                            <label class="lt25-btn-soft" style="cursor:pointer;"><span>换超清头像</span><input type="file" id="lt25-ava-file-inp2" accept="image/*" style="display:none;" /></label>
                             <button type="button" class="lt25-btn-soft" id="lt25-edit-prof">编辑资料</button>
                         </div>
                     </div>
-
                     <div style="padding:0 4px 10px 4px;border-bottom:1px solid var(--lt-border);">
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span style="font-size:17px;font-weight:800;color:var(--lt-text-main);">${me.name.replace(/</g, "&lt;")}</span>
@@ -1612,7 +1528,6 @@
                             <span><b style="color:var(--lt-text-main);font-weight:800;">${savedFriends.length}</b> 共听好友</span>
                         </div>
                     </div>
-
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;padding:0 2px;">
                             <span style="font-size:11.5px;font-weight:700;color:var(--lt-text-main);">共听好友圈 · FRIENDS (点击头像进入对方主页)</span>
@@ -1621,26 +1536,22 @@
                         <div class="lt25-ig-stories">
                             ${igCirclesHtml}
                             <div class="lt25-story-item" id="lt25-add-friend-manual">
-                                <div class="lt25-story-ring" style="border-style:dashed!important;background:var(--lt-bg-sub)!important;color:var(--lt-text-sub)!important;">
-                                    ${ICO.plus}
-                                </div>
+                                <div class="lt25-story-ring" style="border-style:dashed!important;background:var(--lt-bg-sub)!important;color:var(--lt-text-sub)!important;">${ICO.plus}</div>
                                 <span style="font-size:10.5px;font-weight:600;color:var(--lt-text-sub);">添加好友</span>
                             </div>
                         </div>
                     </div>
-
                     <div class="lt25-prof-tabs">
                         <div class="lt25-ptab ${subTab === "playlists" ? "on" : ""}" data-ptab="playlists">收藏歌单</div>
                         <div class="lt25-ptab ${subTab === "room" ? "on" : ""}" data-ptab="room">房间与绑定</div>
                         <div class="lt25-ptab ${subTab === "theme" ? "on" : ""}" data-ptab="theme">主题与调色</div>
                     </div>
-
                     ${subTabBodyHtml}
                 `;
             }
         }
 
-        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: (letselectedFriendDetail ? `${letselectedFriendDetail.name} 的主页` : "个人主页") };
+        const pageTitleMap = { home: "发现音乐", duo: "双人一起听", library: "我的歌单", profile: (selectedFriendDetail ? `${selectedFriendDetail.name} 的主页` : "个人主页") };
         const curPct = (audio.duration && audio.currentTime) ? Math.min(100, (audio.currentTime / audio.duration) * 100) : 0;
 
         overlay.innerHTML = `
@@ -1648,20 +1559,12 @@
                 <div class="lt25-header-wrap">
                     <div class="lt25-pull-pill" id="lt25-pull-close" title="点击收起"></div>
                     <div class="lt25-header">
-                        <div class="lt25-back-btn" id="lt25-btn-close">
-                            ${ICO.back}<span>收起</span>
-                        </div>
+                        <div class="lt25-back-btn" id="lt25-btn-close">${ICO.back}<span>收起</span></div>
                         <div class="lt25-header-title">${pageTitleMap[cfg.mainPage] || "一起听歌"}</div>
-                        <div class="lt25-quit-btn" id="lt25-top-quit">
-                            ${ICO.power}<span>关浮窗</span>
-                        </div>
+                        <div class="lt25-quit-btn" id="lt25-top-quit">${ICO.power}<span>关浮窗</span></div>
                     </div>
                 </div>
-
-                <div class="lt25-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">
-                    ${pageContentHtml}
-                </div>
-
+                <div class="lt25-scroll-body ${cfg.mainPage === "duo" ? "duo-mode" : ""}">${pageContentHtml}</div>
                 <div class="lt25-footer">
                     <div class="lt25-sleek-bar">
                         <div class="lt25-sb-left" id="lt25-bar-go-duo">
@@ -1674,7 +1577,6 @@
                                 <div style="font-size:10.5px;color:var(--lt-text-sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(statusSubText || song.artist).replace(/</g, "&lt;")}</div>
                             </div>
                         </div>
-
                         <div class="lt25-sb-controls">
                             <span class="lt25-sb-ico sub" id="lt25-bar-mode-btn" title="${curModeObj.full}">${curModeObj.ico}</span>
                             <span class="lt25-sb-ico sub" id="lt25-bar-unlock-vip" title="点击换源解锁">${ICO.refresh}</span>
@@ -1682,39 +1584,26 @@
                             <span class="lt25-sb-ico" id="lt25-btn-play">${isPlaying ? ICO.pause : ICO.play}</span>
                             <span class="lt25-sb-ico" id="lt25-btn-next">${ICO.next}</span>
                         </div>
-
                         <div class="lt25-hairline-fill" id="lt25-prog-fill" style="width:${curPct}%;"></div>
                         <input type="range" class="lt25-hairline-prog" id="lt25-prog" min="0" max="100" value="${curPct}" />
                     </div>
-
                     <div class="lt25-tabbar">
-                        <div class="lt25-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">
-                            ${ICO.navHome}<span>首页推荐</span>
-                        </div>
-                        <div class="lt25-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">
-                            ${ICO.navDuo}<span>一起听</span>
-                            ${unreadChatCount > 0 ? `<span class="lt25-tab-badge">${unreadChatCount}</span>` : ""}
-                        </div>
-                        <div class="lt25-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">
-                            ${ICO.navList}<span>歌单(${list.length})</span>
-                        </div>
-                        <div class="lt25-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">
-                            ${ICO.navUser}<span>个人主页</span>
-                        </div>
+                        <div class="lt25-tab-item ${cfg.mainPage === "home" ? "on" : ""}" data-nav="home">${ICO.navHome}<span>首页推荐</span></div>
+                        <div class="lt25-tab-item ${cfg.mainPage === "duo" ? "on" : ""}" data-nav="duo">${ICO.navDuo}<span>一起听</span>${unreadChatCount > 0 ? `<span class="lt25-tab-badge">${unreadChatCount}</span>` : ""}</div>
+                        <div class="lt25-tab-item ${cfg.mainPage === "library" ? "on" : ""}" data-nav="library">${ICO.navList}<span>歌单(${list.length})</span></div>
+                        <div class="lt25-tab-item ${cfg.mainPage === "profile" ? "on" : ""}" data-nav="profile">${ICO.navUser}<span>个人主页</span></div>
                     </div>
                 </div>
             </div>
         `;
 
-        // 事件绑定
         doc.getElementById("lt25-btn-close").onclick = () => overlay.classList.remove("open");
         doc.getElementById("lt25-pull-close").onclick = () => overlay.classList.remove("open");
         overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove("open"); };
         doc.getElementById("lt25-top-quit").onclick = (e) => { e.stopPropagation(); exitListenRoom(true); };
 
         const switchMainPage = (p) => {
-            const c = loadCfg(); c.mainPage = p;
-            letselectedFriendDetail = null;
+            const c = loadCfg(); c.mainPage = p; selectedFriendDetail = null;
             if (p === "duo") unreadChatCount = 0;
             saveCfg(c); updateMiniIsland(); renderApp();
         };
@@ -1846,7 +1735,7 @@
             if (kw) { const c = loadCfg(); c.mainPage = "home"; saveCfg(c); performMultiSourceSearch(kw); }
         });
 
-        // 🔥 点击好友圆头像 ➔ 进入「对方的主页」；在对方主页底部可设特别关注或删除该好友！
+        // 点击好友圆头像 ➔ 进入「对方的主页」
         overlay.querySelectorAll("[data-openfidx]").forEach((fCard) => {
             fCard.onclick = () => {
                 const savedList = getSavedFriends();
@@ -1854,31 +1743,25 @@
                     savedList.unshift({ name: friendProfile.name, ava: friendProfile.ava, roomCode: cfg.roomCode, isSpecial: false });
                 }
                 const picked = savedList[Number(fCard.getAttribute("data-openfidx"))];
-                if (picked) {
-                    letselectedFriendDetail = picked;
-                    renderApp();
-                }
+                if (picked) { selectedFriendDetail = picked; renderApp(); }
             };
         });
 
-        doc.getElementById("lt25-back-my-prof")?.addEventListener("click", () => {
-            letselectedFriendDetail = null;
-            renderApp();
-        });
+        doc.getElementById("lt25-back-my-prof")?.addEventListener("click", () => { selectedFriendDetail = null; renderApp(); });
 
         doc.getElementById("lt25-call-this-friend")?.addEventListener("click", () => {
-            if (!letselectedFriendDetail) return;
-            const fd = letselectedFriendDetail;
+            if (!selectedFriendDetail) return;
+            const fd = selectedFriendDetail;
             friendProfile = { name: fd.name, ava: cleanImageUrl(fd.ava, "friend"), online: friendProfile.online };
             const c = loadCfg(); c.roomCode = fd.roomCode || "0520"; c.savedFriendProfile = friendProfile; c.mainPage = "duo"; saveCfg(c);
-            letselectedFriendDetail = null;
+            selectedFriendDetail = null;
             pushChatBubble("sys", `🔔 已向「${fd.name}」(房间 ${c.roomCode}) 发送一起听歌呼叫邀请…`);
             enterCloudRoom(c.roomCode, false, true);
         });
 
         doc.getElementById("lt25-edit-friend-info")?.addEventListener("click", () => {
-            if (!letselectedFriendDetail) return;
-            const fd = letselectedFriendDetail;
+            if (!selectedFriendDetail) return;
+            const fd = selectedFriendDetail;
             const newBio = prompt("修改这位好友的主页简介备注：", fd.bio || "与你共享同一副蓝牙耳机 · 默契满分");
             const newAva = prompt("可选：粘贴好友的新头像直链（留空保持不变）：", "");
             if (newBio !== null) fd.bio = newBio.trim();
@@ -1888,11 +1771,10 @@
         });
 
         doc.getElementById("lt25-toggle-special-btn")?.addEventListener("click", () => {
-            if (letselectedFriendDetail) toggleFriendSpecialFollow(letselectedFriendDetail.name);
+            if (selectedFriendDetail) toggleFriendSpecialFollow(selectedFriendDetail.name);
         });
-
         doc.getElementById("lt25-delete-friend-btn")?.addEventListener("click", () => {
-            if (letselectedFriendDetail) deleteFriendByName(letselectedFriendDetail.name);
+            if (selectedFriendDetail) deleteFriendByName(selectedFriendDetail.name);
         });
 
         doc.getElementById("lt25-add-friend-manual")?.addEventListener("click", () => {
@@ -1993,7 +1875,7 @@
         isDragging = false;
         if (hasMoved) {
             const r = miniIsland.getBoundingClientRect(), c = loadCfg();
-            c.islandLeft = Math.round(r.left); c.islandTop = Math.round(rect.top); saveCfg(c);
+            c.islandLeft = Math.round(r.left); c.islandTop = Math.round(r.top); saveCfg(c);
         } else openListenApp();
     }
 
