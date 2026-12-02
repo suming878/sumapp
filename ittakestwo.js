@@ -1635,3 +1635,354 @@
 
     setTimeout(() => connectRoom(loadSave().roomCode || "0520"), 400);
 })();
+// ==========================================================================
+// 🖤🤍💬 【猫犬同行 · 极简黑白灰 (Monochrome) + 0遮挡迷你消息球 + 横屏顺向快捷打字盘补丁】
+// 📌 用法：不用删改前面的代码！直接把这一整段追加粘贴在 ittakestwo.js 的最末尾即可！
+// ==========================================================================
+(function () {
+    let win = window, doc = document;
+    try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
+
+    const STORE_KEY = "st_sumoul_catdog_complete_v7";
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🖤🤍 核心1：拦截 Canvas 色彩，将整个游戏世界与猫狗角色实时净化为「纯粹黑白灰」！
+    // ══════════════════════════════════════════════════════════════════════════
+    const MONO_COLOR_MAP = {
+        "#fdfbf7": "#FFFFFF", // 画板底色 ➔ 纯白
+        "#f6f1ea": "#F2F4F7", // 远景山丘 ➔ 极浅冷云灰
+        "#e6ddd3": "#E5E8EB", // 画板边框 ➔ 浅银灰
+        "#9a8c82": "#8B95A1", // 提示文字 ➔ 中性冷灰
+        "#4a3b32": "#191F28", // 描边与主色 ➔ 纯正深炭黑
+        "#362720": "#191F28", // 眼睛色 ➔ 深炭黑
+        "#e2d6c8": "#D1D6DB", // 平台立体厚度 ➔ 质感银灰
+        "#f5efe8": "#F2F4F7", // 终点门底色 ➔ 浅云灰
+        "#ebf7ee": "#E5E8EB", // 终点门激活 ➔ 亮银灰
+        "#e5dcd2": "#D1D6DB", // 拱门内框 ➔ 银灰
+        "#8cd9a3": "#333D4B", // 弹力垫/激活态 ➔ 高级深铅灰
+        "#d9b89c": "#4E5968", // 移动浮台 ➔ 冷钢灰
+        "#f4a27e": "#8B95A1", // 未踩开关 ➔ 中冷灰
+        "#fad96b": "#D1D6DB", // 星星/铃铛 ➔ 星光银灰
+        "#f3d1b0": "#D1D6DB", // 小猫尾巴 ➔ 银白灰
+        "#e8c39e": "#D1D6DB", // 小狗垂耳/虎斑 ➔ 浅雾灰
+        "#ffb3c6": "#E5E8EB", // 耳廓内侧 ➔ 极浅灰
+        "#ffa3b8": "#D1D6DB", // 腮红 ➔ 浅雾灰腮红
+        "#ff85a2": "#8B95A1", // 舌头/鼻头 ➔ 冷灰
+        "#ff94ad": "#4E5968",
+        "#ffabc2": "#D1D6DB",
+        "#e25b6b": "#333D4B",
+        "#ff7597": "#4E5968",
+        "#dec2a6": "#B0B8C1",
+        "#56b870": "#4E5968",
+        "#76d98f": "#B0B8C1",
+        "rgba(74, 59, 50, 0.12)": "rgba(25, 31, 40, 0.10)",
+        "rgba(232, 108, 124, 0.82)": "rgba(25, 31, 40, 0.78)"
+    };
+
+    function toMonochrome(val) {
+        if (typeof val !== "string") return val;
+        const lower = val.trim().toLowerCase();
+        return MONO_COLOR_MAP[lower] || val;
+    }
+
+    if (!CanvasRenderingContext2D.prototype.__monoPatched) {
+        CanvasRenderingContext2D.prototype.__monoPatched = true;
+        const fillDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "fillStyle");
+        const strokeDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "strokeStyle");
+
+        if (fillDesc && fillDesc.set) {
+            Object.defineProperty(CanvasRenderingContext2D.prototype, "fillStyle", {
+                get() { return fillDesc.get.call(this); },
+                set(v) { fillDesc.set.call(this, toMonochrome(v)); }
+            });
+        }
+        if (strokeDesc && strokeDesc.set) {
+            Object.defineProperty(CanvasRenderingContext2D.prototype, "strokeStyle", {
+                get() { return strokeDesc.get.call(this); },
+                set(v) { strokeDesc.set.call(this, toMonochrome(v)); }
+            });
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🖤🤍 核心2：全局黑白灰 UI 样式 + 迷你不挡视野的消息胶囊 + 横屏顺向输入面板
+    // ══════════════════════════════════════════════════════════════════════════
+    doc.getElementById("st-cd7-mono-css")?.remove();
+    const monoStyle = doc.createElement("style");
+    monoStyle.id = "st-cd7-mono-css";
+    monoStyle.textContent = `
+        /* 1. 全界面彻底切换为高冷黑白灰 (Monochrome) */
+        #st-itt-overlay {
+            background: #F2F4F7 !important;
+            color: #191F28 !important;
+        }
+        #st-itt-toast {
+            background: #191F28 !important;
+            color: #FFFFFF !important;
+        }
+        #st-itt-overlay .cd7-pill {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border: 1px solid #D1D6DB !important;
+            color: #191F28 !important;
+        }
+        #st-itt-overlay .cd7-pill.dark {
+            background: #191F28 !important;
+            color: #FFFFFF !important;
+            border-color: #191F28 !important;
+        }
+        #st-itt-overlay .cd7-key {
+            background: rgba(255, 255, 255, 0.90) !important;
+            border: 1.5px solid #D1D6DB !important;
+            color: #191F28 !important;
+        }
+        #st-itt-overlay .cd7-key:active, #st-itt-overlay .cd7-key.held {
+            background: #191F28 !important;
+            color: #FFFFFF !important;
+            border-color: #191F28 !important;
+        }
+        #st-itt-overlay .cd7-key.skill {
+            background: #333D4B !important;
+            color: #FFFFFF !important;
+            border-color: #191F28 !important;
+        }
+        #st-itt-overlay .cd7-modal-sheet {
+            background: #FFFFFF !important;
+            border: 1.5px solid #E5E8EB !important;
+            color: #191F28 !important;
+        }
+
+        /* 2. 🔥 解决「右下角发信息太挡位置」：
+              平时缩成一颗极简小巧的半透明胶囊，移到屏幕顶部偏右或右下边缘，完全不挡任何跑图视野！ */
+        #st-itt-overlay .cd7-chat-hud {
+            right: 16px !important;
+            bottom: calc(68px + env(safe-area-inset-bottom, 6px)) !important;
+            width: min(46vw, 195px) !important;
+            background: rgba(255, 255, 255, 0.86) !important;
+            backdrop-filter: blur(8px) !important;
+            border: 1px solid #D1D6DB !important;
+            border-radius: 14px !important;
+            padding: 6px 9px !important;
+            transition: opacity 0.2s ease !important;
+        }
+        #st-itt-overlay.is-land .cd7-chat-hud {
+            bottom: 64px !important;
+            right: 20px !important;
+            width: 185px !important;
+        }
+        /* 收起状态：只有 28px 高的小胶囊，0 遮挡！ */
+        #st-itt-overlay .cd7-chat-hud.collapsed {
+            width: auto !important;
+            height: 28px !important;
+            padding: 0 10px !important;
+            border-radius: 999px !important;
+            background: rgba(25, 31, 40, 0.78) !important;
+            border-color: #191F28 !important;
+            justify-content: center !important;
+        }
+        #st-itt-overlay .cd7-chat-hud.collapsed #cd7-toggle-chat span {
+            color: #FFFFFF !important;
+            font-size: 10px !important;
+        }
+        #st-itt-overlay .cd7-chat-list {
+            max-height: 54px !important;
+            font-size: 10px !important;
+        }
+        #st-itt-overlay .cd7-chat-inp {
+            background: #F2F4F7 !important;
+            border: 1px solid #D1D6DB !important;
+            color: #191F28 !important;
+            height: 25px !important;
+            font-size: 10.5px !important;
+        }
+
+        /* 3. 🔥 横屏顺向免歪头快捷打字盘（在横屏容器内部顺向弹出，无需调用会竖过来的系统键盘！） */
+        #cd7-land-kb-modal {
+            position: absolute !important;
+            left: 50% !important;
+            bottom: 14px !important;
+            transform: translateX(-50%) !important;
+            z-index: 80 !important;
+            width: min(92%, 520px) !important;
+            background: rgba(255, 255, 255, 0.97) !important;
+            backdrop-filter: blur(12px) !important;
+            border: 1.5px solid #D1D6DB !important;
+            border-radius: 20px !important;
+            padding: 12px 14px !important;
+            display: none;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        #cd7-land-kb-modal.open {
+            display: flex !important;
+        }
+        .cd7-phrase-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 6px !important;
+        }
+        .cd7-phrase-chip {
+            height: 30px !important;
+            background: #F2F4F7 !important;
+            border: 1px solid #E5E8EB !important;
+            border-radius: 8px !important;
+            color: #191F28 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            padding: 0 6px !important;
+        }
+        .cd7-phrase-chip:active {
+            background: #191F28 !important;
+            color: #FFFFFF !important;
+        }
+        .cd7-qwerty-row {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 4px !important;
+        }
+        .cd7-qkey {
+            flex: 1 !important;
+            height: 28px !important;
+            background: #FFFFFF !important;
+            border: 1px solid #D1D6DB !important;
+            border-radius: 6px !important;
+            color: #191F28 !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+        }
+        .cd7-qkey:active {
+            background: #191F28 !important;
+            color: #FFFFFF !important;
+        }
+    `;
+    doc.head.appendChild(monoStyle);
+
+    // 12 条高频双人互动短语（横屏一键秒发，再也不用歪着脖子打竖屏键盘！）
+    const QUICK_PHRASES = [
+        "踩住开关别动", "放技能拉我一下", "快架个云梯", "终点门汇合！",
+        "等我一下马上到", "先去吃上面星星", "你走上面我走下", "跳上弹力垫！",
+        "哈哈哈太笨了", "默契满分！", "救命掉下去了", "跟着我走"
+    ];
+
+    function mountMonochromeAndLandscapeChat() {
+        const ov = doc.getElementById("st-itt-overlay");
+        if (!ov || !ov.classList.contains("open")) return;
+
+        // 1. 默认把右下角聊天框设为「收起胶囊态」，不挡任何视野！
+        const chatHud = doc.getElementById("cd7-chat-hud");
+        const chatInp = doc.getElementById("cd7-chat-inp");
+        if (chatHud && !chatHud.hasAttribute("data-init-collapsed")) {
+            chatHud.setAttribute("data-init-collapsed", "1");
+            chatHud.classList.add("collapsed");
+            const ft = doc.getElementById("cd7-chat-fold-txt");
+            if (ft) ft.textContent = "发话";
+        }
+
+        // 2. 挂载「横屏顺向快捷打字盘」（解决横屏时系统键盘竖着弹出的痛点！）
+        let kbModal = doc.getElementById("cd7-land-kb-modal");
+        if (!kbModal) {
+            kbModal = doc.createElement("div");
+            kbModal.id = "cd7-land-kb-modal";
+            kbModal.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div id="cd7-kb-preview" style="flex:1;height:30px;background:#F2F4F7;border:1px solid #D1D6DB;border-radius:999px;padding:0 12px;display:flex;align-items:center;font-size:11.5px;font-weight:700;color:#191F28;overflow:hidden;white-space:nowrap;">
+                        点击下方短语秒发，或用顺向键盘拼写…
+                    </div>
+                    <span class="cd7-pill" id="cd7-kb-sys" style="height:30px!important;font-size:10.5px!important;">系统输入</span>
+                    <span class="cd7-pill dark" id="cd7-kb-send" style="height:30px!important;">发送</span>
+                    <span class="cd7-pill" id="cd7-kb-close" style="height:30px!important;padding:0 10px!important;">✕</span>
+                </div>
+
+                <!-- 12条高频双人互动短语（点一下直接发气泡并自动收起！） -->
+                <div class="cd7-phrase-grid">
+                    ${QUICK_PHRASES.map((p) => `<div class="cd7-phrase-chip" data-qphrase="${p}">${p}</div>`).join("")}
+                </div>
+
+                <!-- 横向顺向内嵌软键盘（数字/表情符号/字母一键点按，方向与横屏 100% 一致！） -->
+                <div style="display:flex;flex-direction:column;gap:4px;background:#F2F4F7;padding:6px;border-radius:12px;">
+                    <div class="cd7-qwerty-row">
+                        ${["OK", "GO", "666", "?!", "...", "QAQ", "TAT", "^_^", "♥", "★", "←退格"].map((k) => `<div class="cd7-qkey" data-kchar="${k}">${k}</div>`).join("")}
+                    </div>
+                </div>
+            `;
+            ov.appendChild(kbModal);
+
+            let draftBuffer = "";
+            const pvEl = doc.getElementById("cd7-kb-preview");
+            const updateDraftUI = () => {
+                if (pvEl) pvEl.textContent = draftBuffer || "点击下方短语秒发，或用顺向按键组合…";
+            };
+
+            const doSendText = (txtToSend) => {
+                if (!txtToSend) return;
+                const origInp = doc.getElementById("cd7-chat-inp");
+                const origSend = doc.getElementById("cd7-chat-send");
+                if (origInp && origSend) {
+                    origInp.value = txtToSend;
+                    origSend.click();
+                }
+                draftBuffer = "";
+                updateDraftUI();
+                kbModal.classList.remove("open");
+                // 发送完自动把右下角小窗折回迷你胶囊，保持画面 100% 干净不挡位置！
+                if (chatHud) {
+                    chatHud.classList.add("collapsed");
+                    const ft = doc.getElementById("cd7-chat-fold-txt");
+                    if (ft) ft.textContent = "发话";
+                }
+            };
+
+            kbModal.querySelectorAll("[data-qphrase]").forEach((chip) => {
+                chip.onclick = (e) => {
+                    e.stopPropagation();
+                    doSendText(chip.getAttribute("data-qphrase"));
+                };
+            });
+
+            kbModal.querySelectorAll("[data-kchar]").forEach((kBtn) => {
+                kBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const ch = kBtn.getAttribute("data-kchar");
+                    if (ch === "←退格") draftBuffer = draftBuffer.slice(0, -1);
+                    else draftBuffer += ch + " ";
+                    updateDraftUI();
+                };
+            });
+
+            doc.getElementById("cd7-kb-send").onclick = () => doSendText(draftBuffer.trim());
+            doc.getElementById("cd7-kb-close").onclick = () => kbModal.classList.remove("open");
+            doc.getElementById("cd7-kb-sys").onclick = () => {
+                kbModal.classList.remove("open");
+                if (chatInp) {
+                    chatInp.removeAttribute("readonly");
+                    chatInp.focus();
+                }
+            };
+        }
+
+        // 当处于横屏模式时，点击输入框不再盲目弹起竖向系统键盘，而是直接呼出顺向的「横屏快捷打字盘」！
+        if (chatInp && !chatInp.hasAttribute("data-land-hooked")) {
+            chatInp.setAttribute("data-land-hooked", "1");
+            chatInp.addEventListener("click", (e) => {
+                if (ov.classList.contains("is-land")) {
+                    e.preventDefault();
+                    chatInp.blur();
+                    kbModal.classList.add("open");
+                }
+            });
+        }
+    }
+
+    if (win.__smtCd7MonoTimer) clearInterval(win.__smtCd7MonoTimer);
+    win.__smtCd7MonoTimer = setInterval(mountMonochromeAndLandscapeChat, 300);
+})();
