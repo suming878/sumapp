@@ -1334,85 +1334,84 @@
     setTimeout(() => connectValleyRoom(loadSave().roomCode || "0520"), 400);
 })();
 // ==========================================================================
-// 👦🏻👧🏻✨ 【星露谷 v10.0 终极小人补丁：精致袖珍比例 + 真实移动迈步/松手即停 + 自然眨眼 + 男女双性别纸娃娃换装】
+// 🌸✨ 【星露谷 v11.0 终极清透小人补丁：不动100%绝对静止 + 告别黑洞眼清透五官 + 高细节日韩服饰 + 男女双性别】
 // 📌 用法：把刚才最底下那段旧补丁删掉，直接粘贴这一整段到 farm.js (或 apps/app-3.js) 最末尾即可！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const DRESSUP_KEY = "st_sumoul_fs_dressup_v10";
+    const DRESSUP_KEY = "st_sumoul_fs_dressup_v11";
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎨 核心 1：男女双性别 5 层像素纸娃娃配置库 (支持发色/男女发型/男女服装/头饰/背饰/体型大小)
+    // 🎨 核心 1：日韩清透奶油系调色盘 (彻底废除脏黑描边与黑洞眼！)
     // ══════════════════════════════════════════════════════════════════════════
     const HAIR_COLORS = [
-        { name: "焦糖深棕", main: "#7A523B", hi: "#A37459", sh: "#543524", out: "#3B2316" },
-        { name: "樱花粉",   main: "#FFB3C6", hi: "#FFE0E9", sh: "#E08299", out: "#7A3E4D" },
-        { name: "奶油金",   main: "#FFE285", hi: "#FFF6CC", sh: "#DEB445", out: "#755824" },
-        { name: "星露黑巧", main: "#3D373B", hi: "#635A60", sh: "#262225", out: "#171416" },
-        { name: "海盐冰蓝", main: "#8CBCE8", hi: "#C9E4FF", sh: "#5E8FBD", out: "#345270" },
-        { name: "香芋薄藤", main: "#BFA2DB", hi: "#E8D7F7", sh: "#9270B3", out: "#4E3866" },
-        { name: "薄荷浅绿", main: "#8FD9B6", hi: "#C9F5E0", sh: "#5EAD88", out: "#2F634B" },
-        { name: "月光银白", main: "#DCE2E8", hi: "#FFFFFF", sh: "#A8B2BD", out: "#525A63" }
+        { name: "奶油浅金", main: "#FFE699", hi: "#FFF9DE", sh: "#E5BE5C", out: "#9E7836" },
+        { name: "初恋樱粉", main: "#FFC2D1", hi: "#FFEBF0", sh: "#EDA1B5", out: "#9E5B6D" },
+        { name: "焦糖奶茶", main: "#B8866B", hi: "#D9AD96", sh: "#94644B", out: "#5E3B28" },
+        { name: "星露柔黑", main: "#524C59", hi: "#7D7587", sh: "#38333D", out: "#242029" },
+        { name: "海盐冰蓝", main: "#A3CEF1", hi: "#E0F2FE", sh: "#76A8D4", out: "#466E94" },
+        { name: "香芋奶紫", main: "#CDB4DB", hi: "#F2E6FA", sh: "#A889BA", out: "#664B78" },
+        { name: "薄荷奶绿", main: "#A8E6CF", hi: "#E3FCEC", sh: "#7BC4A9", out: "#43826B" },
+        { name: "月光纯银", main: "#E5E9F0", hi: "#FFFFFF", sh: "#BFC7D4", out: "#6E7785" }
     ];
 
-    // 女生专属发型 & 男生专属发型
     const HAIRSTYLES_FEMALE = [
-        { id: "f_twintail", name: "甜心双马尾" },
-        { id: "f_wavy",     name: "海莉波浪长发" },
-        { id: "f_bob",      name: "韩系波波短发" },
-        { id: "f_buns",     name: "元气双丸子" },
-        { id: "f_hime",     name: "姬发式直发" }
+        { id: "f_twintail", name: "元气蝴蝶双马尾" },
+        { id: "f_long",     name: "海莉微卷公主发" },
+        { id: "f_bob",      name: "韩系空气波波头" },
+        { id: "f_buns",     name: "软萌双丸子头" },
+        { id: "f_braid",    name: "森系侧编麻花辫" }
     ];
     const HAIRSTYLES_MALE = [
-        { id: "m_Comma",    name: "韩系少年短发" },
-        { id: "m_seb",      name: "塞巴斯狼尾发" },
-        { id: "m_alex",     name: "阳光碎盖短发" },
-        { id: "m_elf",      name: "温柔中分短发" },
-        { id: "m_cool",     name: "清爽微分纹理" }
+        { id: "m_comma",    name: "韩系爱豆逗号发" },
+        { id: "m_seb",      name: "塞巴斯微分狼尾" },
+        { id: "m_sunny",    name: "阳光少年碎盖头" },
+        { id: "m_part",     name: "温柔学长中分头" },
+        { id: "m_short",    name: "清爽利落短发" }
     ];
 
-    // 女生专属裙装 & 男生专属裤装
+    // 10 套高细节立体像素服饰 (含领巾、纽扣、背带、围裙、百褶折痕！)
     const OUTFITS_FEMALE = [
-        { id: "f_straw",   name: "草莓背带裙", top: "#FFFFFF", bot: "#E86478", trim: "#FFD6DE", shoe: "#C94A5E", isSkirt: true },
-        { id: "f_maid",    name: "女仆蕾丝裙", top: "#3D3740", bot: "#3D3740", trim: "#FFFFFF", shoe: "#2B262E", isSkirt: true },
-        { id: "f_sailor",  name: "学院水手服", top: "#FFFFFF", bot: "#5279A8", trim: "#5279A8", shoe: "#6E4D36", isSkirt: true },
-        { id: "f_sweater", name: "奶油针织裙", top: "#F5E6D3", bot: "#B88B6E", trim: "#FFFFFF", shoe: "#8C6249", isSkirt: true },
-        { id: "f_fairy",   name: "星露精灵裙", top: "#E6D4F5", bot: "#9B72CF", trim: "#FFF2B2", shoe: "#7A52B3", isSkirt: true }
+        { id: "f_jk",      name: "樱花JK水手服",   top: "#FFFFFF", collar: "#5C82B5", tie: "#FF6B85", bot: "#5C82B5", pleat: "#426391", sock: "#FFFFFF", shoe: "#6E4D3B" },
+        { id: "f_lolita",  name: "草莓洛丽塔洋装", top: "#FFF0F3", collar: "#FF6B85", tie: "#FF4769", bot: "#FF6B85", pleat: "#FFFFFF", sock: "#FFFFFF", shoe: "#D94E67" },
+        { id: "f_maid",    name: "奶油猫耳女仆裙", top: "#4A4452", collar: "#FFFFFF", tie: "#FF85A2", bot: "#4A4452", pleat: "#FFFFFF", sock: "#FFFFFF", shoe: "#36303D" },
+        { id: "f_overall", name: "小熊牛仔背带裙", top: "#FFF5E1", collar: "#FAD96B", tie: "#F29B4C", bot: "#75A2D4", pleat: "#5884B5", sock: "#FFF5E1", shoe: "#94644B" },
+        { id: "f_cardigan",name: "温柔针织开衫裙", top: "#F7E6D5", collar: "#FFFFFF", tie: "#D98A6C", bot: "#C99A7E", pleat: "#AD7E63", sock: "#FFFFFF", shoe: "#7A523B" }
     ];
     const OUTFITS_MALE = [
-        { id: "m_hoodie",  name: "少年连帽卫衣", top: "#6B96C7", bot: "#424B59", trim: "#FFFFFF", shoe: "#38404A", isSkirt: false },
-        { id: "m_seb",     name: "机车皮衣长裤", top: "#36333B", bot: "#28262B", trim: "#7B6894", shoe: "#1F1D21", isSkirt: false },
-        { id: "m_shirt",   name: "学长白衬西裤", top: "#FFFFFF", bot: "#4E5968", trim: "#5279A8", shoe: "#3B2E2A", isSkirt: false },
-        { id: "m_overall", name: "田园牛仔背带", top: "#F5E6D3", bot: "#5B82AD", trim: "#D99B26", shoe: "#754934", isSkirt: false },
-        { id: "m_wizard",  name: "星露魔法斗篷", top: "#4E3D66", bot: "#332842", trim: "#FAD96B", shoe: "#261E30", isSkirt: false }
+        { id: "m_uniform", name: "白衬衫领带西裤", top: "#FFFFFF", collar: "#DCE4F0", tie: "#5279A8", bot: "#465061", pleat: "#343C4A", sock: "#FFFFFF", shoe: "#2E2725" },
+        { id: "m_hoodie",  name: "海盐蓝连帽卫衣", top: "#78A9D9", collar: "#FFFFFF", tie: "#FFFFFF", bot: "#4A5464", pleat: "#38404D", sock: "#FFFFFF", shoe: "#5279A8" },
+        { id: "m_cardigan",name: "韩系咖啡针织衫", top: "#C79E80", collar: "#FFFFFF", tie: "#6E4D36", bot: "#4E4540", pleat: "#3B332F", sock: "#FFFFFF", shoe: "#5E3B28" },
+        { id: "m_seb",     name: "机车夹克工装裤", top: "#3D3945", collar: "#8C7AA6", tie: "#FFFFFF", bot: "#2E2B36", pleat: "#221F29", sock: "#3D3945", shoe: "#1C1A21" },
+        { id: "m_overall", name: "牧场少年背带裤", top: "#FFF8EB", collar: "#F29B4C", tie: "#E25D6E", bot: "#648WB8".replace("W","F"), pleat: "#4B7199", sock: "#FFFFFF", shoe: "#82553B" }
     ];
 
     const HAT_LIST = [
-        { id: "none",   name: "无头饰" },
-        { id: "ribbon", name: "蝴蝶结/发带" },
-        { id: "cat",    name: "白绒猫耳朵" },
-        { id: "straw",  name: "星露谷草帽" },
-        { id: "crown",  name: "迷你小皇冠" }
+        { id: "none",   name: "无头饰 (清爽)" },
+        { id: "ribbon", name: "甜心蝴蝶结发卡" },
+        { id: "cat",    name: "软萌粉白猫耳朵" },
+        { id: "beret",  name: "韩系画家贝雷帽" },
+        { id: "straw",  name: "星露谷花环草帽" }
     ];
 
     const BACK_LIST = [
-        { id: "none",      name: "无背饰" },
-        { id: "angel",     name: "纯白小羽翼" },
-        { id: "butterfly", name: "精灵蝶翼" },
-        { id: "bag",       name: "双肩小背包" },
-        { id: "cape",      name: "星光小披风" }
+        { id: "none",      name: "无背饰 (清爽)" },
+        { id: "angel",     name: "纯白小天使羽翼" },
+        { id: "butterfly", name: "樱粉精灵蝶翼" },
+        { id: "bag",       name: "学院双肩小书包" },
+        { id: "halo",      name: "星之果实光环" }
     ];
 
     const SCALE_MODES = [
         { mult: 0.72, name: "小巧精致 (推荐)" },
         { mult: 0.88, name: "标准星露谷" },
-        { mult: 1.05, name: "清晰大号" }
+        { mult: 1.05, name: "微距大号" }
     ];
 
     function loadLook() {
-        const def = { gender: "female", hairIdx: 0, colorIdx: 0, outfitIdx: 0, hatIdx: 0, backIdx: 0, scaleIdx: 0 };
+        const def = { gender: "female", hairIdx: 0, colorIdx: 0, outfitIdx: 0, hatIdx: 1, backIdx: 0, scaleIdx: 0 };
         try { return Object.assign(def, JSON.parse(localStorage.getItem(DRESSUP_KEY) || "{}")); } catch (e) { return def; }
     }
     function saveLook(lk) {
@@ -1423,9 +1422,9 @@
     const spriteCache = {};
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 👦🏻👧🏻 核心 2：16×20 正统星露谷袖珍比例渲染器 (支持男女双体型 + 4帧迈步/站定 + 自然眨眼！)
+    // 👧🏻👦🏻 核心 2：16×22 清透日韩像素小人精绘器 (无黑洞眼！无暗沉阴影！高细节立体衣服！)
     // ══════════════════════════════════════════════════════════════════════════
-    function renderStardewCharacter(look, walkFrame = 0, isBlinking = false) {
+    function renderCleanPixelChar(look, walkFrame = 0, isBlinking = false) {
         const key = `${look.gender}_${look.hairIdx}_${look.colorIdx}_${look.outfitIdx}_${look.hatIdx}_${look.backIdx}_${walkFrame}_${isBlinking ? 1 : 0}`;
         if (spriteCache[key]) return spriteCache[key];
 
@@ -1444,124 +1443,125 @@
         const ctx = c.getContext("2d");
         const px = (x, y, w, h, col) => { if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); } };
 
-        // 关键：walkFrame === 0 时代表完全站定静止！只有 walkFrame === 1 或 2 时才上下轻微起伏迈腿！
-        const isWalking = walkFrame === 1 || walkFrame === 2;
+        // 🔥 严格静止判定：walkFrame === 0 时，bob=0, lStep=0, rStep=0，100% 纹丝不动！
+        const isWalking = (walkFrame === 1 || walkFrame === 2);
         const bob = isWalking ? -1 : 0;
         const lStep = walkFrame === 1 ? -1 : 0;
         const rStep = walkFrame === 2 ? -1 : 0;
 
-        // 0. 脚下柔和像素阴影
-        px(5, 20, 8, 2, "rgba(45, 35, 30, 0.22)");
+        // 0. 脚下极淡柔和椭圆投影
+        px(5, 20, 8, 2, "rgba(60, 45, 40, 0.16)");
 
         // ═══ Layer 1: 背饰层 ═══
         if (bk === "angel") {
-            px(1, 10 + bob, 3, 5, "#8C96A6"); px(2, 10 + bob, 3, 4, "#FFFFFF");
-            px(14, 10 + bob, 3, 5, "#8C96A6"); px(13, 10 + bob, 3, 4, "#FFFFFF");
+            px(1, 10 + bob, 4, 5, "#B0C4DE"); px(2, 10 + bob, 3, 4, "#FFFFFF");
+            px(13, 10 + bob, 4, 5, "#B0C4DE"); px(13, 10 + bob, 3, 4, "#FFFFFF");
         } else if (bk === "butterfly") {
-            px(1, 9 + bob, 4, 4, "#D96B8A"); px(2, 10 + bob, 3, 3, "#FFD1DF");
-            px(13, 9 + bob, 4, 4, "#D96B8A"); px(13, 10 + bob, 3, 3, "#FFD1DF");
+            px(1, 9 + bob, 4, 4, "#EDA1B5"); px(2, 10 + bob, 3, 3, "#FFE6EE");
+            px(2, 13 + bob, 3, 2, "#FFC2D1");
+            px(13, 9 + bob, 4, 4, "#EDA1B5"); px(13, 10 + bob, 3, 3, "#FFE6EE");
+            px(13, 13 + bob, 3, 2, "#FFC2D1");
         } else if (bk === "bag") {
-            px(3, 11 + bob, 2, 5, "#D99B26"); px(13, 11 + bob, 2, 5, "#FAD96B");
-        } else if (bk === "cape") {
-            px(3, 11 + bob, 12, 7, "#5279A8"); px(4, 12 + bob, 10, 6, "#7BA6D9");
+            px(3, 12 + bob, 2, 4, "#D99B26"); px(13, 12 + bob, 2, 4, "#FAD96B");
+        } else if (bk === "halo") {
+            px(6, 0 + bob, 6, 1, "#FFF59E");
         }
 
-        // ═══ Layer 2: 后发层 (仅长发/双马尾/狼尾显示) ═══
+        // ═══ Layer 2: 后发层 (暖棕柔和轮廓，不发黑) ═══
         if (hs === "f_twintail") {
-            px(2, 7 + bob, 2, 7, hc.out); px(3, 7 + bob, 1, 6, hc.main);
-            px(14, 7 + bob, 2, 7, hc.out); px(14, 7 + bob, 1, 6, hc.main);
-        } else if (hs === "f_wavy" || hs === "f_hime") {
+            px(2, 7 + bob, 2, 7, hc.out); px(3, 7 + bob, 2, 6, hc.main); px(3, 8 + bob, 1, 2, hc.hi);
+            px(14, 7 + bob, 2, 7, hc.out); px(13, 7 + bob, 2, 6, hc.main); px(14, 8 + bob, 1, 2, hc.hi);
+        } else if (hs === "f_long") {
             px(3, 7 + bob, 12, 8, hc.out); px(4, 7 + bob, 10, 7, hc.sh);
         } else if (hs === "f_buns") {
             px(2, 2 + bob, 3, 3, hc.out); px(3, 3 + bob, 2, 2, hc.main);
             px(13, 2 + bob, 3, 3, hc.out); px(13, 3 + bob, 2, 2, hc.main);
+        } else if (hs === "f_braid") {
+            px(13, 8 + bob, 3, 7, hc.out); px(13, 8 + bob, 2, 6, hc.main); px(14, 13 + bob, 1, 1, "#FF6B85");
         } else if (hs === "m_seb") {
-            // 男生塞巴斯蒂安帅气后颈狼尾发
-            px(3, 7 + bob, 12, 5, hc.out); px(4, 7 + bob, 10, 4, hc.sh);
+            px(4, 8 + bob, 10, 4, hc.sh);
         }
 
-        // ═══ Layer 3: 腿部与鞋子 (站定时双脚平齐，走动时左右交替抬脚！) ═══
+        // ═══ Layer 3: 双腿与鞋袜 ═══
         if (isMale) {
-            // 男生修长裤腿与运动鞋/皮靴
-            px(6, 15 + lStep, 2, 4, of.bot); px(6, 19 + lStep, 2, 2, of.shoe);
-            px(10, 15 + rStep, 2, 4, of.bot); px(10, 19 + rStep, 2, 2, of.shoe);
+            px(6, 16 + lStep, 2, 3, of.bot); px(7, 16 + lStep, 1, 3, of.pleat); px(6, 19 + lStep, 2, 2, of.shoe);
+            px(10, 16 + rStep, 2, 3, of.bot); px(11, 16 + rStep, 1, 3, of.pleat); px(10, 19 + rStep, 2, 2, of.shoe);
         } else {
-            // 女生白皙小腿、白短袜与玛丽珍鞋
-            px(6, 16 + lStep, 2, 3, "#FFF2EA"); px(6, 18 + lStep, 2, 1, "#FFFFFF"); px(6, 19 + lStep, 2, 2, of.shoe);
-            px(10, 16 + rStep, 2, 3, "#FFF2EA"); px(10, 18 + rStep, 2, 1, "#FFFFFF"); px(10, 19 + rStep, 2, 2, of.shoe);
+            px(6, 17 + lStep, 2, 2, "#FFF5EE"); px(6, 18 + lStep, 2, 1, of.sock); px(6, 19 + lStep, 2, 2, of.shoe);
+            px(10, 17 + rStep, 2, 2, "#FFF5EE"); px(10, 18 + rStep, 2, 1, of.sock); px(10, 19 + rStep, 2, 2, of.shoe);
         }
 
-        // ═══ Layer 4: 躯干服装层 (区分男生卫衣裤装 vs 女生裙装) ═══
-        px(5, 11 + bob, 8, 5, "#4A352C");
+        // ═══ Layer 4: 高细节立体衣服层 (水手领/蝴蝶结/围裙/背带/百褶裙折痕) ═══
+        px(5, 11 + bob, 8, 6, "#7A5848"); // 柔和暖棕外框
         if (isMale) {
+            // 男生上衣 + 领口 + 领带/拉链 + 裤腰
             px(5, 11 + bob, 8, 4, of.top);
-            px(7, 11 + bob, 4, 1, of.trim); // 领口细节
-            px(5, 15 + bob, 8, 2, of.bot);  // 腰部与裤腰
+            px(6, 11 + bob, 6, 1, of.collar);
+            px(8, 12 + bob, 2, 3, of.tie);
+            px(5, 15 + bob, 8, 2, of.bot);
         } else {
+            // 女生精致上衣 + 领巾蝴蝶结 + 百褶裙纵向折痕
             px(6, 11 + bob, 6, 3, of.top);
+            px(7, 11 + bob, 4, 1, of.collar);
+            px(8, 12 + bob, 2, 1, of.tie); // 胸前精致蝴蝶结/领结
             px(5, 14 + bob, 8, 3, of.bot);
-            px(5, 16 + bob, 8, 1, of.trim); // 裙摆花边
+            // 百褶裙立体折痕与蕾丝边
+            px(6, 14 + bob, 1, 2, of.pleat);
+            px(9, 14 + bob, 1, 2, of.pleat);
+            px(11, 14 + bob, 1, 2, of.pleat);
+            px(5, 16 + bob, 8, 1, of.pleat);
         }
-        // 左右摆动的小手臂 (站定时自然垂放，走动时前后摆臂)
-        px(4, 11 + bob - lStep, 1, 4, isMale ? of.top : "#FFF2EA");
-        px(13, 11 + bob - rStep, 1, 4, isMale ? of.top : "#FFF2EA");
-        px(4, 14 + bob - lStep, 1, 1, "#FFF2EA");
-        px(13, 14 + bob - rStep, 1, 1, "#FFF2EA");
+        // 白净小手臂与袖口
+        px(4, 11 + bob - lStep, 1, 3, of.top); px(4, 14 + bob - lStep, 1, 1, "#FFF5EE");
+        px(13, 11 + bob - rStep, 1, 3, of.top); px(13, 14 + bob - rStep, 1, 1, "#FFF5EE");
 
-        // ═══ Layer 5: 头部与面部五官 (支持自然眨眼闭眼状态！) ═══
+        // ═══ Layer 5: 阳光清透奶油小脸蛋 (彻底去除发暗阴影与黑洞眼！) ═══
         px(4, 3 + bob, 10, 8, hc.out);
-        px(5, 5 + bob, 8, 6, "#FFF2EA");
-        px(6, 10 + bob, 6, 1, "#F5D6C6");
+        px(5, 5 + bob, 8, 6, "#FFF6F0"); // 全脸饱满通透冷白奶油肌
 
         if (isBlinking) {
-            // 😌 眨眼瞬间：温柔闭合的一字眼睫毛线
-            px(6, 8 + bob, 2, 1, "#4A3228");
-            px(10, 8 + bob, 2, 1, "#4A3228");
+            // 😌 自然眨眼：柔和暖棕微笑弯眼线
+            px(6, 8 + bob, 2, 1, "#7A523B");
+            px(10, 8 + bob, 2, 1, "#7A523B");
         } else {
-            // 👀 睁眼状态：清澈 1×2 竖眼眸 + 顶部高光点
-            px(6, 7 + bob, 2, 2, "#36231C"); px(6, 7 + bob, 1, 1, "#FFFFFF");
-            px(10, 7 + bob, 2, 2, "#36231C"); px(10, 7 + bob, 1, 1, "#FFFFFF");
+            // ✨ 清澈 1×2 竖眼眸 (仅 1 格宽！上半格深棕睫毛，下半格清透琥珀色，绝不糊成黑洞！)
+            px(6, 7 + bob, 1, 1, "#4A3024"); px(6, 8 + bob, 1, 1, "#8C5840");
+            px(11, 7 + bob, 1, 1, "#4A3024"); px(11, 8 + bob, 1, 1, "#8C5840");
         }
-        // 脸颊浅粉腮红
-        px(5, 9 + bob, 1, 1, "#FFA3B5");
-        px(12, 9 + bob, 1, 1, "#FFA3B5");
+        // 两颊粉嫩蜜桃腮红
+        px(5, 9 + bob, 1, 1, "#FFA8B8");
+        px(12, 9 + bob, 1, 1, "#FFA8B8");
 
-        // ═══ Layer 6: 前额刘海发型 (区分男女不同刘海) ═══
-        px(5, 3 + bob, 8, 3, hc.main);
-        px(6, 4 + bob, 6, 1, hc.hi); // 天使环高光
+        // ═══ Layer 6: 蓬松高光刘海与鬓角 ═══
+        px(4, 3 + bob, 10, 3, hc.main);
+        px(5, 4 + bob, 8, 1, hc.hi); // 亮丽天使环高光带
         if (isMale) {
-            if (hs === "m_Comma" || hs === "m_elf") {
-                // 男生韩系中分/逗号刘海（露出一点清爽额头）
+            if (hs === "m_comma" || hs === "m_part") {
                 px(5, 6 + bob, 2, 1, hc.main); px(11, 6 + bob, 2, 1, hc.main);
-                px(8, 5 + bob, 2, 1, "#FFF2EA");
             } else {
-                // 男生阳光碎盖刘海 + 利落短鬓角
-                px(5, 6 + bob, 2, 1, hc.main); px(8, 6 + bob, 2, 1, hc.main); px(11, 6 + bob, 2, 1, hc.main);
+                px(5, 6 + bob, 3, 1, hc.main); px(9, 6 + bob, 3, 1, hc.main);
             }
             px(4, 5 + bob, 1, 4, hc.main); px(13, 5 + bob, 1, 4, hc.main);
         } else {
-            // 女生甜美空气刘海与柔和长鬓角
             px(5, 6 + bob, 2, 1, hc.main); px(8, 6 + bob, 2, 1, hc.main); px(11, 6 + bob, 2, 1, hc.main);
             px(4, 5 + bob, 1, 6, hc.main); px(13, 5 + bob, 1, 6, hc.main);
         }
 
-        // ═══ Layer 7: 头饰层 ═══
+        // ═══ Layer 7: 精致头饰层 ═══
         if (ht === "ribbon") {
             if (isMale) {
-                px(5, 4 + bob, 8, 1, "#E86478"); // 男生运动发带
+                px(4, 4 + bob, 10, 1, "#FF6B85");
             } else {
-                px(6, 1 + bob, 6, 2, "#FF5C77"); px(8, 2 + bob, 2, 1, "#FFF0B5");
+                px(3, 5 + bob, 2, 2, "#FF5C77"); px(13, 5 + bob, 2, 2, "#FF5C77"); // 双侧蝴蝶结发饰
             }
         } else if (ht === "cat") {
-            px(4, 1 + bob, 3, 2, "#FFFFFF"); px(5, 2 + bob, 1, 1, "#FFA3B5");
-            px(11, 1 + bob, 3, 2, "#FFFFFF"); px(12, 2 + bob, 1, 1, "#FFA3B5");
+            px(4, 1 + bob, 3, 2, "#FFFFFF"); px(5, 2 + bob, 1, 1, "#FFA8B8");
+            px(11, 1 + bob, 3, 2, "#FFFFFF"); px(12, 2 + bob, 1, 1, "#FFA8B8");
+        } else if (ht === "beret") {
+            px(4, 1 + bob, 10, 2, "#E86478"); px(3, 2 + bob, 11, 1, "#C94A5E"); px(8, 0 + bob, 2, 1, "#FFF0F5");
         } else if (ht === "straw") {
-            px(3, 1 + bob, 12, 2, "#8C6239"); px(2, 3 + bob, 14, 1, "#8C6239");
-            px(4, 1 + bob, 10, 2, "#FFF3D6"); px(4, 2 + bob, 10, 1, "#E86478");
-        } else if (ht === "crown") {
-            px(6, 0 + bob, 6, 3, "#D99B26");
-            px(6, 1 + bob, 6, 2, "#FAD96B");
-            px(7, 0 + bob, 1, 1, "#FFF5B8"); px(10, 0 + bob, 1, 1, "#FFF5B8");
+            px(3, 1 + bob, 12, 2, "#FFF3D6"); px(2, 3 + bob, 14, 1, "#E5C99B");
+            px(4, 2 + bob, 10, 1, "#FF6B85");
         }
 
         spriteCache[key] = c;
@@ -1569,37 +1569,66 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🏃‍♀️😌 核心 3：真实走路移动检测 (停止移动立即站定) + 自然呼吸眨眼调度器
+    // 🛑 核心 3：100% 精准的「不动=绝对静止，按住走动=迈步」状态锁！
+    // 直接监听方向键/摇杆/点击寻路状态，再也不会被 NPC 坐标干扰而在原地乱晃！
     // ══════════════════════════════════════════════════════════════════════════
-    let prevDrawX = null, prevDrawY = null;
-    let stationaryFrames = 10;
-    let stepTick = 0;
+    let isKeyOrStickHeld = false;
+    let autoWalkUntilTs = 0;
+    let realWalkTick = 0;
 
-    // 劫持画布人物绘制：严格比对坐标变化 + 缩小为星露谷精致小巧比例！
+    // 全局监听用户的方向键/摇杆按压与画布点击寻路
+    doc.addEventListener("touchstart", (e) => {
+        if (e.target.closest(".sv7-dkey, .sv6-dkey, .sv5-dkey, .sv7-joy-base, .sv6-joy-base, .sv5-joystick-base")) {
+            isKeyOrStickHeld = true;
+        }
+    }, { passive: true });
+    doc.addEventListener("touchend", () => { isKeyOrStickHeld = false; }, { passive: true });
+    doc.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".sv7-dkey, .sv6-dkey, .sv5-dkey, .sv7-joy-base, .sv6-joy-base, .sv5-joystick-base")) {
+            isKeyOrStickHeld = true;
+        } else if (e.target.tagName === "CANVAS") {
+            autoWalkUntilTs = Date.now() + 900; // 点击地面走过去期间播放迈步，到达后立即停止！
+        }
+    });
+    doc.addEventListener("mouseup", () => { isKeyOrStickHeld = false; });
+
+    // 统计一帧内的角色绘制序号：前 2 个是静止的 NPC（塞巴斯蒂安和海莉），最后一个才是玩家自己！
+    let charDrawIndexInFrame = 0;
+    let lastFrameTs = 0;
+
     const origDraw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
         if (img && img.tagName === "CANVAS" && ((img.width === 16 && img.height === 20) || (img.width === 18 && img.height === 22) || (img.width === 20 && img.height === 22) || (img.width === 24 && img.height === 28))) {
+            const now = performance.now();
+            if (now - lastFrameTs > 8) {
+                charDrawIndexInFrame = 0;
+                lastFrameTs = now;
+            }
+            charDrawIndexInFrame++;
+
             const dx = args[0] || 0;
             const dy = args[1] || 0;
 
-            // 检测角色在世界坐标系里是否真的发生了位移！
-            if (prevDrawX !== null && (Math.abs(dx - prevDrawX) > 0.05 || Math.abs(dy - prevDrawY) > 0.05)) {
-                stationaryFrames = 0;
-                stepTick++;
-            } else {
-                stationaryFrames++;
+            // 只有玩家自己的小人（每帧最后画的那个），且当前手指正按着方向键/摇杆（或正在寻路）时，才迈腿走路！
+            // 只要手指一松开，walkFrame 立刻等于 0（100% 安静站定）！
+            const isPlayerMoving = (charDrawIndexInFrame >= 3) && (isKeyOrStickHeld || Date.now() < autoWalkUntilTs);
+            let walkFrame = 0;
+            if (isPlayerMoving) {
+                realWalkTick++;
+                walkFrame = Math.floor(realWalkTick / 6) % 2 === 0 ? 1 : 2;
             }
-            prevDrawX = dx;
-            prevDrawY = dy;
 
-            // 如果连续 3 帧没有移动，立刻进入 walkFrame = 0 (安静站立状态)！只有移动时才交替 1 / 2 迈腿！
-            const walkFrame = stationaryFrames < 4 ? (Math.floor(stepTick / 6) % 2 === 0 ? 1 : 2) : 0;
+            // 每 3.5 秒自然眨眼一次 (持续 150ms)
+            const blinkMod = (Date.now() + charDrawIndexInFrame * 700) % 3500;
+            const isBlinking = (blinkMod > 3320 && blinkMod < 3470);
 
-            // 自然眨眼周期：每 3.2 秒眨眼一次 (持续 150ms)
-            const nowMod = Date.now() % 3200;
-            const isBlinking = (nowMod > 3020 && nowMod < 3160);
+            // 如果是前两个 NPC，给他们固定的帅气/甜美穿搭；如果是玩家自己，使用 curLook！
+            const lookToUse = charDrawIndexInFrame === 1
+                ? { gender: "male", hairIdx: 1, colorIdx: 3, outfitIdx: 3, hatIdx: 0, backIdx: 0 }
+                : (charDrawIndexInFrame === 2
+                    ? { gender: "female", hairIdx: 1, colorIdx: 0, outfitIdx: 0, hatIdx: 1, backIdx: 0 }
+                    : curLook);
 
-            // 计算精致小巧缩放比例 (默认 0.72 倍，比单个瓦片更小巧秀气！)
             const scaleCfg = SCALE_MODES[curLook.scaleIdx % SCALE_MODES.length] || SCALE_MODES[0];
             const baseW = args[2] || 16;
             const baseH = args[3] || 20;
@@ -1610,7 +1639,7 @@
 
             this.save();
             this.imageSmoothingEnabled = false;
-            const charCvs = renderStardewCharacter(curLook, walkFrame, isBlinking);
+            const charCvs = renderCleanPixelChar(lookToUse, walkFrame, isBlinking);
             origDraw.call(this, charCvs, Math.round(dx + offsetX), Math.round(dy + offsetY), finalW, finalH);
             this.restore();
             return;
@@ -1619,7 +1648,7 @@
     };
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🪞 核心 4：带「男女切换 + 体型大小调节 + 实时眨眼预览」的星露谷梳妆台
+    // 🪞 核心 4：星露谷捏脸换装工坊 UI + 雷达传送 + 无级缩放
     // ══════════════════════════════════════════════════════════════════════════
     doc.getElementById("st-sv-mega-css")?.remove();
     const mst = doc.createElement("style");
@@ -1724,9 +1753,9 @@
         const pCtx = previewCvs.getContext("2d");
         pCtx.imageSmoothingEnabled = false;
         pCtx.clearRect(0, 0, previewCvs.width, previewCvs.height);
-        const isBlink = (Date.now() % 3000) > 2820;
-        const ch = renderStardewCharacter(curLook, 0, isBlink);
-        pCtx.drawImage(ch, 8, 4, 56, 68);
+        const isBlink = (Date.now() % 3500) > 3320;
+        const ch = renderCleanPixelChar(curLook, 0, isBlink);
+        pCtx.drawImage(ch, 9, 4, 54, 66);
 
         const isMale = curLook.gender === "male";
         const hList = isMale ? HAIRSTYLES_MALE : HAIRSTYLES_FEMALE;
@@ -1777,11 +1806,10 @@
             wm.id = "sv-wardrobe-modal";
             wm.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C79E80;padding-bottom:5px;">
-                    <span style="font-size:12.5px;font-weight:900;">🪞 星露谷角色定制工坊 (支持眨眼与双性别)</span>
+                    <span style="font-size:12.5px;font-weight:900;">🪞 星露谷角色定制工坊 (不动静止/走动迈步)</span>
                     <span id="svw-close" style="cursor:pointer;font-weight:900;padding:2px 6px;">✕</span>
                 </div>
 
-                <!-- 预览台 + 男女双性别切换 -->
                 <div style="display:flex;align-items:center;gap:12px;background:#F2E5D5;border:2px solid #9E7558;border-radius:6px;padding:8px;">
                     <canvas id="svw-preview-cvs" width="72" height="76" style="width:72px;height:76px;image-rendering:pixelated;background:#FFF9F0;border:1.5px solid #C79E80;border-radius:4px;"></canvas>
                     <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
@@ -1793,13 +1821,12 @@
                     </div>
                 </div>
 
-                <!-- 6项分层定制行 -->
                 <div style="display:flex;flex-direction:column;gap:4px;">
                     <div class="svw-row">
                         <span style="font-size:10.5px;font-weight:900;">📏 小人大小</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="scaleIdx" data-max="3" data-dir="-1">◀</span>
-                            <span id="svw-val-scale" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-scale" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="scaleIdx" data-max="3" data-dir="1">▶</span>
                         </div>
                     </div>
@@ -1807,7 +1834,7 @@
                         <span style="font-size:10.5px;font-weight:900;">💇 发型款式</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="hairIdx" data-max="5" data-dir="-1">◀</span>
-                            <span id="svw-val-hair" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-hair" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="hairIdx" data-max="5" data-dir="1">▶</span>
                         </div>
                     </div>
@@ -1815,15 +1842,15 @@
                         <span style="font-size:10.5px;font-weight:900;">🎨 染发颜色</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="colorIdx" data-max="8" data-dir="-1">◀</span>
-                            <span id="svw-val-color" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-color" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="colorIdx" data-max="8" data-dir="1">▶</span>
                         </div>
                     </div>
                     <div class="svw-row">
-                        <span style="font-size:10.5px;font-weight:900;">👕 服装穿搭</span>
+                        <span style="font-size:10.5px;font-weight:900;">👗 服装穿搭</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="outfitIdx" data-max="5" data-dir="-1">◀</span>
-                            <span id="svw-val-outfit" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-outfit" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="outfitIdx" data-max="5" data-dir="1">▶</span>
                         </div>
                     </div>
@@ -1831,7 +1858,7 @@
                         <span style="font-size:10.5px;font-weight:900;">🎀 头饰发卡</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="hatIdx" data-max="5" data-dir="-1">◀</span>
-                            <span id="svw-val-hat" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-hat" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="hatIdx" data-max="5" data-dir="1">▶</span>
                         </div>
                     </div>
@@ -1839,7 +1866,7 @@
                         <span style="font-size:10.5px;font-weight:900;">🪽 背饰翅膀</span>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span class="svw-arr" data-part="backIdx" data-max="5" data-dir="-1">◀</span>
-                            <span id="svw-val-back" style="font-size:10.5px;font-weight:900;min-width:92px;text-align:center;"></span>
+                            <span id="svw-val-back" style="font-size:10.5px;font-weight:900;min-width:96px;text-align:center;"></span>
                             <span class="svw-arr" data-part="backIdx" data-max="5" data-dir="1">▶</span>
                         </div>
                     </div>
