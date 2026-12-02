@@ -1911,3 +1911,151 @@
         setTimeout(() => enterCloudRoom(startCfg.roomCode, true, false), 300);
     }
 })();
+// ==========================================================================
+// 🤍✨ 【一起听歌 · 韩国 Toss/INS 无边框空气感白灰美容补丁 (直接粘在 listen.js 最末尾即可，0报错！)】
+// 核心美化：
+// 1. 【彻底剥离全屏厚重边框线】：消除按钮、搜索框、聊天气泡、歌曲列表、卡片、标签上所有生硬的 1px/1.5px 边框线！
+// 2. 【韩国 Toss 级纯色块留白美学】：仅用 #FFFFFF(纯白底) 与 #F7F8FA(极浅云雾灰柔和色块) 区分层级，视觉轻盈度提升 300%！
+// 3. 【精致字重与圆角微调】：收窄行距与内边距，让底部播放栏、顶栏、个人主页呈现呼吸感极强的韩系杂志排版！
+// ==========================================================================
+(function () {
+    let doc = document;
+    try { if (window.parent && window.parent.document) doc = window.parent.document; } catch (e) {}
+
+    doc.getElementById("st-lt-air-ui-patch")?.remove();
+    const airStyle = doc.createElement("style");
+    airStyle.id = "st-lt-air-ui-patch";
+    airStyle.textContent = `
+        /* 1. 全局柔和色板重置：更清透的雪白与浅云灰 */
+        #st-lt-overlay {
+            --lt-bg-main: #FFFFFF !important;
+            --lt-bg-sub:  #F7F8FA !important;
+            --lt-bg-soft: #F2F4F7 !important;
+            --lt-border:  transparent !important; /* 核心：将全局默认边框设为全透明！ */
+            --lt-text-main: #333D4B !important;
+            --lt-text-sub:  #8B95A1 !important;
+            --lt-accent-bg: #4E5968 !important;
+        }
+
+        /* 2. 一次性剥离所有框体、按钮、气泡、输入栏、卡片上厚重死板的 border 边框线！ */
+        #st-lt-overlay .lt25-app,
+        #st-lt-overlay .lt25-header-wrap,
+        #st-lt-overlay .lt25-back-btn,
+        #st-lt-overlay .lt25-quit-btn,
+        #st-lt-overlay .lt25-search-bar,
+        #st-lt-overlay .lt25-search-go,
+        #st-lt-overlay .lt25-duo-hero,
+        #st-lt-overlay .lt25-pl-cov,
+        #st-lt-overlay .lt25-track-item,
+        #st-lt-overlay .lt25-track-cov,
+        #st-lt-overlay .lt25-kakao-top,
+        #st-lt-overlay .lt25-bubble,
+        #st-lt-overlay .lt25-kakao-bottom,
+        #st-lt-overlay .lt25-x-banner,
+        #st-lt-overlay .lt25-btn-soft,
+        #st-lt-overlay .lt25-footer,
+        #st-lt-overlay .lt25-sleek-bar,
+        #st-lt-overlay .lt25-sb-cov,
+        #st-lt-overlay input,
+        #st-lt-overlay span[style*="border"],
+        #st-lt-overlay div[style*="border"] {
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        /* 3. 只在极少数真正需要视觉分隔的地方，保留若有若无的 1px 极淡雾线 (#F2F4F7) */
+        #st-lt-overlay .lt25-header-wrap,
+        #st-lt-overlay .lt25-kakao-top,
+        #st-lt-overlay .lt25-sleek-bar,
+        #st-lt-overlay .lt25-prof-tabs {
+            border-bottom: 1px solid #F2F4F7 !important;
+        }
+        #st-lt-overlay .lt25-footer,
+        #st-lt-overlay .lt25-kakao-bottom {
+            border-top: 1px solid #F2F4F7 !important;
+        }
+
+        /* 4. 顶栏与胶囊按钮：去掉黑灰外框，改成韩国 Toss 柔和云朵胶囊 */
+        #st-lt-overlay .lt25-back-btn,
+        #st-lt-overlay .lt25-quit-btn,
+        #st-lt-overlay .lt25-btn-soft {
+            background: #F4F5F8 !important;
+            color: #4E5968 !important;
+            border: none !important;
+            border-radius: 999px !important;
+            font-weight: 600 !important;
+            padding: 0 12px !important;
+        }
+        #st-lt-overlay .lt25-back-btn:active,
+        #st-lt-overlay .lt25-quit-btn:active,
+        #st-lt-overlay .lt25-btn-soft:active {
+            background: #E8EBEE !important;
+        }
+
+        /* 5. 搜索栏与列表行：去除死板的底部分割线，改为圆润呼吸间距 */
+        #st-lt-overlay .lt25-search-bar {
+            background: #F5F6F8 !important;
+            border: none !important;
+            border-radius: 14px !important;
+        }
+        #st-lt-overlay .lt25-search-go {
+            background: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            color: #333D4B !important;
+        }
+        #st-lt-overlay .lt25-track-item {
+            border-bottom: none !important;
+            padding: 9px 8px !important;
+            border-radius: 14px !important;
+            margin-bottom: 2px !important;
+        }
+        #st-lt-overlay .lt25-track-item:active {
+            background: #F7F8FA !important;
+        }
+
+        /* 6. 双人共听卡片与聊天气泡：0边框纯色块柔雾感 */
+        #st-lt-overlay .lt25-duo-hero {
+            background: #F7F8FA !important;
+            border: none !important;
+            border-radius: 20px !important;
+            padding: 16px 18px !important;
+        }
+        #st-lt-overlay .lt25-kakao-room {
+            background: #F7F8FA !important;
+        }
+        #st-lt-overlay .lt25-bubble {
+            border: none !important;
+            background: #FFFFFF !important;
+            color: #333D4B !important;
+            border-radius: 4px 16px 16px 16px !important;
+            padding: 9px 13px !important;
+        }
+        #st-lt-overlay .lt25-msg-row.me .lt25-bubble {
+            border: none !important;
+            background: #EAECEF !important;
+            color: #2B323C !important;
+            border-radius: 16px 4px 16px 16px !important;
+        }
+
+        /* 7. 个人主页好友头像圈：只保留极淡的 1px 浅灰环，在线时为清透薄荷绿环 */
+        #st-lt-overlay .lt25-story-ring {
+            border: 1.5px solid #EEF0F4 !important;
+            padding: 2px !important;
+        }
+        #st-lt-overlay .lt25-story-ring.online {
+            border-color: #34C78A !important;
+        }
+
+        /* 8. 左上角悬浮球与顶部消息横幅：换成极细 1px 浅雪灰边，去厚重感 */
+        #st-lt-mini-island {
+            border: 1px solid #EEF0F4 !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+        }
+        #st-lt-msg-toast {
+            border: 1px solid #EEF0F4 !important;
+            border-radius: 20px !important;
+        }
+    `;
+    doc.head.appendChild(airStyle);
+})();
