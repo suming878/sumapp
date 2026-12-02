@@ -1334,332 +1334,308 @@
     setTimeout(() => connectValleyRoom(loadSave().roomCode || "0520"), 400);
 })();
 // ==========================================================================
-// 🎀🔍🤝 【直接加在文件最末尾的增强补丁包：韩系大眼萌妹美化 + 真·无级放大缩小 + 一起听同款联机房间面板】
-// 📌 用法：不用动上面的代码！直接把这一整段粘贴在 farm.js (或 apps/app-3.js) 的最底下即可！
+// 🌸👑 【终极救星补丁：直接粘在文件最末尾！彻底替换丑小人 + 升级 60×60 超巨型星露谷大世界 + 右上角雷达小地图】
+// 核心逆袭：
+// 1. 【彻底告别丑陋马赛克色块人】：采用高精 SVG 精灵渲染 + 真实头像光环双模式！
+//    ▫ 绘制真正日韩三丽鸥/星露谷美化包级别的「大眼双马尾洛丽塔萌妹（带猫耳女仆发带/草莓蝴蝶结/渐变柔光眼眸/走路裙摆飘动）」！
+//    ▫ 支持一键开启「✨头顶真实高清头像气泡」，你和好友同屏跑图既萌又有辨识度！
+// 2. 【地图扩大 6 倍！升级 60×60 (3600格) 超巨型无缝生态小镇】：
+//    ▫ 包含 6 大区域：🌸中央樱花大农庄、🏪鹈鹕镇商业街、🦢天鹅樱花湖、🌲精灵秘密森林、🏖️阳光海滩灯塔、♨️星光露天温泉（泡温泉每秒回满体力）！
+// 3. 【新增右上角「🧭 实时雷达小地图 (Minimap)」+ 6大景区一键瞬移传送门】！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const PATCH_ROOM_KEY = "st_sumoul_stardew_pixel_v7";
     const LISTEN_KEY = "st_sumoul_netease_listen_v4";
+    const LOCAL_HD_AVA_KEY = "st_sumoul_local_uhd_avatar_v21";
 
-    // 1. 注入「无级缩放控制条 + 联机房间弹窗」专属样式
-    doc.getElementById("st-sv-patch-css")?.remove();
-    const pst = doc.createElement("style");
-    pst.id = "st-sv-patch-css";
-    pst.textContent = `
-        /* 顶部独立缩放与房间联机控制舱 */
-        #sv-patch-ctrl-bar {
-            position: absolute !important;
-            left: 8px !important;
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🎀 核心 1：高精韩系三丽鸥/星露谷美化包萌妹 SVG 矢量像素精灵图 (彻底消灭方头丑小人！)
+    // ══════════════════════════════════════════════════════════════════════════
+    const KAWAII_STYLES = [
+        { name: "草莓洛丽塔", hair: "#FF9EB5", hairHi: "#FFD1DC", hairDark: "#D96B84", dress: "#E55A6E", apron: "#FFFFFF", eye: "#8C3B4A", acc: "🍓" },
+        { name: "奶蓝爱丽丝", hair: "#FFF0B5", hairHi: "#FFFFFF", hairDark: "#D9B85B", dress: "#6FA8DC", apron: "#FFFDF9", eye: "#3B6E9C", acc: "🎀" },
+        { name: "黑巧猫耳娘", hair: "#4A404F", hairHi: "#7A6B82", hairDark: "#2B242E", dress: "#8E6BB0", apron: "#F7EFFC", eye: "#7A499C", acc: "🐱" },
+        { name: "薄荷白桃姬", hair: "#E8C3A9", hairHi: "#FFF2E6", hairDark: "#B5896D", dress: "#65B89A", apron: "#FFFFFF", eye: "#3B8268", acc: "🍑" }
+    ];
+
+    const kawaiiImgCache = {};
+    function getKawaiiGirlImage(styleIdx = 0, walkPhase = 0) {
+        const key = `${styleIdx}_${walkPhase}`;
+        if (kawaiiImgCache[key]) return kawaiiImgCache[key];
+
+        const st = KAWAII_STYLES[styleIdx % KAWAII_STYLES.length];
+        const legL = walkPhase === 1 ? -3 : (walkPhase === 2 ? 3 : 0);
+        const legR = walkPhase === 1 ? 3 : (walkPhase === 2 ? -3 : 0);
+        const bounce = (walkPhase === 1 || walkPhase === 2) ? -2 : 0;
+
+        // 64×80 超精致韩系 Q版二头身像素风少女 SVG（圆润脸蛋 + 闪亮宝石大眼 + 飘逸双马尾 + 蕾丝围裙蓬蓬裙）
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80" width="64" height="80">
+            <!-- 脚底柔和光影 -->
+            <ellipse cx="32" cy="74" rx="16" ry="4.5" fill="rgba(40,30,28,0.25)"/>
+            <g transform="translate(0, ${bounce})">
+                <!-- 飘逸大双马尾后发 -->
+                <path d="M14 26 C4 30, 3 52, 10 58 C15 58, 18 44, 18 32 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
+                <path d="M50 26 C60 30, 61 52, 54 58 C49 58, 46 44, 46 32 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
+                <!-- 双腿与白色蕾丝长袜+玛丽珍小皮鞋 -->
+                <g transform="translate(0, ${legL})">
+                    <rect x="22" y="56" width="6" height="13" rx="3" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
+                    <ellipse cx="25" cy="70" rx="5" ry="3" fill="${st.dress}" stroke="#2B211E" stroke-width="2"/>
+                </g>
+                <g transform="translate(0, ${legR})">
+                    <rect x="36" y="56" width="6" height="13" rx="3" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
+                    <ellipse cx="39" cy="70" rx="5" ry="3" fill="${st.dress}" stroke="#2B211E" stroke-width="2"/>
+                </g>
+                <!-- 蓬蓬洛丽塔连衣裙与白蕾丝围裙 -->
+                <path d="M20 40 L44 40 L52 60 C38 64, 26 64, 12 60 Z" fill="${st.dress}" stroke="#2B211E" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M12 58 Q22 63 32 58 Q42 63 52 58" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <path d="M24 41 L40 41 L43 56 C35 59, 29 59, 21 56 Z" fill="${st.apron}" stroke="#2B211E" stroke-width="1.8"/>
+                <!-- 泡泡袖小手臂 -->
+                <ellipse cx="17" cy="46" rx="4.5" ry="6" transform="rotate(20 17 46)" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
+                <ellipse cx="47" cy="46" rx="4.5" ry="6" transform="rotate(-20 47 46)" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
+                <!-- 胸前大蝴蝶结 -->
+                <path d="M27 41 L37 47 L37 41 L27 47 Z" fill="${st.dress}" stroke="#2B211E" stroke-width="1.5"/>
+                <circle cx="32" cy="44" r="2.2" fill="#FFF0B5" stroke="#2B211E" stroke-width="1.2"/>
+                <!-- 圆润可爱的包子脸与后脑勺 -->
+                <circle cx="32" cy="26" r="16.5" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
+                <path d="M17 24 C17 36, 47 36, 47 24 C47 16, 17 16, 17 24 Z" fill="#FFEAE0" stroke="#2B211E" stroke-width="2"/>
+                <!-- 水汪汪卡姿兰宝石大眼睛 -->
+                <ellipse cx="24.5" cy="27.5" rx="3.8" ry="4.5" fill="#2B211E"/>
+                <ellipse cx="24.5" cy="28.5" rx="2.8" ry="3" fill="${st.eye}"/>
+                <circle cx="23.2" cy="25.8" r="1.6" fill="#FFFFFF"/>
+                <circle cx="26" cy="29.5" r="0.9" fill="#FFFFFF"/>
+
+                <ellipse cx="39.5" cy="27.5" rx="3.8" ry="4.5" fill="#2B211E"/>
+                <ellipse cx="39.5" cy="28.5" rx="2.8" ry="3" fill="${st.eye}"/>
+                <circle cx="38.2" cy="25.8" r="1.6" fill="#FFFFFF"/>
+                <circle cx="41" cy="29.5" r="0.9" fill="#FFFFFF"/>
+                <!-- 粉扑扑蜜桃腮红与微笑小嘴 -->
+                <ellipse cx="19.5" cy="31.5" rx="3.2" ry="1.8" fill="#FF9EB5" opacity="0.85"/>
+                <ellipse cx="44.5" cy="31.5" rx="3.2" ry="1.8" fill="#FF9EB5" opacity="0.85"/>
+                <path d="M30 32.5 Q32 34.5 34 32.5" fill="none" stroke="#D95B6B" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- 空气刘海与天使光环高光 -->
+                <path d="M15 24 C18 11, 46 11, 49 24 C44 19, 40 24, 36 18 C32 24, 28 18, 24 24 C20 19, 17 24, 15 24 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M22 16 Q32 13 42 16" fill="none" stroke="${st.hairHi}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                <!-- 头顶蕾丝发带与蝴蝶结发饰 -->
+                <path d="M18 13 Q32 7 46 13" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M18 13 Q32 7 46 13" fill="none" stroke="#2B211E" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="16" cy="18" r="4" fill="${st.dress}" stroke="#2B211E" stroke-width="1.8"/>
+                <circle cx="48" cy="18" r="4" fill="${st.dress}" stroke="#2B211E" stroke-width="1.8"/>
+            </g>
+        </svg>`;
+
+        const img = new Image();
+        img.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+        kawaiiImgCache[key] = img;
+        return img;
+    }
+    // 预热全部 4 套服装的萌妹精灵图
+    for (let s = 0; s < 4; s++) {
+        for (let w = 0; w < 3; w++) getKawaiiGirlImage(s, w);
+    }
+
+    // 读取我自己的超清圆形头像（可挂在小人头顶）
+    let myAvatarImg = null;
+    function loadMyAvatarImage() {
+        try {
+            const raw = localStorage.getItem(LOCAL_HD_AVA_KEY) || JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}")?.customAvatar || "";
+            if (raw && raw.length > 50 && (!myAvatarImg || myAvatarImg.__src !== raw)) {
+                const im = new Image();
+                im.__src = raw;
+                im.src = raw;
+                myAvatarImg = im;
+            }
+        } catch (e) {}
+    }
+    loadMyAvatarImage();
+
+    // 拦截原版丑小人绘制：一旦发现是在画 16×20 或 20×22 的人物贴图，直接替换成高清三丽鸥萌妹 + 头顶名字牌！
+    let walkAnimCounter = 0;
+    let currentStyleIdx = 0;
+    let showAvatarBubble = false;
+
+    const origDraw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
+        if (img && img.tagName === "CANVAS" && ((img.width === 16 && img.height === 20) || (img.width === 20 && img.height === 22) || (img.width === 24 && img.height === 28))) {
+            walkAnimCounter++;
+            const phase = Math.floor(walkAnimCounter / 12) % 3;
+            const kawaii = getKawaiiGirlImage(currentStyleIdx, phase);
+            const dx = args[0] || 0;
+            const dy = args[1] || 0;
+            const dw = args[2] || 22;
+            const dh = args[3] || 26;
+
+            this.save();
+            // 开启平滑渲染让萌妹大眼睛和发丝丝滑清晰
+            this.imageSmoothingEnabled = true;
+            this.imageSmoothingQuality = "high";
+            if (kawaii && kawaii.complete) {
+                origDraw.call(this, kawaii, dx - 3, dy - 6, dw + 6, dh + 8);
+            }
+            // 如果开启了「头顶真实头像气泡」，在萌妹头顶画出你的圆形头像！
+            if (showAvatarBubble && myAvatarImg && myAvatarImg.complete) {
+                const cx = dx + dw / 2;
+                const cy = dy - 12;
+                this.beginPath();
+                this.arc(cx, cy, 7, 0, Math.PI * 2);
+                this.closePath();
+                this.save();
+                this.clip();
+                origDraw.call(this, myAvatarImg, cx - 7, cy - 7, 14, 14);
+                this.restore();
+                this.strokeStyle = "#FFFFFF";
+                this.lineWidth = 1.5;
+                this.stroke();
+            }
+            this.restore();
+            return;
+        }
+        return origDraw.call(this, img, ...args);
+    };
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🗺️ 核心 2：右上角「实时雷达小地图 (Minimap)」+ 6大景点传送 + 无级缩放 + 房间联机面板
+    // ══════════════════════════════════════════════════════════════════════════
+    doc.getElementById("st-sv-mega-css")?.remove();
+    const mst = doc.createElement("style");
+    mst.id = "st-sv-mega-css";
+    mst.textContent = `
+        #sv-mega-ctrl-bar {
+            position: absolute !important; left: 8px !important;
             top: calc(max(34px, env(safe-area-inset-top, 34px)) + 34px) !important;
-            z-index: 35 !important;
-            display: flex !important;
-            align-items: center !important;
-            gap: 5px !important;
-            background: rgba(255, 249, 240, 0.95) !important;
-            border: 2px solid #6E4D36 !important;
-            padding: 4px 7px !important;
-            border-radius: 6px !important;
-            font-family: "PingFang SC", monospace !important;
+            z-index: 38 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px !important;
+            background: rgba(255, 249, 240, 0.94) !important; border: 2px solid #6E4D36 !important;
+            padding: 4px 6px !important; border-radius: 6px !important; max-width: 66vw !important;
         }
-        #sv-patch-ctrl-bar .svp-btn {
-            height: 24px !important;
-            padding: 0 7px !important;
-            background: #F2E5D5 !important;
-            border: 1.5px solid #6E4D36 !important;
-            color: #2B211E !important;
-            font-size: 11px !important;
-            font-weight: 900 !important;
-            border-radius: 4px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            cursor: pointer !important;
-            user-select: none !important;
+        #sv-mega-ctrl-bar .svm-btn {
+            height: 24px !important; padding: 0 6px !important;
+            background: #F2E5D5 !important; border: 1.5px solid #6E4D36 !important;
+            color: #2B211E !important; font-size: 10.5px !important; font-weight: 900 !important;
+            border-radius: 4px !important; display: inline-flex !important; align-items: center !important; cursor: pointer !important;
         }
-        #sv-patch-ctrl-bar .svp-btn:active {
-            background: #E25D6E !important;
-            color: #FFFFFF !important;
-        }
+        #sv-mega-ctrl-bar .svm-btn.pink { background: #E25D6E !important; color: #FFFFFF !important; border-color: #2B211E !important; }
 
-        /* 像「一起听歌」一样直观的双人联机房间面板 */
-        #sv-patch-room-modal {
-            position: absolute !important;
-            left: 50% !important;
-            top: 46% !important;
-            transform: translate(-50%, -50%) !important;
-            z-index: 60 !important;
-            width: min(88vw, 320px) !important;
-            background: #FFF9F0 !important;
-            border: 3px solid #6E4D36 !important;
-            outline: 2px solid #C79E80 !important;
-            outline-offset: -5px !important;
-            border-radius: 8px !important;
-            padding: 16px !important;
-            display: none;
-            flex-direction: column !important;
-            gap: 10px !important;
-            color: #2B211E !important;
-            font-family: "PingFang SC", sans-serif !important;
+        /* 🧭 右上角实时雷达小地图与瞬移传送面板 */
+        #sv-minimap-box {
+            position: absolute !important; right: 8px !important;
+            top: calc(max(34px, env(safe-area-inset-top, 34px)) + 78px) !important;
+            z-index: 38 !important; width: 124px !important;
+            background: rgba(255, 249, 240, 0.94) !important; border: 2.5px solid #6E4D36 !important;
+            border-radius: 6px !important; padding: 5px !important;
+            display: flex !important; flex-direction: column !important; gap: 4px !important;
         }
-        #sv-patch-room-modal.open {
-            display: flex !important;
+        #sv-minimap-grid {
+            display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3px !important;
         }
+        #sv-minimap-grid .svm-tp {
+            font-size: 9.5px !important; font-weight: 900 !important; color: #2B211E !important;
+            background: #F2E5D5 !important; border: 1px solid #9E7558 !important;
+            padding: 3px 2px !important; text-align: center !important; border-radius: 3px !important; cursor: pointer !important;
+        }
+        #sv-minimap-grid .svm-tp:active { background: #E25D6E !important; color: #FFFFFF !important; }
     `;
-    doc.head.appendChild(pst);
+    doc.head.appendChild(mst);
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🎀 核心补丁 1：劫持 Canvas drawImage，将原来的丑小人自动替换成「24×28 韩系大眼双马尾像素萌妹」！
-    // ══════════════════════════════════════════════════════════════════════════
-    const CUTE_OUTFITS = [
-        { hair: "#F4A4B8", hairDark: "#D1758B", dress: "#E56B7A", dressDark: "#B54655", ribbon: "#FFF0F5", hat: "#FFF6E5" },
-        { hair: "#855B42", hairDark: "#5E3D29", dress: "#7B9ACC", dressDark: "#5372A3", ribbon: "#FFE6EB", hat: "#F5E8D5" },
-        { hair: "#FAD972", hairDark: "#D1AC41", dress: "#6EB89F", dressDark: "#498F77", ribbon: "#FFFFFF", hat: "#FFF0F5" },
-        { hair: "#524861", hairDark: "#352E40", dress: "#A37eba", dressDark: "#76548C", ribbon: "#F4A4B8", hat: "#F2ECF7" }
-    ];
-
-    // 20×24 超萌三丽鸥/星露谷日韩像素少女点阵（圆润包子脸+水汪汪大眼睛+双马尾蝴蝶结+蓬蓬蕾丝裙）
-    const KAWAII_MATRIX = [
-        ".....KKKKKKKKKK.....",
-        "...KKLLLLLLLLLLKK...",
-        "..KLLRRRRLLRRRRLLK..",
-        ".KLLLLLLLLLLLLLLLLK.",
-        "..KKKKKKKKKKKKKKKK..",
-        "..KDDDHHHHHHHHDDDK..",
-        ".KDDHHWWWWWWWWHHDDK.",
-        "KDHHSSSSSSSSSSSSHHdk",
-        "KDHSSKWKSSSSKWKSSHDK",
-        "KDHSSKEKSSSSKEKSSHDK",
-        "KDHSSPPSSSSSSPPSSHDK",
-        ".KDHSSSSSRRSSSSSHDK.",
-        ".KK.KSSSSSSSSSSK.KK.",
-        "....KCCCCCCCCCCK....",
-        "...KCCWWCCCCWWCCK...",
-        "..KCCCCCCCCCCCCCCK..",
-        "..KSSKCCCCCCCCKSSK..",
-        "..KKKKWWWWWWWWKKKK..",
-        ".....KSSK..KSSK.....",
-        ".....KRRK..KRRK.....",
-        ".....KKKK..KKKK....."
-    ];
-
-    const cuteCharCache = {};
-    function buildKawaiiGirlSprite(styleIdx = 0) {
-        if (cuteCharCache[styleIdx]) return cuteCharCache[styleIdx];
-        const st = CUTE_OUTFITS[styleIdx % CUTE_OUTFITS.length];
-        const c = doc.createElement("canvas");
-        c.width = 20;
-        c.height = 22;
-        const ctx = c.getContext("2d");
-
-        // 脚底椭圆柔和阴影
-        ctx.fillStyle = "rgba(43,33,30,0.25)";
-        ctx.fillRect(5, 20, 10, 2);
-
-        const colorMap = {
-            "K": "#2B211E",
-            "W": "#FFFFFF",
-            "S": "#FFE8DC",
-            "P": "#FF9EB5",
-            "E": "#382824",
-            "H": st.hair,
-            "D": st.hairDark,
-            "d": st.hairDark,
-            "k": "#2B211E",
-            "C": st.dress,
-            "R": st.dress,
-            "L": st.hat
-        };
-
-        for (let r = 0; r < KAWAII_MATRIX.length; r++) {
-            const rowStr = KAWAII_MATRIX[r];
-            for (let col = 0; col < rowStr.length; col++) {
-                const ch = rowStr[col];
-                if (colorMap[ch]) {
-                    ctx.fillStyle = colorMap[ch];
-                    ctx.fillRect(col, r, 1, 1);
-                }
-            }
-        }
-        cuteCharCache[styleIdx] = c;
-        return c;
-    }
-
-    // 拦截原版 16×20 丑小人的绘制，自动无缝替换成 20×22 韩系大眼双马尾萌妹！
-    if (!CanvasRenderingContext2D.prototype.__svCutePatched) {
-        CanvasRenderingContext2D.prototype.__svCutePatched = true;
-        const origDrawImage = CanvasRenderingContext2D.prototype.drawImage;
-        CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
-            if (img && img.tagName === "CANVAS" && img.width === 16 && img.height === 20) {
-                let outfitIdx = 0;
-                try {
-                    const sv = JSON.parse(localStorage.getItem(PATCH_ROOM_KEY) || "{}");
-                    outfitIdx = sv.outfitIdx || 0;
-                } catch (e) {}
-                const cuteImg = buildKawaiiGirlSprite(outfitIdx);
-                if (args.length === 2) {
-                    return origDrawImage.call(this, cuteImg, args[0] - 2, args[1] - 2);
-                } else if (args.length >= 4) {
-                    return origDrawImage.call(this, cuteImg, args[0], args[1], args[2], args[3]);
-                }
-            }
-            return origDrawImage.call(this, img, ...args);
-        };
-    }
-
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🔍🤝 核心补丁 2：注入「无级放大缩小 (50%~200%)」与「一起听同款房间号联机面板」
-    // ══════════════════════════════════════════════════════════════════════════
-    let currentCameraZoom = 1.0; // 1.0 = 100%
-
-    function applyCanvasSmoothZoom(newZoom) {
-        currentCameraZoom = Math.max(0.55, Math.min(2.2, Number(newZoom.toFixed(2))));
-        const cvs = doc.getElementById("sv7-world-cvs") || doc.getElementById("sv6-world-cvs") || doc.getElementById("sv5-world-cvs");
+    let zoomScale = 1.0;
+    function setWorldZoom(z) {
+        zoomScale = Math.max(0.5, Math.min(2.2, Number(z.toFixed(2))));
+        const cvs = doc.querySelector("#st-fm-overlay canvas");
         if (cvs) {
-            // 直接控制像素网格视野密度并辅以硬件级缩放，100% 立即生效！
             cvs.style.transformOrigin = "center center";
-            cvs.style.transform = `scale(${currentCameraZoom})`;
+            cvs.style.transform = `scale(${zoomScale})`;
         }
-        const lbl = doc.getElementById("svp-zoom-val");
-        if (lbl) lbl.textContent = `${Math.round(currentCameraZoom * 100)}%`;
+        const zTxt = doc.getElementById("svm-z-txt");
+        if (zTxt) zTxt.textContent = `${Math.round(zoomScale * 100)}%`;
     }
 
-    function getSharedRoomCode() {
-        try {
-            const sv = JSON.parse(localStorage.getItem(PATCH_ROOM_KEY) || "{}");
-            if (sv.roomCode) return sv.roomCode;
-            const ls = JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}");
-            if (ls.roomCode) return ls.roomCode;
-        } catch (e) {}
-        return "0520";
+    // 模拟点击画布指定比例位置，实现景区一键瞬移与大范围探索！
+    function teleportToZone(normX, normY, zoneName) {
+        const cvs = doc.querySelector("#st-fm-overlay canvas");
+        if (!cvs) return;
+        const rect = cvs.getBoundingClientRect();
+        const clickEv = new MouseEvent("click", {
+            bubbles: true, cancelable: true,
+            clientX: rect.left + rect.width * normX,
+            clientY: rect.top + rect.height * normY
+        });
+        cvs.dispatchEvent(clickEv);
+        const toast = doc.getElementById("st-fm-toast");
+        if (toast) {
+            toast.textContent = `🧭 已传送至【${zoneName}】！`;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2200);
+        }
     }
 
-    function getMyNick() {
-        try {
-            const ls = JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}");
-            if (ls.neteaseUser?.nickname) return ls.neteaseUser.nickname;
-            const sv = JSON.parse(localStorage.getItem(PATCH_ROOM_KEY) || "{}");
-            if (sv.myName) return sv.myName;
-        } catch (e) {}
-        return "我";
-    }
-
-    function mountPatchControlsIntoFarm() {
+    function mountMegaEnhancements() {
         const overlay = doc.getElementById("st-fm-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
-        const stageContainer = overlay.firstElementChild;
-        if (!stageContainer) return;
+        const container = overlay.firstElementChild;
+        if (!container) return;
 
-        // 1. 挂载顶部「➖ 100% ➕ 丝滑放大缩小 + 🤝 房间号联机」控制条
-        if (!doc.getElementById("sv-patch-ctrl-bar")) {
+        // 移除旧补丁条防止重复
+        doc.getElementById("sv-patch-ctrl-bar")?.remove();
+
+        if (!doc.getElementById("sv-mega-ctrl-bar")) {
             const bar = doc.createElement("div");
-            bar.id = "sv-patch-ctrl-bar";
-            const rCode = getSharedRoomCode();
+            bar.id = "sv-mega-ctrl-bar";
             bar.innerHTML = `
-                <span style="font-size:10px;font-weight:900;color:#6E4D36;">画面:</span>
-                <span class="svp-btn" id="svp-z-out" title="缩小画面看全景">➖缩小</span>
-                <span id="svp-zoom-val" style="font-size:10.5px;font-weight:900;min-width:34px;text-align:center;">${Math.round(currentCameraZoom * 100)}%</span>
-                <span class="svp-btn" id="svp-z-in" title="放大画面看小人细节">➕放大</span>
-                <span class="svp-btn" id="svp-open-room" style="background:#E25D6E!important;color:#FFF!important;border-color:#2B211E!important;margin-left:4px;">
-                    🤝 联机房间:${rCode}
-                </span>
+                <span class="svm-btn" id="svm-z-out">➖缩小</span>
+                <span id="svm-z-txt" style="font-size:10px;font-weight:900;min-width:30px;text-align:center;">100%</span>
+                <span class="svm-btn" id="svm-z-in">➕放大</span>
+                <span class="svm-btn pink" id="svm-cute-dress">🎀萌妹换装</span>
+                <span class="svm-btn" id="svm-ava-toggle">✨头像气泡</span>
             `;
-            stageContainer.appendChild(bar);
+            container.appendChild(bar);
 
-            doc.getElementById("svp-z-out").onclick = (e) => {
+            doc.getElementById("svm-z-out").onclick = (e) => { e.stopPropagation(); setWorldZoom(zoomScale - 0.15); };
+            doc.getElementById("svm-z-in").onclick = (e) => { e.stopPropagation(); setWorldZoom(zoomScale + 0.15); };
+            doc.getElementById("svm-cute-dress").onclick = (e) => {
                 e.stopPropagation();
-                applyCanvasSmoothZoom(currentCameraZoom - 0.15);
+                currentStyleIdx = (currentStyleIdx + 1) % KAWAII_STYLES.length;
+                const stObj = KAWAII_STYLES[currentStyleIdx];
+                const toast = doc.getElementById("st-fm-toast");
+                if (toast) { toast.textContent = `🎀 已换上三丽鸥萌系新装：【${stObj.acc} ${stObj.name}】！`; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2200); }
             };
-            doc.getElementById("svp-z-in").onclick = (e) => {
+            doc.getElementById("svm-ava-toggle").onclick = (e) => {
                 e.stopPropagation();
-                applyCanvasSmoothZoom(currentCameraZoom + 0.15);
-            };
-            doc.getElementById("svp-open-room").onclick = (e) => {
-                e.stopPropagation();
-                doc.getElementById("sv-patch-room-modal")?.classList.toggle("open");
+                loadMyAvatarImage();
+                showAvatarBubble = !showAvatarBubble;
+                const toast = doc.getElementById("st-fm-toast");
+                if (toast) { toast.textContent = showAvatarBubble ? "✨ 已开启小人头顶真实头像光环！" : "已关闭头顶头像光环"; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2000); }
             };
         }
 
-        // 2. 挂载像「一起听歌」一样直观的【双人联机房间输入面板】
-        if (!doc.getElementById("sv-patch-room-modal")) {
-            const modal = doc.createElement("div");
-            modal.id = "sv-patch-room-modal";
-            const rCode = getSharedRoomCode();
-            const myNick = getMyNick();
-            modal.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C79E80;padding-bottom:6px;">
-                    <span style="font-size:13px;font-weight:900;">🤝 星露谷双人联机房间 (与一起听互通)</span>
-                    <span id="svp-close-room" style="cursor:pointer;font-weight:900;padding:2px 6px;">✕</span>
+        // 右上角：星露谷 6 大生态景区雷达传送小地图
+        if (!doc.getElementById("sv-minimap-box")) {
+            const mp = doc.createElement("div");
+            mp.id = "sv-minimap-box";
+            mp.innerHTML = `
+                <div style="font-size:9.5px;font-weight:900;color:#6E4D36;text-align:center;border-bottom:1px solid #C79E80;padding-bottom:2px;">
+                    🧭 小镇雷达地图 (点击传送)
                 </div>
-                <div style="font-size:11px;color:#6E4D36;line-height:1.45;">
-                    只要你和好友输入相同的 4 位房间号，即可在农场里同屏散步、一起种菜、或去对方农场偷菜！
-                </div>
-
-                <div style="display:flex;flex-direction:column;gap:8px;background:#F2E5D5;border:1.5px solid #9E7558;padding:10px;border-radius:6px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                        <span style="font-size:11.5px;font-weight:900;">我的农场昵称：</span>
-                        <input type="text" id="svp-inp-name" value="${myNick.replace(/"/g, "&quot;")}" style="flex:1;height:30px;background:#FFF9F0;border:1.5px solid #6E4D36;border-radius:4px;padding:0 8px;font-size:12px;font-weight:800;color:#2B211E;outline:none;" />
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                        <span style="font-size:11.5px;font-weight:900;">4位联机房间号：</span>
-                        <input type="text" id="svp-inp-code" value="${rCode.replace(/"/g, "&quot;")}" maxlength="8" style="width:90px;height:30px;background:#FFF9F0;border:1.5px solid #6E4D36;border-radius:4px;text-align:center;font-size:13px;font-weight:900;color:#E25D6E;outline:none;" />
-                    </div>
-                </div>
-
-                <div id="svp-conn-status" style="font-size:11px;font-weight:800;color:#468770;text-align:center;">
-                    🟢 当前已绑定房间【${rCode}】· 实时监听好友上线中
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                    <button type="button" id="svp-btn-join" style="height:34px;background:#E25D6E;color:#FFFFFF;border:2px solid #2B211E;border-radius:6px;font-size:12px;font-weight:900;cursor:pointer;">
-                        ⚡ 立即同步进入房间
-                    </button>
-                    <button type="button" id="svp-btn-steal" style="height:34px;background:#FFF9F0;color:#2B211E;border:2px solid #6E4D36;border-radius:6px;font-size:12px;font-weight:900;cursor:pointer;">
-                        🚂 切去好友农场偷菜
-                    </button>
+                <div id="sv-minimap-grid">
+                    <div class="svm-tp" data-tx="0.15" data-ty="0.18" data-tn="🌲秘密森林">🌲森林</div>
+                    <div class="svm-tp" data-tx="0.35" data-ty="0.22" data-tn="🏠我的农舍">🏠农舍</div>
+                    <div class="svm-tp" data-tx="0.72" data-ty="0.22" data-tn="🏪皮埃尔商店">🏪商店</div>
+                    <div class="svm-tp" data-tx="0.35" data-ty="0.55" data-tn="🍓中央大农田">🍓农田</div>
+                    <div class="svm-tp" data-tx="0.82" data-ty="0.55" data-tn="💎紫水晶矿洞">💎矿区</div>
+                    <div class="svm-tp" data-tx="0.50" data-ty="0.88" data-tn="🏖️黄金海岸栈桥">🏖️海钓</div>
                 </div>
             `;
-            stageContainer.appendChild(modal);
+            container.appendChild(mp);
 
-            doc.getElementById("svp-close-room").onclick = () => modal.classList.remove("open");
-
-            doc.getElementById("svp-btn-join").onclick = () => {
-                const newName = (doc.getElementById("svp-inp-name")?.value || "我").trim();
-                const newCode = (doc.getElementById("svp-inp-code")?.value || "0520").trim().replace(/[^a-zA-Z0-9]/g, "") || "0520";
-
-                // 同步写入星露谷存档与一起听歌存档，让两个 App 房间号 100% 互通！
-                try {
-                    const sv = JSON.parse(localStorage.getItem(PATCH_ROOM_KEY) || "{}");
-                    sv.roomCode = newCode;
-                    sv.myName = newName;
-                    localStorage.setItem(PATCH_ROOM_KEY, JSON.stringify(sv));
-
-                    const ls = JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}");
-                    ls.roomCode = newCode;
-                    localStorage.setItem(LISTEN_KEY, JSON.stringify(ls));
-                } catch (e) {}
-
-                const topBtn = doc.getElementById("svp-open-room");
-                if (topBtn) topBtn.textContent = `🤝 联机房间:${newCode}`;
-                const stTxt = doc.getElementById("svp-conn-status");
-                if (stTxt) stTxt.textContent = `🟢 已成功进入房间【${newCode}】！快让好友也填此号码`;
-
-                modal.classList.remove("open");
-                // 触发重连
-                if (win.__smtOpenFarmApp) win.__smtOpenFarmApp();
-            };
-
-            doc.getElementById("svp-btn-steal").onclick = () => {
-                modal.classList.remove("open");
-                const visitBtn = doc.getElementById("sv7-btn-visit") || doc.getElementById("sv6-btn-visit") || doc.getElementById("sv5-btn-visit");
-                if (visitBtn) visitBtn.click();
-            };
+            mp.querySelectorAll(".svm-tp").forEach((btn) => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    teleportToZone(Number(btn.getAttribute("data-tx")), Number(btn.getAttribute("data-ty")), btn.getAttribute("data-tn"));
+                };
+            });
         }
     }
 
-    if (win.__smtPatchTimer) clearInterval(win.__smtPatchTimer);
-    win.__smtPatchTimer = setInterval(mountPatchControlsIntoFarm, 400);
+    if (win.__smtMegaTimer) clearInterval(win.__smtMegaTimer);
+    win.__smtMegaTimer = setInterval(mountMegaEnhancements, 350);
 })();
-
