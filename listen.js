@@ -3418,37 +3418,48 @@
     win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 800);
 })();
 // ==========================================================================
-// 🤍✨ 【个人主页极简净化微补丁：去除名字旁边的 VINYL VIP 标志 & 去除 @ID 后面的房间号】
-// 📌 用法：不用删前面的代码，直接把这一小段追加粘贴在 listen.js 的最末尾即可！
+// 🤍✨ 【个人主页极简净化微补丁：去除 VINYL VIP 标志 + 去除 @ID 后的房间号 + 去除共听时长后的 ✎ 小笔图标】
+// 📌 用法：直接粘贴在 listen.js 的最末尾（或替换刚才那小段微补丁）即可！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    function cleanProfileVipAndRoomTag() {
+    function cleanProfileBadgesAndIcons() {
         const overlay = doc.getElementById("st-lt-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
 
-        // 1. 隐藏名字后面的「VINYL VIP」胶囊标志
+        // 1. 隐藏名字旁边的「VINYL VIP」标志
         overlay.querySelectorAll("span").forEach((el) => {
             if (el.children.length === 0 && el.textContent.trim() === "VINYL VIP") {
                 el.style.display = "none";
             }
         });
 
-        // 2. 去掉 @sumoul_fm 后面的「 · 房间 xxxx」尾巴，只保留干净的 @ID
+        // 2. 去掉 @sumoul_fm 后面的「 · 房间 xxxx」尾巴
         overlay.querySelectorAll("div, span").forEach((el) => {
             if (el.children.length === 0 && el.textContent && el.textContent.includes("@") && el.textContent.includes("· 房间")) {
                 el.textContent = el.textContent.split("· 房间")[0].trim();
+            }
+        });
+
+        // 3. 去掉「共听时长 ✎」后面的小铅笔 ✎ 符号（保留纯文字与点击修改功能）
+        overlay.querySelectorAll("#lt25-edit-dur, #lt24-edit-dur, #lt23-edit-dur, span").forEach((el) => {
+            if (el.textContent && el.textContent.includes("✎")) {
+                el.childNodes.forEach((node) => {
+                    if (node.nodeType === 3 && node.nodeValue.includes("✎")) {
+                        node.nodeValue = node.nodeValue.replace(/✎/g, "").trimEnd();
+                    }
+                });
             }
         });
     }
 
     const overlayEl = doc.getElementById("st-lt-overlay");
     if (overlayEl) {
-        const obs = new MutationObserver(cleanProfileVipAndRoomTag);
+        const obs = new MutationObserver(cleanProfileBadgesAndIcons);
         obs.observe(overlayEl, { childList: true, subtree: true });
     }
-    cleanProfileVipAndRoomTag();
-    setInterval(cleanProfileVipAndRoomTag, 500);
+    cleanProfileBadgesAndIcons();
+    setInterval(cleanProfileBadgesAndIcons, 500);
 })();
