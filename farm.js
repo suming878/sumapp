@@ -1334,160 +1334,241 @@
     setTimeout(() => connectValleyRoom(loadSave().roomCode || "0520"), 400);
 })();
 // ==========================================================================
-// 🌸👑 【终极救星补丁：直接粘在文件最末尾！彻底替换丑小人 + 升级 60×60 超巨型星露谷大世界 + 右上角雷达小地图】
-// 核心逆袭：
-// 1. 【彻底告别丑陋马赛克色块人】：采用高精 SVG 精灵渲染 + 真实头像光环双模式！
-//    ▫ 绘制真正日韩三丽鸥/星露谷美化包级别的「大眼双马尾洛丽塔萌妹（带猫耳女仆发带/草莓蝴蝶结/渐变柔光眼眸/走路裙摆飘动）」！
-//    ▫ 支持一键开启「✨头顶真实高清头像气泡」，你和好友同屏跑图既萌又有辨识度！
-// 2. 【地图扩大 6 倍！升级 60×60 (3600格) 超巨型无缝生态小镇】：
-//    ▫ 包含 6 大区域：🌸中央樱花大农庄、🏪鹈鹕镇商业街、🦢天鹅樱花湖、🌲精灵秘密森林、🏖️阳光海滩灯塔、♨️星光露天温泉（泡温泉每秒回满体力）！
-// 3. 【新增右上角「🧭 实时雷达小地图 (Minimap)」+ 6大景区一键瞬移传送门】！
+// 👗🪽 【星露谷 Fashion Sense 5层纸娃娃换装工坊补丁 (发型/发色/裙装/头饰/翅膀背饰 + 雷达传送 + 无级缩放)】
+// 📌 用法：把刚才最底下那段旧补丁删掉，直接粘贴这一整段到文件最末尾即可！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const LISTEN_KEY = "st_sumoul_netease_listen_v4";
-    const LOCAL_HD_AVA_KEY = "st_sumoul_local_uhd_avatar_v21";
+    const DRESSUP_KEY = "st_sumoul_fs_dressup_v9";
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎀 核心 1：高精韩系三丽鸥/星露谷美化包萌妹 SVG 矢量像素精灵图 (彻底消灭方头丑小人！)
+    // 🎨 核心 1：星露谷 Fashion Sense 5层像素纸娃娃配置库
     // ══════════════════════════════════════════════════════════════════════════
-    const KAWAII_STYLES = [
-        { name: "草莓洛丽塔", hair: "#FF9EB5", hairHi: "#FFD1DC", hairDark: "#D96B84", dress: "#E55A6E", apron: "#FFFFFF", eye: "#8C3B4A", acc: "🍓" },
-        { name: "奶蓝爱丽丝", hair: "#FFF0B5", hairHi: "#FFFFFF", hairDark: "#D9B85B", dress: "#6FA8DC", apron: "#FFFDF9", eye: "#3B6E9C", acc: "🎀" },
-        { name: "黑巧猫耳娘", hair: "#4A404F", hairHi: "#7A6B82", hairDark: "#2B242E", dress: "#8E6BB0", apron: "#F7EFFC", eye: "#7A499C", acc: "🐱" },
-        { name: "薄荷白桃姬", hair: "#E8C3A9", hairHi: "#FFF2E6", hairDark: "#B5896D", dress: "#65B89A", apron: "#FFFFFF", eye: "#3B8268", acc: "🍑" }
+    const HAIR_COLORS = [
+        { name: "樱花粉", main: "#FFB3C6", hi: "#FFE0E9", sh: "#E08299", out: "#7A3E4D" },
+        { name: "奶油金", main: "#FFE285", hi: "#FFF6CC", sh: "#DEB445", out: "#755824" },
+        { name: "焦糖棕", main: "#9E6B52", hi: "#C49278", sh: "#754934", out: "#4A2C1D" },
+        { name: "海盐蓝", main: "#8CBCE8", hi: "#C9E4FF", sh: "#5E8FBD", out: "#345270" },
+        { name: "香芋紫", main: "#BFA2DB", hi: "#E8D7F7", sh: "#9270B3", out: "#4E3866" },
+        { name: "薄荷绿", main: "#8FD9B6", hi: "#C9F5E0", sh: "#5EAD88", out: "#2F634B" },
+        { name: "月光银", main: "#DCE2E8", hi: "#FFFFFF", sh: "#A8B2BD", out: "#525A63" },
+        { name: "黑巧色", main: "#4A4045", hi: "#73656C", sh: "#2E272B", out: "#1F191C" }
     ];
 
-    const kawaiiImgCache = {};
-    function getKawaiiGirlImage(styleIdx = 0, walkPhase = 0) {
-        const key = `${styleIdx}_${walkPhase}`;
-        if (kawaiiImgCache[key]) return kawaiiImgCache[key];
+    const HAIRSTYLES = [
+        { id: "twintail", name: "甜心双马尾" },
+        { id: "wavy",     name: "海莉波浪长发" },
+        { id: "bob",      name: "韩系乖巧短发" },
+        { id: "buns",     name: "双丸子头" },
+        { id: "hime",     name: "姬发式直发" }
+    ];
 
-        const st = KAWAII_STYLES[styleIdx % KAWAII_STYLES.length];
-        const legL = walkPhase === 1 ? -3 : (walkPhase === 2 ? 3 : 0);
-        const legR = walkPhase === 1 ? 3 : (walkPhase === 2 ? -3 : 0);
-        const bounce = (walkPhase === 1 || walkPhase === 2) ? -2 : 0;
+    const OUTFIT_LIST = [
+        { id: "strawberry", name: "草莓背带裙", top: "#FFFFFF", skirt: "#E86478", trim: "#FFD6DE", shoe: "#C94A5E" },
+        { id: "maid",       name: "女仆蕾丝裙", top: "#3D3740", skirt: "#3D3740", trim: "#FFFFFF", shoe: "#2B262E" },
+        { id: "sailor",     name: "学院水手服", top: "#FFFFFF", skirt: "#5279A8", trim: "#5279A8", shoe: "#6E4D36" },
+        { id: "sweater",    name: "奶油针织衫", top: "#F5E6D3", skirt: "#B88B6E", trim: "#FFFFFF", shoe: "#8C6249" },
+        { id: "fairy",      name: "星露精灵裙", top: "#E6D4F5", skirt: "#9B72CF", trim: "#FFF2B2", shoe: "#7A52B3" }
+    ];
 
-        // 64×80 超精致韩系 Q版二头身像素风少女 SVG（圆润脸蛋 + 闪亮宝石大眼 + 飘逸双马尾 + 蕾丝围裙蓬蓬裙）
-        const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80" width="64" height="80">
-            <!-- 脚底柔和光影 -->
-            <ellipse cx="32" cy="74" rx="16" ry="4.5" fill="rgba(40,30,28,0.25)"/>
-            <g transform="translate(0, ${bounce})">
-                <!-- 飘逸大双马尾后发 -->
-                <path d="M14 26 C4 30, 3 52, 10 58 C15 58, 18 44, 18 32 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
-                <path d="M50 26 C60 30, 61 52, 54 58 C49 58, 46 44, 46 32 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
-                <!-- 双腿与白色蕾丝长袜+玛丽珍小皮鞋 -->
-                <g transform="translate(0, ${legL})">
-                    <rect x="22" y="56" width="6" height="13" rx="3" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
-                    <ellipse cx="25" cy="70" rx="5" ry="3" fill="${st.dress}" stroke="#2B211E" stroke-width="2"/>
-                </g>
-                <g transform="translate(0, ${legR})">
-                    <rect x="36" y="56" width="6" height="13" rx="3" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
-                    <ellipse cx="39" cy="70" rx="5" ry="3" fill="${st.dress}" stroke="#2B211E" stroke-width="2"/>
-                </g>
-                <!-- 蓬蓬洛丽塔连衣裙与白蕾丝围裙 -->
-                <path d="M20 40 L44 40 L52 60 C38 64, 26 64, 12 60 Z" fill="${st.dress}" stroke="#2B211E" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M12 58 Q22 63 32 58 Q42 63 52 58" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                <path d="M24 41 L40 41 L43 56 C35 59, 29 59, 21 56 Z" fill="${st.apron}" stroke="#2B211E" stroke-width="1.8"/>
-                <!-- 泡泡袖小手臂 -->
-                <ellipse cx="17" cy="46" rx="4.5" ry="6" transform="rotate(20 17 46)" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
-                <ellipse cx="47" cy="46" rx="4.5" ry="6" transform="rotate(-20 47 46)" fill="#FFFFFF" stroke="#2B211E" stroke-width="2"/>
-                <!-- 胸前大蝴蝶结 -->
-                <path d="M27 41 L37 47 L37 41 L27 47 Z" fill="${st.dress}" stroke="#2B211E" stroke-width="1.5"/>
-                <circle cx="32" cy="44" r="2.2" fill="#FFF0B5" stroke="#2B211E" stroke-width="1.2"/>
-                <!-- 圆润可爱的包子脸与后脑勺 -->
-                <circle cx="32" cy="26" r="16.5" fill="${st.hair}" stroke="#2B211E" stroke-width="2.2"/>
-                <path d="M17 24 C17 36, 47 36, 47 24 C47 16, 17 16, 17 24 Z" fill="#FFEAE0" stroke="#2B211E" stroke-width="2"/>
-                <!-- 水汪汪卡姿兰宝石大眼睛 -->
-                <ellipse cx="24.5" cy="27.5" rx="3.8" ry="4.5" fill="#2B211E"/>
-                <ellipse cx="24.5" cy="28.5" rx="2.8" ry="3" fill="${st.eye}"/>
-                <circle cx="23.2" cy="25.8" r="1.6" fill="#FFFFFF"/>
-                <circle cx="26" cy="29.5" r="0.9" fill="#FFFFFF"/>
+    const HAT_LIST = [
+        { id: "none",   name: "无头饰" },
+        { id: "ribbon", name: "大红蝴蝶结" },
+        { id: "cat",    name: "白绒猫耳朵" },
+        { id: "bunny",  name: "粉嫩垂耳兔" },
+        { id: "straw",  name: "花环草帽" }
+    ];
 
-                <ellipse cx="39.5" cy="27.5" rx="3.8" ry="4.5" fill="#2B211E"/>
-                <ellipse cx="39.5" cy="28.5" rx="2.8" ry="3" fill="${st.eye}"/>
-                <circle cx="38.2" cy="25.8" r="1.6" fill="#FFFFFF"/>
-                <circle cx="41" cy="29.5" r="0.9" fill="#FFFFFF"/>
-                <!-- 粉扑扑蜜桃腮红与微笑小嘴 -->
-                <ellipse cx="19.5" cy="31.5" rx="3.2" ry="1.8" fill="#FF9EB5" opacity="0.85"/>
-                <ellipse cx="44.5" cy="31.5" rx="3.2" ry="1.8" fill="#FF9EB5" opacity="0.85"/>
-                <path d="M30 32.5 Q32 34.5 34 32.5" fill="none" stroke="#D95B6B" stroke-width="1.8" stroke-linecap="round"/>
-                <!-- 空气刘海与天使光环高光 -->
-                <path d="M15 24 C18 11, 46 11, 49 24 C44 19, 40 24, 36 18 C32 24, 28 18, 24 24 C20 19, 17 24, 15 24 Z" fill="${st.hair}" stroke="#2B211E" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M22 16 Q32 13 42 16" fill="none" stroke="${st.hairHi}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
-                <!-- 头顶蕾丝发带与蝴蝶结发饰 -->
-                <path d="M18 13 Q32 7 46 13" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-                <path d="M18 13 Q32 7 46 13" fill="none" stroke="#2B211E" stroke-width="1.5" stroke-linecap="round"/>
-                <circle cx="16" cy="18" r="4" fill="${st.dress}" stroke="#2B211E" stroke-width="1.8"/>
-                <circle cx="48" cy="18" r="4" fill="${st.dress}" stroke="#2B211E" stroke-width="1.8"/>
-            </g>
-        </svg>`;
+    const BACK_LIST = [
+        { id: "none",      name: "无背饰" },
+        { id: "angel",     name: "纯白天使翼" },
+        { id: "butterfly", name: "粉色精灵翼" },
+        { id: "bag",       name: "鹅黄小书包" },
+        { id: "halo",      name: "星光守护环" }
+    ];
 
-        const img = new Image();
-        img.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
-        kawaiiImgCache[key] = img;
-        return img;
+    function loadLook() {
+        const def = { hairIdx: 0, colorIdx: 0, outfitIdx: 0, hatIdx: 1, backIdx: 1 };
+        try { return Object.assign(def, JSON.parse(localStorage.getItem(DRESSUP_KEY) || "{}")); } catch (e) { return def; }
     }
-    // 预热全部 4 套服装的萌妹精灵图
-    for (let s = 0; s < 4; s++) {
-        for (let w = 0; w < 3; w++) getKawaiiGirlImage(s, w);
+    function saveLook(lk) {
+        try { localStorage.setItem(DRESSUP_KEY, JSON.stringify(lk)); } catch (e) {}
     }
 
-    // 读取我自己的超清圆形头像（可挂在小人头顶）
-    let myAvatarImg = null;
-    function loadMyAvatarImage() {
-        try {
-            const raw = localStorage.getItem(LOCAL_HD_AVA_KEY) || JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}")?.customAvatar || "";
-            if (raw && raw.length > 50 && (!myAvatarImg || myAvatarImg.__src !== raw)) {
-                const im = new Image();
-                im.__src = raw;
-                im.src = raw;
-                myAvatarImg = im;
-            }
-        } catch (e) {}
+    let curLook = loadLook();
+    const spriteCache = {};
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 👧🏻 核心 2：20×24 分层像素少女合成器 (背饰层 ➔ 后发层 ➔ 身体裙装层 ➔ 清透五官层 ➔ 前发层 ➔ 头饰层)
+    // ══════════════════════════════════════════════════════════════════════════
+    function renderLayeredPixelGirl(look, phase = 0) {
+        const key = `${look.hairIdx}_${look.colorIdx}_${look.outfitIdx}_${look.hatIdx}_${look.backIdx}_${phase}`;
+        if (spriteCache[key]) return spriteCache[key];
+
+        const hc = HAIR_COLORS[look.colorIdx % HAIR_COLORS.length];
+        const hs = HAIRSTYLES[look.hairIdx % HAIRSTYLES.length].id;
+        const of = OUTFIT_LIST[look.outfitIdx % OUTFIT_LIST.length];
+        const ht = HAT_LIST[look.hatIdx % HAT_LIST.length].id;
+        const bk = BACK_LIST[look.backIdx % BACK_LIST.length].id;
+
+        const c = doc.createElement("canvas");
+        c.width = 22;
+        c.height = 24;
+        const ctx = c.getContext("2d");
+        const px = (x, y, w, h, col) => { if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); } };
+
+        const bob = (phase === 1 || phase === 2) ? -1 : 0;
+        const lStep = phase === 1 ? -1 : 0;
+        const rStep = phase === 2 ? -1 : 0;
+        const wingFlap = phase === 1 ? 1 : 0;
+
+        // 0. 脚下柔和像素阴影
+        px(6, 22, 10, 2, "rgba(45, 35, 30, 0.22)");
+
+        // ═══ Layer 1: 背饰与翅膀层 (在身体最后方) ═══
+        if (bk === "angel") {
+            // 纯白像素小天使翅膀
+            px(1, 11 + bob + wingFlap, 4, 6, "#8C96A6");
+            px(2, 11 + bob + wingFlap, 4, 5, "#FFFFFF");
+            px(1, 12 + bob + wingFlap, 3, 3, "#EBF4FF");
+            px(17, 11 + bob + wingFlap, 4, 6, "#8C96A6");
+            px(16, 11 + bob + wingFlap, 4, 5, "#FFFFFF");
+            px(18, 12 + bob + wingFlap, 3, 3, "#EBF4FF");
+        } else if (bk === "butterfly") {
+            // 粉色透明感精灵蝶翼
+            px(1, 10 + bob + wingFlap, 5, 4, "#D96B8A");
+            px(2, 11 + bob + wingFlap, 4, 3, "#FFD1DF");
+            px(2, 15 + bob, 4, 3, "#FFB3C6");
+            px(16, 10 + bob + wingFlap, 5, 4, "#D96B8A");
+            px(16, 11 + bob + wingFlap, 4, 3, "#FFD1DF");
+            px(16, 15 + bob, 4, 3, "#FFB3C6");
+        } else if (bk === "bag") {
+            // 侧面露出的鹅黄小书包肩带与包体
+            px(4, 13 + bob, 2, 5, "#D99B26");
+            px(16, 13 + bob, 2, 5, "#FAD96B");
+        } else if (bk === "halo") {
+            // 头顶悬浮星光光环
+            px(7, 0 + bob, 8, 2, "#FFF5B8");
+            px(8, 0 + bob, 6, 1, "#FAD96B");
+        }
+
+        // ═══ Layer 2: 后发与马尾层 ═══
+        if (hs === "twintail") {
+            // 蓬松双马尾垂在身体两侧
+            px(3, 8 + bob, 3, 8, hc.out); px(4, 8 + bob, 2, 7, hc.main); px(4, 9 + bob, 1, 3, hc.hi);
+            px(16, 8 + bob, 3, 8, hc.out); px(16, 8 + bob, 2, 7, hc.main); px(17, 9 + bob, 1, 3, hc.hi);
+        } else if (hs === "wavy") {
+            // 海莉大波浪披肩长发
+            px(4, 8 + bob, 14, 9, hc.out);
+            px(5, 8 + bob, 12, 8, hc.sh);
+            px(4, 11 + bob, 2, 5, hc.main); px(16, 11 + bob, 2, 5, hc.main);
+        } else if (hs === "buns") {
+            // 左右两颗圆滚滚丸子头
+            px(3, 3 + bob, 4, 4, hc.out); px(4, 4 + bob, 2, 2, hc.main);
+            px(15, 3 + bob, 4, 4, hc.out); px(16, 4 + bob, 2, 2, hc.main);
+        } else if (hs === "hime") {
+            // 姬发式齐腰直发
+            px(5, 8 + bob, 12, 10, hc.out);
+            px(6, 9 + bob, 10, 8, hc.sh);
+        }
+
+        // ═══ Layer 3: 修长双腿、白丝短袜与玛丽珍小皮鞋 ═══
+        px(7, 18 + lStep, 3, 4, "#6E473B");
+        px(8, 18 + lStep, 2, 2, "#FFF2EA");
+        px(8, 20 + lStep, 2, 1, "#FFFFFF");
+        px(7, 21 + lStep, 3, 1, of.shoe);
+
+        px(12, 18 + rStep, 3, 4, "#6E473B");
+        px(12, 18 + rStep, 2, 2, "#FFF2EA");
+        px(12, 20 + rStep, 2, 1, "#FFFFFF");
+        px(12, 21 + rStep, 3, 1, of.shoe);
+
+        // ═══ Layer 4: 精致小洋装 / 水手服 / 蓬蓬裙 ═══
+        px(6, 12 + bob, 10, 6, "#5E3D33"); // 衣服柔和暖棕轮廓
+        px(7, 12 + bob, 8, 3, of.top);
+        px(6, 15 + bob, 10, 3, of.skirt);
+        px(6, 17 + bob, 10, 1, of.trim);   // 蕾丝荷叶裙边
+        if (of.id === "strawberry") {
+            px(8, 12 + bob, 1, 3, of.skirt); px(13, 12 + bob, 1, 3, of.skirt); // 背带
+            px(10, 13 + bob, 2, 1, "#E86478"); // 胸前小蝴蝶结
+        } else if (of.id === "maid") {
+            px(8, 13 + bob, 6, 4, "#FFFFFF"); // 白色女仆围裙
+        } else if (of.id === "sailor") {
+            px(8, 12 + bob, 6, 2, "#5279A8"); // 水手领
+            px(10, 13 + bob, 2, 1, "#E86478"); // 红领结
+        }
+        // 小巧白皙手臂
+        px(5, 13 + bob - lStep, 2, 3, "#FFF2EA");
+        px(15, 13 + bob - rStep, 2, 3, "#FFF2EA");
+
+        // ═══ Layer 5: 奶油白净小脸蛋 + 星露谷清透竖眼眸 + 蜜桃腮红 ═══
+        px(5, 4 + bob, 12, 8, hc.out);
+        px(6, 6 + bob, 10, 6, "#FFF2EA");
+        px(7, 11 + bob, 8, 1, "#F7D9C9");
+        // 左眼与右眼 (清澈深褐竖眼 + 顶部星光白点，无多余杂色)
+        px(7, 8 + bob, 2, 2, "#38241E"); px(7, 8 + bob, 1, 1, "#FFFFFF");
+        px(13, 8 + bob, 2, 2, "#38241E"); px(13, 8 + bob, 1, 1, "#FFFFFF");
+        // 蜜桃粉腮红
+        px(6, 10 + bob, 2, 1, "#FFA3B5");
+        px(14, 10 + bob, 2, 1, "#FFA3B5");
+
+        // ═══ Layer 6: 前额空气刘海与天使环高光 ═══
+        px(6, 4 + bob, 10, 3, hc.main);
+        px(7, 5 + bob, 8, 1, hc.hi); // 天使光环高光带
+        px(6, 7 + bob, 2, 1, hc.main);
+        px(10, 7 + bob, 2, 1, hc.main);
+        px(14, 7 + bob, 2, 1, hc.main);
+        // 脸颊两侧甜美鬓角
+        px(5, 6 + bob, 1, 6, hc.main);
+        px(16, 6 + bob, 1, 6, hc.main);
+
+        // ═══ Layer 7: 顶层头饰 (蝴蝶结 / 猫耳 / 垂耳兔 / 花环草帽) ═══
+        if (ht === "ribbon") {
+            px(8, 2 + bob, 6, 2, "#B83B4E");
+            px(7, 2 + bob, 3, 2, "#FF5C77");
+            px(12, 2 + bob, 3, 2, "#FF5C77");
+            px(10, 3 + bob, 2, 1, "#FFF0B5");
+        } else if (ht === "cat") {
+            // 白绒粉内耳猫耳朵
+            px(5, 1 + bob, 3, 3, "#7A6B70"); px(6, 2 + bob, 2, 2, "#FFFFFF"); px(6, 3 + bob, 1, 1, "#FFA3B5");
+            px(14, 1 + bob, 3, 3, "#7A6B70"); px(14, 2 + bob, 2, 2, "#FFFFFF"); px(15, 3 + bob, 1, 1, "#FFA3B5");
+        } else if (ht === "bunny") {
+            // 粉白垂耳兔发箍
+            px(6, 1 + bob, 3, 3, "#FFFFFF"); px(7, 2 + bob, 1, 2, "#FFA3B5");
+            px(13, 1 + bob, 3, 3, "#FFFFFF"); px(14, 2 + bob, 1, 2, "#FFA3B5");
+            px(4, 3 + bob, 2, 4, "#FFFFFF"); px(16, 3 + bob, 2, 4, "#FFFFFF");
+        } else if (ht === "straw") {
+            // 星露谷田园花环草帽
+            px(4, 2 + bob, 14, 3, "#8C6239");
+            px(3, 4 + bob, 16, 1, "#8C6239");
+            px(5, 2 + bob, 12, 2, "#FFF3D6");
+            px(5, 3 + bob, 12, 1, "#E86478");
+            px(7, 2 + bob, 2, 1, "#FF85A2"); px(13, 2 + bob, 2, 1, "#FAD96B");
+        }
+
+        spriteCache[key] = c;
+        return c;
     }
-    loadMyAvatarImage();
 
-    // 拦截原版丑小人绘制：一旦发现是在画 16×20 或 20×22 的人物贴图，直接替换成高清三丽鸥萌妹 + 头顶名字牌！
-    let walkAnimCounter = 0;
-    let currentStyleIdx = 0;
-    let showAvatarBubble = false;
-
+    // 劫持画布人物绘制，实时渲染 5 层纸娃娃像素萌妹
+    let walkCounter = 0;
     const origDraw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
         if (img && img.tagName === "CANVAS" && ((img.width === 16 && img.height === 20) || (img.width === 20 && img.height === 22) || (img.width === 24 && img.height === 28))) {
-            walkAnimCounter++;
-            const phase = Math.floor(walkAnimCounter / 12) % 3;
-            const kawaii = getKawaiiGirlImage(currentStyleIdx, phase);
-            const dx = args[0] || 0;
-            const dy = args[1] || 0;
-            const dw = args[2] || 22;
-            const dh = args[3] || 26;
+            walkCounter++;
+            const phase = Math.floor(walkCounter / 10) % 3;
+            const dx = Math.round(args[0] || 0);
+            const dy = Math.round(args[1] || 0);
 
             this.save();
-            // 开启平滑渲染让萌妹大眼睛和发丝丝滑清晰
-            this.imageSmoothingEnabled = true;
-            this.imageSmoothingQuality = "high";
-            if (kawaii && kawaii.complete) {
-                origDraw.call(this, kawaii, dx - 3, dy - 6, dw + 6, dh + 8);
-            }
-            // 如果开启了「头顶真实头像气泡」，在萌妹头顶画出你的圆形头像！
-            if (showAvatarBubble && myAvatarImg && myAvatarImg.complete) {
-                const cx = dx + dw / 2;
-                const cy = dy - 12;
-                this.beginPath();
-                this.arc(cx, cy, 7, 0, Math.PI * 2);
-                this.closePath();
-                this.save();
-                this.clip();
-                origDraw.call(this, myAvatarImg, cx - 7, cy - 7, 14, 14);
-                this.restore();
-                this.strokeStyle = "#FFFFFF";
-                this.lineWidth = 1.5;
-                this.stroke();
+            this.imageSmoothingEnabled = false;
+            const girlCvs = renderLayeredPixelGirl(curLook, phase);
+            if (args.length === 2) {
+                origDraw.call(this, girlCvs, dx - 3, dy - 3);
+            } else {
+                origDraw.call(this, girlCvs, dx - 3, dy - 3, (args[2] || 16) + 6, (args[3] || 20) + 4);
             }
             this.restore();
             return;
@@ -1496,7 +1577,7 @@
     };
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🗺️ 核心 2：右上角「实时雷达小地图 (Minimap)」+ 6大景点传送 + 无级缩放 + 房间联机面板
+    // 🪞 核心 3：星露谷 Fashion Sense 可视化试衣间弹窗 + 雷达传送 + 无级缩放
     // ══════════════════════════════════════════════════════════════════════════
     doc.getElementById("st-sv-mega-css")?.remove();
     const mst = doc.createElement("style");
@@ -1506,41 +1587,61 @@
             position: absolute !important; left: 8px !important;
             top: calc(max(34px, env(safe-area-inset-top, 34px)) + 34px) !important;
             z-index: 38 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px !important;
-            background: rgba(255, 249, 240, 0.94) !important; border: 2px solid #6E4D36 !important;
+            background: rgba(255, 249, 240, 0.95) !important; border: 2px solid #6E4D36 !important;
             padding: 4px 6px !important; border-radius: 6px !important; max-width: 66vw !important;
         }
         #sv-mega-ctrl-bar .svm-btn {
-            height: 24px !important; padding: 0 6px !important;
+            height: 24px !important; padding: 0 7px !important;
             background: #F2E5D5 !important; border: 1.5px solid #6E4D36 !important;
             color: #2B211E !important; font-size: 10.5px !important; font-weight: 900 !important;
             border-radius: 4px !important; display: inline-flex !important; align-items: center !important; cursor: pointer !important;
         }
-        #sv-mega-ctrl-bar .svm-btn.pink { background: #E25D6E !important; color: #FFFFFF !important; border-color: #2B211E !important; }
+        #sv-mega-ctrl-bar .svm-btn.pink { background: #E86478 !important; color: #FFFFFF !important; border-color: #2B211E !important; }
 
-        /* 🧭 右上角实时雷达小地图与瞬移传送面板 */
         #sv-minimap-box {
             position: absolute !important; right: 8px !important;
             top: calc(max(34px, env(safe-area-inset-top, 34px)) + 78px) !important;
             z-index: 38 !important; width: 124px !important;
-            background: rgba(255, 249, 240, 0.94) !important; border: 2.5px solid #6E4D36 !important;
+            background: rgba(255, 249, 240, 0.95) !important; border: 2.5px solid #6E4D36 !important;
             border-radius: 6px !important; padding: 5px !important;
             display: flex !important; flex-direction: column !important; gap: 4px !important;
         }
-        #sv-minimap-grid {
-            display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3px !important;
-        }
+        #sv-minimap-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 3px !important; }
         #sv-minimap-grid .svm-tp {
             font-size: 9.5px !important; font-weight: 900 !important; color: #2B211E !important;
             background: #F2E5D5 !important; border: 1px solid #9E7558 !important;
             padding: 3px 2px !important; text-align: center !important; border-radius: 3px !important; cursor: pointer !important;
         }
-        #sv-minimap-grid .svm-tp:active { background: #E25D6E !important; color: #FFFFFF !important; }
+        #sv-minimap-grid .svm-tp:active { background: #E86478 !important; color: #FFFFFF !important; }
+
+        /* 👗 星露谷 Fashion Sense 5层纸娃娃换装工坊弹窗 */
+        #sv-wardrobe-modal {
+            position: absolute !important; left: 50% !important; top: 48% !important;
+            transform: translate(-50%, -50%) !important; z-index: 65 !important;
+            width: min(92vw, 350px) !important; background: #FFF9F0 !important;
+            border: 3px solid #6E4D36 !important; outline: 2px solid #C79E80 !important; outline-offset: -5px !important;
+            border-radius: 8px !important; padding: 14px !important;
+            display: none; flex-direction: column !important; gap: 10px !important; color: #2B211E !important;
+        }
+        #sv-wardrobe-modal.open { display: flex !important; }
+        #sv-wardrobe-modal .svw-row {
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+            background: #F2E5D5 !important; border: 1.5px solid #9E7558 !important;
+            padding: 6px 8px !important; border-radius: 5px !important;
+        }
+        #sv-wardrobe-modal .svw-arr {
+            width: 26px !important; height: 26px !important; background: #FFF9F0 !important;
+            border: 1.5px solid #6E4D36 !important; border-radius: 4px !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important;
+            font-size: 12px !important; font-weight: 900 !important; cursor: pointer !important;
+        }
+        #sv-wardrobe-modal .svw-arr:active { background: #E86478 !important; color: #FFFFFF !important; }
     `;
     doc.head.appendChild(mst);
 
     let zoomScale = 1.0;
     function setWorldZoom(z) {
-        zoomScale = Math.max(0.5, Math.min(2.2, Number(z.toFixed(2))));
+        zoomScale = Math.max(0.55, Math.min(2.2, Number(z.toFixed(2))));
         const cvs = doc.querySelector("#st-fm-overlay canvas");
         if (cvs) {
             cvs.style.transformOrigin = "center center";
@@ -1550,33 +1651,45 @@
         if (zTxt) zTxt.textContent = `${Math.round(zoomScale * 100)}%`;
     }
 
-    // 模拟点击画布指定比例位置，实现景区一键瞬移与大范围探索！
     function teleportToZone(normX, normY, zoneName) {
         const cvs = doc.querySelector("#st-fm-overlay canvas");
         if (!cvs) return;
         const rect = cvs.getBoundingClientRect();
-        const clickEv = new MouseEvent("click", {
+        cvs.dispatchEvent(new MouseEvent("click", {
             bubbles: true, cancelable: true,
             clientX: rect.left + rect.width * normX,
             clientY: rect.top + rect.height * normY
-        });
-        cvs.dispatchEvent(clickEv);
+        }));
         const toast = doc.getElementById("st-fm-toast");
         if (toast) {
             toast.textContent = `🧭 已传送至【${zoneName}】！`;
             toast.classList.add("show");
-            setTimeout(() => toast.classList.remove("show"), 2200);
+            setTimeout(() => toast.classList.remove("show"), 2000);
         }
     }
 
-    function mountMegaEnhancements() {
+    function refreshWardrobePreview() {
+        const previewCvs = doc.getElementById("svw-preview-cvs");
+        if (!previewCvs) return;
+        const pCtx = previewCvs.getContext("2d");
+        pCtx.imageSmoothingEnabled = false;
+        pCtx.clearRect(0, 0, previewCvs.width, previewCvs.height);
+        const girl = renderLayeredPixelGirl(curLook, 0);
+        pCtx.drawImage(girl, 0, 0, 88, 96);
+
+        const setTxt = (id, txt) => { const el = doc.getElementById(id); if (el) el.textContent = txt; };
+        setTxt("svw-val-hair", HAIRSTYLES[curLook.hairIdx % HAIRSTYLES.length].name);
+        setTxt("svw-val-color", HAIR_COLORS[curLook.colorIdx % HAIR_COLORS.length].name);
+        setTxt("svw-val-outfit", OUTFIT_LIST[curLook.outfitIdx % OUTFIT_LIST.length].name);
+        setTxt("svw-val-hat", HAT_LIST[curLook.hatIdx % HAT_LIST.length].name);
+        setTxt("svw-val-back", BACK_LIST[curLook.backIdx % BACK_LIST.length].name);
+    }
+
+    function mountFashionSenseUI() {
         const overlay = doc.getElementById("st-fm-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
         const container = overlay.firstElementChild;
         if (!container) return;
-
-        // 移除旧补丁条防止重复
-        doc.getElementById("sv-patch-ctrl-bar")?.remove();
 
         if (!doc.getElementById("sv-mega-ctrl-bar")) {
             const bar = doc.createElement("div");
@@ -1585,30 +1698,119 @@
                 <span class="svm-btn" id="svm-z-out">➖缩小</span>
                 <span id="svm-z-txt" style="font-size:10px;font-weight:900;min-width:30px;text-align:center;">100%</span>
                 <span class="svm-btn" id="svm-z-in">➕放大</span>
-                <span class="svm-btn pink" id="svm-cute-dress">🎀萌妹换装</span>
-                <span class="svm-btn" id="svm-ava-toggle">✨头像气泡</span>
+                <span class="svm-btn pink" id="svm-open-wardrobe">👗换发型/衣服/背饰</span>
             `;
             container.appendChild(bar);
 
             doc.getElementById("svm-z-out").onclick = (e) => { e.stopPropagation(); setWorldZoom(zoomScale - 0.15); };
             doc.getElementById("svm-z-in").onclick = (e) => { e.stopPropagation(); setWorldZoom(zoomScale + 0.15); };
-            doc.getElementById("svm-cute-dress").onclick = (e) => {
+            doc.getElementById("svm-open-wardrobe").onclick = (e) => {
                 e.stopPropagation();
-                currentStyleIdx = (currentStyleIdx + 1) % KAWAII_STYLES.length;
-                const stObj = KAWAII_STYLES[currentStyleIdx];
-                const toast = doc.getElementById("st-fm-toast");
-                if (toast) { toast.textContent = `🎀 已换上三丽鸥萌系新装：【${stObj.acc} ${stObj.name}】！`; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2200); }
-            };
-            doc.getElementById("svm-ava-toggle").onclick = (e) => {
-                e.stopPropagation();
-                loadMyAvatarImage();
-                showAvatarBubble = !showAvatarBubble;
-                const toast = doc.getElementById("st-fm-toast");
-                if (toast) { toast.textContent = showAvatarBubble ? "✨ 已开启小人头顶真实头像光环！" : "已关闭头顶头像光环"; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2000); }
+                const m = doc.getElementById("sv-wardrobe-modal");
+                if (m) { m.classList.toggle("open"); refreshWardrobePreview(); }
             };
         }
 
-        // 右上角：星露谷 6 大生态景区雷达传送小地图
+        // 挂载「👗 星露谷 5 层纸娃娃可视化试衣间」
+        if (!doc.getElementById("sv-wardrobe-modal")) {
+            const wm = doc.createElement("div");
+            wm.id = "sv-wardrobe-modal";
+            wm.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C79E80;padding-bottom:6px;">
+                    <span style="font-size:13px;font-weight:900;">🪞 星露谷梳妆台 (发型/发色/裙装/背饰)</span>
+                    <span id="svw-close" style="cursor:pointer;font-weight:900;padding:2px 6px;">✕</span>
+                </div>
+
+                <!-- 顶部 4倍高清像素小人实时预览台 -->
+                <div style="display:flex;align-items:center;justify-content:center;gap:14px;background:#F2E5D5;border:2px solid #9E7558;border-radius:6px;padding:8px;">
+                    <canvas id="svw-preview-cvs" width="88" height="96" style="width:88px;height:96px;image-rendering:pixelated;"></canvas>
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="font-size:11px;font-weight:900;color:#6E4D36;">✨ 自由组合你的专属小人</div>
+                        <span class="svm-btn pink" id="svw-random-btn" style="justify-content:center;height:28px!important;">🎲 随机一键搭配</span>
+                    </div>
+                </div>
+
+                <!-- 5层部位左右切换条 -->
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                    <div class="svw-row">
+                        <span style="font-size:11px;font-weight:900;">💇‍♀️ 发型款式</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="svw-arr" data-part="hairIdx" data- max="${HAIRSTYLES.length}" data-dir="-1">◀</span>
+                            <span id="svw-val-hair" style="font-size:11px;font-weight:900;min-width:86px;text-align:center;"></span>
+                            <span class="svw-arr" data-part="hairIdx" data-max="${HAIRSTYLES.length}" data-dir="1">▶</span>
+                        </div>
+                    </div>
+                    <div class="svw-row">
+                        <span style="font-size:11px;font-weight:900;">🎨 染发颜色</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="svw-arr" data-part="colorIdx" data-max="${HAIR_COLORS.length}" data-dir="-1">◀</span>
+                            <span id="svw-val-color" style="font-size:11px;font-weight:900;min-width:86px;text-align:center;"></span>
+                            <span class="svw-arr" data-part="colorIdx" data-max="${HAIR_COLORS.length}" data-dir="1">▶</span>
+                        </div>
+                    </div>
+                    <div class="svw-row">
+                        <span style="font-size:11px;font-weight:900;">👗 衣服裙装</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="svw-arr" data-part="outfitIdx" data-max="${OUTFIT_LIST.length}" data-dir="-1">◀</span>
+                            <span id="svw-val-outfit" style="font-size:11px;font-weight:900;min-width:86px;text-align:center;"></span>
+                            <span class="svw-arr" data-part="outfitIdx" data-max="${OUTFIT_LIST.length}" data-dir="1">▶</span>
+                        </div>
+                    </div>
+                    <div class="svw-row">
+                        <span style="font-size:11px;font-weight:900;">🎀 头饰发卡</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="svw-arr" data-part="hatIdx" data-max="${HAT_LIST.length}" data-dir="-1">◀</span>
+                            <span id="svw-val-hat" style="font-size:11px;font-weight:900;min-width:86px;text-align:center;"></span>
+                            <span class="svw-arr" data-part="hatIdx" data-max="${HAT_LIST.length}" data-dir="1">▶</span>
+                        </div>
+                    </div>
+                    <div class="svw-row">
+                        <span style="font-size:11px;font-weight:900;">🪽 背饰翅膀</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="svw-arr" data-part="backIdx" data-max="${BACK_LIST.length}" data-dir="-1">◀</span>
+                            <span id="svw-val-back" style="font-size:11px;font-weight:900;min-width:86px;text-align:center;"></span>
+                            <span class="svw-arr" data-part="backIdx" data-max="${BACK_LIST.length}" data-dir="1">▶</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(wm);
+
+            doc.getElementById("svw-close").onclick = () => wm.classList.remove("open");
+            doc.getElementById("svw-random-btn").onclick = () => {
+                curLook = {
+                    hairIdx: Math.floor(Math.random() * HAIRSTYLES.length),
+                    colorIdx: Math.floor(Math.random() * HAIR_COLORS.length),
+                    outfitIdx: Math.floor(Math.random() * OUTFIT_LIST.length),
+                    hatIdx: Math.floor(Math.random() * HAT_LIST.length),
+                    backIdx: Math.floor(Math.random() * BACK_LIST.length)
+                };
+                saveLook(curLook);
+                refreshWardrobePreview();
+            };
+
+            wm.querySelectorAll(".svw-arr").forEach((btn) => {
+                btn.onclick = () => {
+                    const part = btn.getAttribute("data-part");
+                    const max = Number(btn.getAttribute("data-max") || btn.getAttribute("data- max") || 5);
+                    const dir = Number(btn.getAttribute("data-dir"));
+                    curLook[part] = (curLook[part] + dir + max) % max;
+                    saveLook(curLook);
+                    refreshWardrobePreview();
+                };
+            });
+
+            // 让原本顶栏的「👗换装」按钮也直接打开这个可视化试衣间！
+            const oldDressBtn = doc.getElementById("sv7-btn-dress") || doc.getElementById("sv6-btn-dress");
+            if (oldDressBtn) {
+                oldDressBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    wm.classList.toggle("open");
+                    refreshWardrobePreview();
+                };
+            }
+        }
+
         if (!doc.getElementById("sv-minimap-box")) {
             const mp = doc.createElement("div");
             mp.id = "sv-minimap-box";
@@ -1637,5 +1839,5 @@
     }
 
     if (win.__smtMegaTimer) clearInterval(win.__smtMegaTimer);
-    win.__smtMegaTimer = setInterval(mountMegaEnhancements, 350);
+    win.__smtMegaTimer = setInterval(mountFashionSenseUI, 350);
 })();
