@@ -2628,3 +2628,207 @@
     if (win.__smtDouyinWallTimer) clearInterval(win.__smtDouyinWallTimer);
     win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 260);
 })();
+// ==========================================================================
+// 🫧🤍 【一起听歌 · 终极防粘连「空气感大留白」物理级补丁 (直接追加粘贴在 listen.js 最末尾即可！)】
+// 核心原理：
+// 1. 【自动重写拥挤的行内 style】：实时扫描并破除原版写死的 margin-top:1px/2px、gap:4px/6px、padding:0 等贴死样式！
+// 2. 【修复个人主页大头像与昵称粘连】：将顶部横幅高度撑开至 168px，让左下角大圆头像与下方昵称之间留出 16px 黄金呼吸距离！
+// 3. 【列表行、卡片、输入框、按钮全面松绑】：拉开行高至 1.55，所有歌单行、搜索框、快捷短语、底部播放栏全面增加空气感间距！
+// ==========================================================================
+(function () {
+    let win = window, doc = document;
+    try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
+
+    doc.getElementById("st-lt-anti-clump-css")?.remove();
+    const spaceCss = doc.createElement("style");
+    spaceCss.id = "st-lt-anti-clump-css";
+    spaceCss.textContent = `
+        /* 1. 解除全局 1.38 行高死锁，拉开文字上下呼吸感 */
+        #st-lt-overlay, #st-lt-overlay * {
+            line-height: 1.52 !important;
+            letter-spacing: 0.2px !important;
+        }
+
+        /* 2. 主滚动容器：加大四周留白与各大模块之间的垂直间距 */
+        #st-lt-overlay .lt25-scroll-body:not(.duo-mode),
+        #st-lt-overlay .lt24-scroll-body:not(.duo-mode),
+        #st-lt-overlay .lt23-scroll-body:not(.duo-mode) {
+            padding: 20px 20px 32px 20px !important;
+            gap: 24px !important; /* 各大模块之间强制拉开 24px 距离，绝不粘连！ */
+        }
+
+        /* 3. 个人主页顶部横幅与大头像区：彻底解决头像压住下方名字的问题！ */
+        #st-lt-overlay .lt25-x-hero,
+        #st-lt-overlay .lt24-x-hero,
+        #st-lt-overlay .lt23-x-hero {
+            height: 168px !important;
+            min-height: 168px !important;
+            margin-bottom: 8px !important;
+        }
+        #st-lt-overlay .lt25-x-banner,
+        #st-lt-overlay .lt24-x-banner,
+        #st-lt-overlay .lt23-x-banner {
+            height: 114px !important;
+            border-radius: 18px !important;
+        }
+        #st-lt-overlay .lt25-x-ava-wrap,
+        #st-lt-overlay .lt24-x-ava-wrap,
+        #st-lt-overlay .lt23-x-ava-wrap {
+            top: 74px !important;
+            left: 16px !important;
+            width: 82px !important;
+            height: 82px !important;
+            padding: 4.5px !important;
+            background: #FFFFFF !important;
+        }
+        #st-lt-overlay .lt25-x-actions,
+        #st-lt-overlay .lt24-x-actions,
+        #st-lt-overlay .lt23-x-actions {
+            top: 124px !important;
+            right: 2px !important;
+            gap: 10px !important;
+        }
+
+        /* 4. 个人主页 4 栏 Tab 导航条：上下各留出充裕空白，不跟上面的签名和下面的列表粘一块 */
+        #st-lt-overlay .lt25-prof-tabs {
+            margin-top: 8px !important;
+            margin-bottom: 12px !important;
+            padding: 4px 0 !important;
+        }
+        #st-lt-overlay .lt25-ptab {
+            height: 44px !important;
+            gap: 6px !important;
+        }
+
+        /* 5. 3列长方形 Char 画报墙：拉开与上方 Tab 栏的距离，网格留出 5px 呼吸白缝 */
+        #lt-kr-reels-pane {
+            margin: 6px 0 12px 0 !important;
+        }
+        #lt-kr-reels-grid {
+            gap: 6px !important;
+        }
+        .lt-reel-cell {
+            border-radius: 8px !important;
+        }
+
+        /* 6. 歌曲列表行与推荐歌单横滑：告别拥挤贴死，每行独立留白 */
+        #st-lt-overlay .lt25-track-item,
+        #st-lt-overlay .lt24-track-item,
+        #st-lt-overlay .lt23-track-item {
+            padding: 12px 10px !important;
+            margin-bottom: 6px !important;
+            gap: 14px !important;
+            border-radius: 14px !important;
+        }
+        #st-lt-overlay .lt25-h-scroll {
+            gap: 14px !important;
+            padding: 4px 2px !important;
+        }
+
+        /* 7. 搜索栏、双人共听大卡、底部播放条：全面加大内部空间 */
+        #st-lt-overlay .lt25-search-bar {
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 8px 0 16px !important;
+            gap: 10px !important;
+        }
+        #st-lt-overlay .lt25-duo-hero {
+            padding: 20px 20px !important;
+            gap: 16px !important;
+        }
+        #st-lt-overlay .lt25-sleek-bar {
+            height: 58px !important;
+            padding: 0 18px !important;
+            gap: 14px !important;
+        }
+        #st-lt-overlay .lt25-sb-controls {
+            gap: 16px !important;
+        }
+        #st-lt-overlay .lt25-tabbar {
+            height: 52px !important;
+            padding-top: 4px !important;
+        }
+
+        /* 8. 聊天室气泡与底部输入区：拉开每条消息与快捷词的距离 */
+        #st-lt-overlay .lt25-kakao-top {
+            padding: 14px 18px !important;
+        }
+        #st-lt-overlay .lt25-chat-list {
+            padding: 18px 18px !important;
+            gap: 16px !important;
+        }
+        #st-lt-overlay .lt25-kakao-bottom {
+            padding: 12px 16px 14px 16px !important;
+            gap: 10px !important;
+        }
+    `;
+    doc.head.appendChild(spaceCss);
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🔧 物理级自动扫描器：把原版 HTML 标签上写死的窄小行内 margin / gap / padding 自动撑开！
+    // ══════════════════════════════════════════════════════════════════════════
+    function expandCrampedInlineStyles() {
+        const overlay = doc.getElementById("st-lt-overlay");
+        if (!overlay || !overlay.classList.contains("open")) return;
+
+        overlay.querySelectorAll("div, span, button, input").forEach((el) => {
+            if (el.__spaceExpanded) return;
+            const st = el.getAttribute("style") || "";
+            if (!st) return;
+
+            let modified = false;
+
+            // 1. 把写死的 margin-top:1px / 2px / 3px 撑开到 6px ~ 10px，解决上下两行字死死粘在一起！
+            if (/margin-top:\s*[123]px/i.test(st)) {
+                el.style.marginTop = "6px";
+                modified = true;
+            }
+            if (/margin-top:\s*[78]px/i.test(st)) {
+                el.style.marginTop = "12px";
+                modified = true;
+            }
+            if (/margin-bottom:\s*[46]px/i.test(st)) {
+                el.style.marginBottom = "12px";
+                modified = true;
+            }
+
+            // 2. 把写死的 gap:5px / 6px / 8px 撑开到 10px ~ 14px，解决按钮、输入框、图标左右挤成一团！
+            if (/gap:\s*[456]px/i.test(st)) {
+                el.style.gap = "10px";
+                modified = true;
+            } else if (/gap:\s*8px/i.test(st)) {
+                el.style.gap = "14px";
+                modified = true;
+            } else if (/gap:\s*12px/i.test(st)) {
+                el.style.gap = "16px";
+                modified = true;
+            }
+
+            // 3. 把写死的紧凑内边距 padding:10px 12px / 12px 撑开到 16px 18px！
+            if (/padding:\s*(10px\s+12px|12px)/i.test(st)) {
+                el.style.padding = "16px 18px";
+                el.style.borderRadius = "18px";
+                modified = true;
+            }
+            // 个人主页简介框上下留出呼吸感
+            if (/padding:\s*0\s+4px\s+10px\s+4px/i.test(st)) {
+                el.style.padding = "6px 6px 16px 6px";
+                modified = true;
+            }
+
+            // 4. 把高度只有 32px / 34px 的局促输入框撑高到舒适的 40px！
+            if (el.tagName === "INPUT" && /height:\s*3[24]px/i.test(st)) {
+                el.style.height = "40px";
+                el.style.borderRadius = "12px";
+                el.style.padding = "0 14px";
+                modified = true;
+            }
+
+            if (modified) el.__spaceExpanded = true;
+        });
+    }
+
+    if (win.__smtAntiClumpTimer) clearInterval(win.__smtAntiClumpTimer);
+    win.__smtAntiClumpTimer = setInterval(expandCrampedInlineStyles, 200);
+})();
+
