@@ -3417,3 +3417,38 @@
     mountKoreanReelsAndLang();
     win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 800);
 })();
+// ==========================================================================
+// 🤍✨ 【个人主页极简净化微补丁：去除名字旁边的 VINYL VIP 标志 & 去除 @ID 后面的房间号】
+// 📌 用法：不用删前面的代码，直接把这一小段追加粘贴在 listen.js 的最末尾即可！
+// ==========================================================================
+(function () {
+    let win = window, doc = document;
+    try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
+
+    function cleanProfileVipAndRoomTag() {
+        const overlay = doc.getElementById("st-lt-overlay");
+        if (!overlay || !overlay.classList.contains("open")) return;
+
+        // 1. 隐藏名字后面的「VINYL VIP」胶囊标志
+        overlay.querySelectorAll("span").forEach((el) => {
+            if (el.children.length === 0 && el.textContent.trim() === "VINYL VIP") {
+                el.style.display = "none";
+            }
+        });
+
+        // 2. 去掉 @sumoul_fm 后面的「 · 房间 xxxx」尾巴，只保留干净的 @ID
+        overlay.querySelectorAll("div, span").forEach((el) => {
+            if (el.children.length === 0 && el.textContent && el.textContent.includes("@") && el.textContent.includes("· 房间")) {
+                el.textContent = el.textContent.split("· 房间")[0].trim();
+            }
+        });
+    }
+
+    const overlayEl = doc.getElementById("st-lt-overlay");
+    if (overlayEl) {
+        const obs = new MutationObserver(cleanProfileVipAndRoomTag);
+        obs.observe(overlayEl, { childList: true, subtree: true });
+    }
+    cleanProfileVipAndRoomTag();
+    setInterval(cleanProfileVipAndRoomTag, 500);
+})();
