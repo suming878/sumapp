@@ -1912,73 +1912,70 @@
     }
 })();
 // ==========================================================================
-// 🎬🤍 【一起听歌 · 抖音喜欢列表同款「3列大头像最近聊过 Char 墙」+ 韩国无边框高定 UI 补丁】
-// 📌 用法：直接把这一整段粘贴在 listen.js 文件的最末尾（或替换刚才末尾那段补丁），100% 零报错！
-// 核心功能：
-// 1. 【自动抓取酒馆最近聊过的真实 Char】：实时提取 SillyTavern 当前与历史聊天角色的高清大头像与名字！
-// 2. 【抖音喜欢列表同款 3 列竖屏大头像网格】：3:4 黄金比例高清大图墙 + 底部柔和文字遮罩 + 左下角「♡ 心动热度/共听曲数」+ 左上角「置顶/共听中」角标！
-// 3. 【点击 Char 大图一键设为陪听伴侣 + 支持从相册自由添加自推大图 + 全局去厚重边框美化】！
+// 🤍🟦 【一起听歌 · 独立 Tab 页签「喜欢Char」+ 1:1 纯正正方形九宫格大头像墙 + 无边框白灰补丁】
+// 📌 用法：把刚才 listen.js 最末尾那段旧补丁删掉，直接换成这一段即可（100% 零报错）！
+// 核心升级：
+// 1. 【独立 Tab 切换栏】：个人主页底线导航直接升级为 4 栏 Tab（「喜欢Char」|「收藏歌单」|「房间绑定」|「主题调色」），点击 Tab 丝滑切换，绝不堆叠拥挤！
+// 2. 【1:1 纯正正方形大头像 (aspect-ratio: 1/1)】：彻底去掉长条形与脏黑遮罩！采用 INS / 抖音九宫格纯正 1:1 方图大头像 + 干净利落的韩系微圆角留白！
+// 3. 【自动同步酒馆最近聊过的真实 Char + 支持相册上传自推方图 + 点击方图一键设为陪听伴侣】！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const CHAR_WALL_KEY = "st_sumoul_recent_chars_wall_v1";
+    const CHAR_WALL_KEY = "st_sumoul_square_chars_v2";
     const LISTEN_STORE_KEY = "st_sumoul_netease_listen_v4";
 
-    // 内置高颜值韩系杂志风默认画报占位图（当酒馆还没点开任何角色卡时保底展示，0裂图）
-    function makePosterSvg(bg1, bg2, title, sub) {
-        const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><circle cx="150" cy="145" r="52" fill="#FFFFFF" opacity="0.65"/><path d="M70 310 C85 240, 215 240, 230 310" fill="#FFFFFF" opacity="0.65"/><text x="150" y="355" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="#4E5968" letter-spacing="2">${title}</text></svg>`;
+    // 清理旧节点
+    doc.getElementById("lt-douyin-char-section")?.remove();
+    doc.getElementById("st-lt-air-ui-patch")?.remove();
+
+    // 1:1 纯正正方形韩系浅灰默认占位图（0裂图）
+    function makeSquareSvg(bg, fg, label) {
+        const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="${bg}"/><circle cx="150" cy="115" r="46" fill="${fg}" opacity="0.45"/><path d="M70 255 C85 190, 215 190, 230 255" fill="${fg}" opacity="0.45"/><text x="150" y="282" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="800" fill="${fg}" letter-spacing="1.5">${label}</text></svg>`;
         return "data:image/svg+xml;utf8," + encodeURIComponent(s);
     }
 
-    const DEFAULT_CHAR_WALL = [
-        { name: "专属陪听 Char", ava: makePosterSvg("#E8EDF5", "#CFD8E6", "FAVORITE", ""), likes: "99.9w", pinned: true, songs: 52 },
-        { name: "首尔深夜电台", ava: makePosterSvg("#F5EFEA", "#E3D7CC", "SEOUL FM", ""), likes: "52.0w", pinned: false, songs: 28 },
-        { name: "汉南洞初雪",   ava: makePosterSvg("#F4EBEF", "#E6D5DC", "WINTER", ""),   likes: "13.1w", pinned: false, songs: 19 }
+    const DEFAULT_SQUARE_CHARS = [
+        { name: "专属陪听 Char", ava: makeSquareSvg("#EFF2F7", "#6E7A8A", "FAVORITE"), likes: "99.9w", pinned: true },
+        { name: "首尔白昼电台", ava: makeSquareSvg("#F5F2EE", "#8C8278", "SEOUL FM"), likes: "52.0w", pinned: false },
+        { name: "汉南洞初雪",   ava: makeSquareSvg("#F6EFF2", "#947A82", "WINTER"),   likes: "24.8w", pinned: false },
+        { name: "圣水洞咖啡厅", ava: makeSquareSvg("#EFF5F2", "#738C80", "CAFE"),     likes: "18.5w", pinned: false },
+        { name: "凌晨两点半",   ava: makeSquareSvg("#F2F0F7", "#7F7894", "NIGHT"),    likes: "12.3w", pinned: false },
+        { name: "耳机分你一半", ava: makeSquareSvg("#F7F4EE", "#8F8570", "MUSIC"),    likes: "10.2w", pinned: false }
     ];
 
-    function loadCharWall() {
+    function loadSquareChars() {
         try {
             const arr = JSON.parse(localStorage.getItem(CHAR_WALL_KEY) || "null");
             if (Array.isArray(arr) && arr.length > 0) return arr;
         } catch (e) {}
-        return DEFAULT_CHAR_WALL;
+        return DEFAULT_SQUARE_CHARS;
     }
-    function saveCharWall(arr) {
-        try { localStorage.setItem(CHAR_WALL_KEY, JSON.stringify(arr.slice(0, 18))); } catch (e) {}
+    function saveSquareChars(arr) {
+        try { localStorage.setItem(CHAR_WALL_KEY, JSON.stringify(arr.slice(0, 24))); } catch (e) {}
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🔍 核心 1：自动从 SillyTavern 酒馆抓取「当前与最近聊过的真实 Char 高清大头像」！
-    // ══════════════════════════════════════════════════════════════════════════
-    function autoHarvestTavernRecentChars() {
+    // 自动从 SillyTavern 酒馆抓取最近聊过的真实 Char 头像
+    function harvestTavernChars() {
         try {
-            const wall = loadCharWall();
+            const wall = loadSquareChars();
             let changed = false;
 
-            const upsertChar = (cName, cAvaUrl, isCurrent = false) => {
+            const upsert = (cName, cAvaUrl, isCur = false) => {
                 if (!cName || cName === "System" || cName === "系统" || cName.length > 24) return;
                 if (!cAvaUrl || cAvaUrl.includes("default") || cAvaUrl.includes("user")) return;
-
-                // 清理默认占位卡
-                for (let i = wall.length - 1; i >= 0; i--) {
-                    if (wall[i].ava && wall[i].ava.startsWith("data:image/svg+xml") && wall.length > 2) {
-                        wall.splice(i, 1);
-                    }
-                }
 
                 const existIdx = wall.findIndex((x) => x.name === cName);
                 const item = {
                     name: cName,
                     ava: cAvaUrl,
                     likes: existIdx !== -1 ? wall[existIdx].likes : `${(Math.random() * 80 + 15).toFixed(1)}w`,
-                    pinned: isCurrent || (existIdx !== -1 ? wall[existIdx].pinned : false),
-                    songs: existIdx !== -1 ? (wall[existIdx].songs || 12) : Math.floor(Math.random() * 40 + 10)
+                    pinned: isCur || (existIdx !== -1 ? wall[existIdx].pinned : false)
                 };
 
                 if (existIdx !== -1) {
-                    if (wall[existIdx].ava !== cAvaUrl || isCurrent) {
+                    if (wall[existIdx].ava !== cAvaUrl || isCur) {
                         wall.splice(existIdx, 1);
                         wall.unshift(item);
                         changed = true;
@@ -1989,46 +1986,40 @@
                 }
             };
 
-            // 1. 从酒馆当前聊天消息区抓取正在聊的 Char 原画头像
             const charMesList = doc.querySelectorAll("#chat .mes[is_user='false']");
             if (charMesList.length > 0) {
                 const lastMes = charMesList[charMesList.length - 1];
                 const chName = lastMes.getAttribute("ch_name") || lastMes.querySelector(".name_text")?.textContent?.trim();
                 const chImg = lastMes.querySelector(".avatar img")?.src;
-                if (chName && chImg) upsertChar(chName, chImg, true);
+                if (chName && chImg) upsert(chName, chImg, true);
             }
 
-            // 2. 从酒馆角色管理列表 / 最近角色块抓取其他聊过的 Char
-            const charBlocks = doc.querySelectorAll(".character_select, .rm_ch_list .character_select, #rm_print_characters_block .character_select");
+            const charBlocks = doc.querySelectorAll(".character_select, #rm_print_characters_block .character_select");
             charBlocks.forEach((blk, idx) => {
-                if (idx > 8) return;
+                if (idx > 11) return;
                 const nm = blk.querySelector(".ch_name, .character_name")?.textContent?.trim() || blk.getAttribute("title");
                 const im = blk.querySelector("img")?.src;
-                if (nm && im) upsertChar(nm, im, false);
+                if (nm && im) upsert(nm, im, false);
             });
 
-            // 3. 从 SillyTavern.getContext() 获取当前角色
             const ctx = win.SillyTavern?.getContext?.();
             if (ctx && ctx.name2) {
                 const curCharObj = ctx.characters?.[ctx.characterId];
                 if (curCharObj && curCharObj.avatar) {
-                    const fullAva = `/characters/${encodeURIComponent(curCharObj.avatar)}`;
-                    upsertChar(ctx.name2, fullAva, true);
+                    upsert(ctx.name2, `/characters/${encodeURIComponent(curCharObj.avatar)}`, true);
                 }
             }
 
-            if (changed) saveCharWall(wall);
+            if (changed) saveSquareChars(wall);
         } catch (e) {}
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🤍 核心 2：韩国 Toss 无边框空气感美化 + 抖音「喜欢列表」3列竖屏大头像墙 CSS
+    // 🤍 核心 CSS：无边框空气感白灰 + 4栏独立 Tab + 1:1 纯正正方形大头像网格
     // ══════════════════════════════════════════════════════════════════════════
-    doc.getElementById("st-lt-air-ui-patch")?.remove();
     const airStyle = doc.createElement("style");
     airStyle.id = "st-lt-air-ui-patch";
     airStyle.textContent = `
-        /* 1. 全局柔和无边框色板 */
         #st-lt-overlay {
             --lt-bg-main: #FFFFFF !important;
             --lt-bg-sub:  #F7F8FA !important;
@@ -2039,224 +2030,191 @@
             --lt-accent-bg: #4E5968 !important;
         }
 
-        /* 2. 彻底洗掉全屏所有死板厚重的 1px 灰黑线框 */
-        #st-lt-overlay .lt25-app,
-        #st-lt-overlay .lt25-header-wrap,
-        #st-lt-overlay .lt25-back-btn,
-        #st-lt-overlay .lt25-quit-btn,
-        #st-lt-overlay .lt25-search-bar,
-        #st-lt-overlay .lt25-search-go,
-        #st-lt-overlay .lt25-duo-hero,
-        #st-lt-overlay .lt25-pl-cov,
-        #st-lt-overlay .lt25-track-item,
-        #st-lt-overlay .lt25-track-cov,
-        #st-lt-overlay .lt25-kakao-top,
-        #st-lt-overlay .lt25-bubble,
-        #st-lt-overlay .lt25-kakao-bottom,
-        #st-lt-overlay .lt25-x-banner,
-        #st-lt-overlay .lt25-btn-soft,
-        #st-lt-overlay .lt25-footer,
-        #st-lt-overlay .lt25-sleek-bar,
-        #st-lt-overlay .lt25-sb-cov,
-        #st-lt-overlay input,
-        #st-lt-overlay span[style*="border"],
-        #st-lt-overlay div[style*="border"] {
+        /* 彻底剥离厚重灰黑线框 */
+        #st-lt-overlay .lt25-app, #st-lt-overlay .lt25-header-wrap, #st-lt-overlay .lt25-back-btn,
+        #st-lt-overlay .lt25-quit-btn, #st-lt-overlay .lt25-search-bar, #st-lt-overlay .lt25-search-go,
+        #st-lt-overlay .lt25-duo-hero, #st-lt-overlay .lt25-pl-cov, #st-lt-overlay .lt25-track-item,
+        #st-lt-overlay .lt25-track-cov, #st-lt-overlay .lt25-kakao-top, #st-lt-overlay .lt25-bubble,
+        #st-lt-overlay .lt25-kakao-bottom, #st-lt-overlay .lt25-x-banner, #st-lt-overlay .lt25-btn-soft,
+        #st-lt-overlay .lt25-footer, #st-lt-overlay .lt25-sleek-bar, #st-lt-overlay .lt25-sb-cov,
+        #st-lt-overlay input, #st-lt-overlay span[style*="border"], #st-lt-overlay div[style*="border"] {
             border-color: transparent !important;
             box-shadow: none !important;
         }
 
-        /* 仅保留极淡的 1px 雾白分割线 */
-        #st-lt-overlay .lt25-header-wrap,
-        #st-lt-overlay .lt25-kakao-top,
-        #st-lt-overlay .lt25-sleek-bar,
-        #st-lt-overlay .lt25-prof-tabs {
+        #st-lt-overlay .lt25-header-wrap, #st-lt-overlay .lt25-kakao-top,
+        #st-lt-overlay .lt25-sleek-bar, #st-lt-overlay .lt25-prof-tabs {
             border-bottom: 1px solid #F2F4F7 !important;
         }
-        #st-lt-overlay .lt25-footer,
-        #st-lt-overlay .lt25-kakao-bottom {
+        #st-lt-overlay .lt25-footer, #st-lt-overlay .lt25-kakao-bottom {
             border-top: 1px solid #F2F4F7 !important;
         }
 
-        /* 云朵胶囊按钮与无边框卡片 */
-        #st-lt-overlay .lt25-back-btn,
-        #st-lt-overlay .lt25-quit-btn,
-        #st-lt-overlay .lt25-btn-soft {
-            background: #F4F5F8 !important;
-            color: #4E5968 !important;
-            border: none !important;
-            border-radius: 999px !important;
-            font-weight: 600 !important;
+        #st-lt-overlay .lt25-back-btn, #st-lt-overlay .lt25-quit-btn, #st-lt-overlay .lt25-btn-soft {
+            background: #F4F5F8 !important; color: #4E5968 !important; border: none !important; border-radius: 999px !important; font-weight: 600 !important;
         }
         #st-lt-overlay .lt25-search-bar { background: #F5F6F8 !important; border: none !important; border-radius: 14px !important; }
-        #st-lt-overlay .lt25-track-item { border: none !important; padding: 8px 8px !important; border-radius: 14px !important; }
+        #st-lt-overlay .lt25-track-item { border: none !important; padding: 8px !important; border-radius: 14px !important; }
         #st-lt-overlay .lt25-duo-hero { background: #F7F8FA !important; border: none !important; border-radius: 20px !important; }
         #st-lt-overlay .lt25-bubble { border: none !important; background: #FFFFFF !important; border-radius: 4px 16px 16px 16px !important; }
         #st-lt-overlay .lt25-msg-row.me .lt25-bubble { border: none !important; background: #EAECEF !important; border-radius: 16px 4px 16px 16px !important; }
         #st-lt-overlay .lt25-story-ring { border: 1.5px solid #EEF0F4 !important; padding: 2px !important; }
         #st-lt-overlay .lt25-story-ring.online { border-color: #34C78A !important; }
-        #st-lt-mini-island { border: 1px solid #EEF0F4 !important; }
 
-        /* ═══ 🎬 抖音「喜欢列表」同款 3 列竖屏大头像 Char 墙专属样式 ═══ */
-        #lt-douyin-char-section {
+        /* ═══ 个人主页 4 栏独立 Tab 导航（喜欢Char | 收藏歌单 | 房间绑定 | 主题调色） ═══ */
+        #st-lt-overlay .lt25-prof-tabs.four-tabs {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            border-bottom: 1px solid #F0F2F5 !important;
+            margin-bottom: 2px !important;
+        }
+
+        /* ═══ 🟦 1:1 纯正正方形大头像九宫格 (无脏黑遮罩 · 纯净韩系 INS/抖音方格美学) ═══ */
+        #lt-sq-char-pane {
             display: flex !important;
             flex-direction: column !important;
-            gap: 8px !important;
-            margin-top: 2px !important;
+            gap: 10px !important;
         }
-        #lt-douyin-char-grid {
+        #lt-sq-grid {
             display: grid !important;
             grid-template-columns: repeat(3, 1fr) !important;
-            gap: 3px !important; /* 抖音标志性的 3px 微距无边感网格 */
-            border-radius: 16px !important;
-            overflow: hidden !important;
+            gap: 8px !important;
         }
-        .lt-dy-card {
-            position: relative !important;
-            width: 100% !important;
-            aspect-ratio: 3 / 4 !important; /* 3:4 黄金竖屏大头像画报比例 */
-            background: #F2F4F7 !important;
-            overflow: hidden !important;
+        .lt-sq-item {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px !important;
             cursor: pointer !important;
             user-select: none !important;
         }
-        .lt-dy-card img.lt-dy-img {
+        /* 1:1 严格正方形图片框 */
+        .lt-sq-box {
+            position: relative !important;
+            width: 100% !important;
+            aspect-ratio: 1 / 1 !important;
+            border-radius: 14px !important;
+            background: #F5F6F8 !important;
+            overflow: hidden !important;
+        }
+        .lt-sq-box img.lt-sq-img {
             width: 100% !important;
             height: 100% !important;
+            aspect-ratio: 1 / 1 !important;
             object-fit: cover !important;
             display: block !important;
-            border-radius: 0 !important;
-            transition: transform 0.25s ease !important;
+            border-radius: 14px !important;
+            transition: transform 0.22s ease !important;
         }
-        .lt-dy-card:active img.lt-dy-img {
-            transform: scale(1.05) !important;
+        .lt-sq-item:active .lt-sq-img {
+            transform: scale(0.96) !important;
         }
-        /* 底部抖音同款柔和暗角遮罩（让白色名字和红心清晰浮现） */
-        .lt-dy-shade {
+        /* 左下角纯白磨砂微距红心胶囊（不污染图片本身，干干净净！） */
+        .lt-sq-like-pill {
             position: absolute !important;
-            left: 0 !important; right: 0 !important; bottom: 0 !important;
-            height: 55% !important;
-            background: linear-gradient(to top, rgba(20, 25, 35, 0.72) 0%, rgba(20, 25, 35, 0.22) 55%, transparent 100%) !important;
-            padding: 6px 7px !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: flex-end !important;
-            gap: 2px !important;
+            left: 6px !important; bottom: 6px !important;
+            background: rgba(255, 255, 255, 0.88) !important;
+            backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important;
+            color: #333D4B !important;
+            font-size: 9.5px !important;
+            font-weight: 800 !important;
+            padding: 2px 7px !important;
+            border-radius: 999px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 3px !important;
             pointer-events: none !important;
         }
-        /* 左上角「置顶 / 共听中」抖音胶囊角标 */
-        .lt-dy-top-badge {
+        /* 左上角「置顶」小标签 */
+        .lt-sq-pin-tag {
             position: absolute !important;
             left: 6px !important; top: 6px !important;
-            background: rgba(255, 255, 255, 0.90) !important;
-            backdrop-filter: blur(6px) !important;
-            color: #2C3440 !important;
-            font-size: 9px !important;
-            font-weight: 800 !important;
-            padding: 2px 6px !important;
-            border-radius: 5px !important;
-            pointer-events: none !important;
-        }
-        .lt-dy-top-badge.pin {
             background: #4E5968 !important;
             color: #FFFFFF !important;
+            font-size: 8.5px !important;
+            font-weight: 800 !important;
+            padding: 2px 6px !important;
+            border-radius: 6px !important;
+            pointer-events: none !important;
         }
-        /* 右上角隐形删除小点 */
-        .lt-dy-del {
-            position: absolute !important;
-            right: 5px !important; top: 5px !important;
-            width: 18px !important; height: 18px !important;
-            border-radius: 50% !important;
-            background: rgba(0, 0, 0, 0.28) !important;
-            color: #FFFFFF !important;
-            font-size: 10px !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            opacity: 0.75 !important;
-            z-index: 5 !important;
+        /* 方图正下方干净的 Char 名字与删除小点 */
+        .lt-sq-meta {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 2px !important;
         }
+        .lt-sq-name {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            color: #2C3440 !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+            flex: 1 !important;
+        }
+        .lt-sq-del {
+            font-size: 11px !important;
+            color: #B0B8C1 !important;
+            padding: 0 3px !important;
+            cursor: pointer !important;
+        }
+        .lt-sq-del:hover { color: #4E5968 !important; }
     `;
     doc.head.appendChild(airStyle);
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎬 核心 3：将「抖音3列大头像最近聊过 Char 墙」自动挂载到个人主页！
+    // 🎬 核心逻辑：把「喜欢Char」作为个人主页的第 1 个独立 Tab 页签注入！
     // ══════════════════════════════════════════════════════════════════════════
-    function buildDouyinGridHtml() {
-        const wall = loadCharWall();
-        const cardsHtml = wall.map((ch, idx) => `
-            <div class="lt-dy-card" data-dycharidx="${idx}" title="点击让「${ch.name}」陪你一起听歌">
-                <img class="lt-dy-img" src="${ch.ava}" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_CHAR_WALL[0].ava}'" />
-                ${idx === 0 || ch.pinned
-                    ? `<span class="lt-dy-top-badge pin">置顶陪听</span>`
-                    : `<span class="lt-dy-top-badge">♪ ${ch.songs || 18}首</span>`
-                }
-                <span class="lt-dy-del" data-dydelidx="${idx}" title="移除这张卡片">×</span>
-                <div class="lt-dy-shade">
-                    <div style="font-size:11.5px;font-weight:800;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                        ${(ch.name || "心动角色").replace(/</g, "&lt;")}
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.88);">
-                        <span>♡ ${ch.likes || "52.0w"}</span>
-                        <span>共听 ›</span>
-                    </div>
+    let activeCustomTab = "chars"; // 默认点开个人主页直接看「喜欢Char」正方形大头像Tab！
+
+    function buildSquareCharTabHtml() {
+        const wall = loadSquareChars();
+        const itemsHtml = wall.map((ch, idx) => `
+            <div class="lt-sq-item" data-sqcharidx="${idx}" title="点击让「${ch.name}」陪你一起听歌">
+                <div class="lt-sq-box">
+                    <img class="lt-sq-img" src="${ch.ava}" referrerpolicy="no-referrer" onerror="this.src='${DEFAULT_SQUARE_CHARS[0].ava}'" />
+                    ${idx === 0 || ch.pinned ? `<span class="lt-sq-pin-tag">陪听中</span>` : ""}
+                    <span class="lt-sq-like-pill"><span style="color:#E56B7A;">♥</span> ${ch.likes || "52.0w"}</span>
+                </div>
+                <div class="lt-sq-meta">
+                    <span class="lt-sq-name">${(ch.name || "心动Char").replace(/</g, "&lt;")}</span>
+                    <span class="lt-sq-del" data-sqdelidx="${idx}" title="移除">×</span>
                 </div>
             </div>
         `).join("");
 
         return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 2px 0 2px;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="font-size:13px;font-weight:800;color:#2C3440;">最近聊过的 Char · 心动喜欢</span>
-                    <span style="font-size:10.5px;font-weight:700;color:#8B95A1;">${wall.length}</span>
-                </div>
-                <label style="font-size:11px;font-weight:700;color:#4E5968;background:#F4F5F8;padding:3px 10px;border-radius:99px;cursor:pointer;">
-                    <span>+ 传自推大图</span>
-                    <input type="file" id="lt-dy-add-inp" accept="image/*" style="display:none;" />
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
+                <span style="font-size:11.5px;font-weight:700;color:#8B95A1;">轻触任意正方形大头像，即可切换 TA 陪你听歌</span>
+                <label style="font-size:11px;font-weight:700;color:#4E5968;background:#F4F5F8;padding:4px 11px;border-radius:99px;cursor:pointer;flex-shrink:0;">
+                    <span>+ 添加方图</span>
+                    <input type="file" id="lt-sq-add-inp" accept="image/*" style="display:none;" />
                 </label>
             </div>
-            <div id="lt-douyin-char-grid">
-                ${cardsHtml}
+            <div id="lt-sq-grid">
+                ${itemsHtml}
             </div>
         `;
     }
 
-    function injectDouyinCharWallIntoProfile() {
-        const overlay = doc.getElementById("st-lt-overlay");
-        if (!overlay || !overlay.classList.contains("open")) return;
+    function bindSquareCharEvents(pane) {
+        if (!pane) return;
+        pane.innerHTML = buildSquareCharTabHtml();
 
-        // 判断当前是否在「个人主页」且未处于单个好友详情子页
-        const profTabs = overlay.querySelector(".lt25-prof-tabs, .lt24-prof-tabs, .lt23-prof-tabs");
-        if (!profTabs) return;
-
-        autoHarvestTavernRecentChars();
-
-        let section = doc.getElementById("lt-douyin-char-section");
-        if (!section) {
-            section = doc.createElement("div");
-            section.id = "lt-douyin-char-section";
-            // 插入在个人主页「共听好友圈」与「下方三栏Tab」之间，视觉位置跟抖音/INS主页完全一致！
-            profTabs.parentElement.insertBefore(section, profTabs);
-            renderAndBindDouyinWall(section);
-        }
-    }
-
-    function renderAndBindDouyinWall(section) {
-        if (!section) return;
-        section.innerHTML = buildDouyinGridHtml();
-
-        // 1. 点击任意一张大头像卡：把这位 Char 直接设为当前陪听伴侣，并添加到上方好友圈！
-        section.querySelectorAll("[data-dycharidx]").forEach((card) => {
+        // 点击任意正方形 Char 大头像：设为当前陪听伴侣！
+        pane.querySelectorAll("[data-sqcharidx]").forEach((card) => {
             card.onclick = (e) => {
-                if (e.target.hasAttribute("data-dydelidx")) return;
-                const idx = Number(card.getAttribute("data-dycharidx"));
-                const wall = loadCharWall();
+                if (e.target.hasAttribute("data-sqdelidx")) return;
+                const idx = Number(card.getAttribute("data-sqcharidx"));
+                const wall = loadSquareChars();
                 const picked = wall[idx];
                 if (!picked) return;
 
-                // 置顶该角色并同步进共听伴侣存档
+                wall.forEach((x) => { x.pinned = false; });
                 wall.splice(idx, 1);
                 picked.pinned = true;
-                picked.songs = (picked.songs || 15) + 1;
                 wall.unshift(picked);
-                saveCharWall(wall);
+                saveSquareChars(wall);
 
                 try {
                     const ls = JSON.parse(localStorage.getItem(LISTEN_STORE_KEY) || "{}");
@@ -2270,7 +2228,6 @@
                     localStorage.setItem("st_sumoul_friends_list_v19", JSON.stringify(fList));
                 } catch (err) {}
 
-                // 同步更新页面上所有伴侣头像与昵称
                 doc.querySelectorAll(".lt25-friend-ava-sync, .lt24-friend-ava-sync, .lt23-friend-ava-sync").forEach((im) => { im.src = picked.ava; im.style.opacity = "1"; });
                 doc.querySelectorAll(".lt25-friend-name-sync, .lt24-friend-name-sync, .lt23-friend-name-sync").forEach((nm) => { nm.textContent = picked.name; });
 
@@ -2278,52 +2235,52 @@
                 if (toast) {
                     toast.innerHTML = `<div style="font-size:12px;font-weight:800;color:#2C3440;width:100%;text-align:center;">🤍 已切换「${picked.name}」陪你一起听歌！</div>`;
                     toast.classList.add("show");
-                    setTimeout(() => toast.classList.remove("show"), 2600);
+                    setTimeout(() => toast.classList.remove("show"), 2500);
                 }
-                renderAndBindDouyinWall(section);
+                bindSquareCharEvents(pane);
             };
         });
 
-        // 2. 点击卡片右上角 × 删除该卡片
-        section.querySelectorAll("[data-dydelidx]").forEach((delBtn) => {
+        // 删除单张方图
+        pane.querySelectorAll("[data-sqdelidx]").forEach((delBtn) => {
             delBtn.onclick = (e) => {
                 e.stopPropagation();
-                const idx = Number(delBtn.getAttribute("data-dydelidx"));
-                const wall = loadCharWall();
+                const idx = Number(delBtn.getAttribute("data-sqdelidx"));
+                const wall = loadSquareChars();
                 wall.splice(idx, 1);
-                saveCharWall(wall);
-                renderAndBindDouyinWall(section);
+                saveSquareChars(wall);
+                bindSquareCharEvents(pane);
             };
         });
 
-        // 3. 点击「+ 传自推大图」从手机相册自由添加角色大图进 3 列照片墙
-        doc.getElementById("lt-dy-add-inp")?.addEventListener("change", (e) => {
+        // 从相册上传 1:1 正方形自推大头像
+        doc.getElementById("lt-sq-add-inp")?.addEventListener("change", (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            const cName = prompt("给这张大头像填一个 Char 名字：", "心动自推") || "心动角色";
+            const cName = prompt("给这张正方形大头像填一个 Char 名字：", "心动自推") || "心动Char";
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
                 img.onload = () => {
+                    // 自动居中裁剪为 400×400 超清 1:1 正方形！
                     const canvas = doc.createElement("canvas");
-                    canvas.width = 360;
-                    canvas.height = 480;
+                    canvas.width = 400;
+                    canvas.height = 400;
                     const ctx = canvas.getContext("2d");
-                    const scale = Math.max(360 / img.width, 480 / img.height);
-                    const sw = 360 / scale, sh = 480 / scale;
-                    const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
-                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 360, 480);
+                    const minDim = Math.min(img.width, img.height);
+                    const sx = (img.width - minDim) / 2;
+                    const sy = (img.height - minDim) / 2;
+                    ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, 400, 400);
 
-                    const wall = loadCharWall();
+                    const wall = loadSquareChars();
                     wall.unshift({
                         name: cName.trim(),
-                        ava: canvas.toDataURL("image/jpeg", 0.88),
+                        ava: canvas.toDataURL("image/jpeg", 0.90),
                         likes: "99.9w",
-                        pinned: true,
-                        songs: 36
+                        pinned: true
                     });
-                    saveCharWall(wall);
-                    renderAndBindDouyinWall(section);
+                    saveSquareChars(wall);
+                    bindSquareCharEvents(pane);
                 };
                 img.src = ev.target.result;
             };
@@ -2331,6 +2288,67 @@
         });
     }
 
+    function upgradeProfileTabsWithSquareWall() {
+        const overlay = doc.getElementById("st-lt-overlay");
+        if (!overlay || !overlay.classList.contains("open")) return;
+
+        const profTabs = overlay.querySelector(".lt25-prof-tabs, .lt24-prof-tabs, .lt23-prof-tabs");
+        if (!profTabs) return;
+
+        harvestTavernChars();
+
+        // 1. 将原本的 3 栏 Tab 升级为 4 栏独立 Tab（第 1 栏就是「喜欢Char」！）
+        if (!profTabs.classList.contains("four-tabs")) {
+            profTabs.classList.add("four-tabs");
+            const charTabBtn = doc.createElement("div");
+            charTabBtn.className = "lt25-ptab";
+            charTabBtn.id = "lt-ptab-chars";
+            charTabBtn.textContent = "喜欢Char";
+            profTabs.insertBefore(charTabBtn, profTabs.firstChild);
+
+            // 点击原有的 3 个 Tab（收藏歌单 / 房间与绑定 / 主题与调色）时，切换到对应内容
+            profTabs.querySelectorAll("[data-ptab]").forEach((origBtn) => {
+                origBtn.addEventListener("click", () => {
+                    activeCustomTab = origBtn.getAttribute("data-ptab");
+                }, true);
+            });
+
+            // 点击「喜欢Char」Tab 时，高亮该 Tab 并展示 1:1 正方形大头像九宫格！
+            charTabBtn.onclick = (e) => {
+                e.stopPropagation();
+                activeCustomTab = "chars";
+                syncTabVisibility(profTabs);
+            };
+        }
+
+        syncTabVisibility(profTabs);
+    }
+
+    function syncTabVisibility(profTabs) {
+        const charTabBtn = doc.getElementById("lt-ptab-chars");
+        const origBodyEl = profTabs.nextElementSibling;
+        if (!charTabBtn || !origBodyEl) return;
+
+        let sqPane = doc.getElementById("lt-sq-char-pane");
+        if (!sqPane) {
+            sqPane = doc.createElement("div");
+            sqPane.id = "lt-sq-char-pane";
+            profTabs.parentElement.appendChild(sqPane);
+            bindSquareCharEvents(sqPane);
+        }
+
+        if (activeCustomTab === "chars") {
+            profTabs.querySelectorAll(".lt25-ptab").forEach((b) => b.classList.remove("on"));
+            charTabBtn.classList.add("on");
+            if (origBodyEl.id !== "lt-sq-char-pane") origBodyEl.style.display = "none";
+            sqPane.style.display = "flex";
+        } else {
+            charTabBtn.classList.remove("on");
+            if (origBodyEl.id !== "lt-sq-char-pane") origBodyEl.style.display = "";
+            sqPane.style.display = "none";
+        }
+    }
+
     if (win.__smtDouyinWallTimer) clearInterval(win.__smtDouyinWallTimer);
-    win.__smtDouyinWallTimer = setInterval(injectDouyinCharWallIntoProfile, 400);
+    win.__smtDouyinWallTimer = setInterval(upgradeProfileTabsWithSquareWall, 300);
 })();
