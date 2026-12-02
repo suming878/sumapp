@@ -1562,11 +1562,11 @@
     setTimeout(() => connectRoom(loadSave().roomCode || "0520"), 400);
 })();
 // ==========================================================================
-// 🐾✨ 【猫犬同行 · v10.5 告别肥胖！「12×22 修长灵动比例」高清像素角色重绘补丁】
-// 📌 用法：不用删改前面的代码！直接把这一段追加粘贴在 ittakestwo.js 的最末尾即可！
+// 🐾✨ 【猫犬同行 · v10.8 黄金小巧三头身(12×15不胖不瘦) + 1080P超清锐利打字气泡与名字补丁】
+// 📌 用法：直接粘贴在 ittakestwo.js 的最末尾（或替换刚才最末尾那段补丁）即可！
 // 核心修复：
-// 1. 【彻底瘦身 45%】：废除之前 20×19 正方形大胖墩点阵！重绘为「12宽×22高」修长纤细的二头身像素小猫与小狗（小巧脸蛋 + 纤细6格小腰身 + 灵巧长腿）！
-// 2. 【2倍超采样精细像素】：在保持像素风颗粒感的同时，将角色与文字渲染精度提升 200%，画面干净协调、绝不臃肿！
+// 1. 【打字与名字 100% 超清锐利】：废除原本在 320×180 画布里糊成马赛克的 6px 像素字！改用原生超清矢量 DOM 图层实时跟随小猫小狗头顶，打出来的字清晰百倍！
+// 2. 【角色调回「12宽×15高」黄金小巧比例】：稍微调矮、不胖不瘦，小巧玲珑的二头身萌宠比例！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -1575,173 +1575,138 @@
     const STORE_KEY = "st_sumoul_catdog_truepixel_v10";
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎨 14×22 修长纤细比例像素点阵（脸宽仅10格，腰身仅6格，纵向高挑灵动，彻底告别大胖墩！）
+    // 🎨 核心1：「12宽 × 15高」黄金小巧三头身像素小猫 & 小修勾（稍微矮一点、不胖不瘦最协调！）
     // ══════════════════════════════════════════════════════════════════════════
-    const SLIM_PALETTE = {
-        K: "#281E28", // 精致深可可描边
+    const PET_PAL = {
+        K: "#281E28", // 深可可轮廓
         W: "#FFFFFF", // 纯白毛色
-        S: "#E2E7F0", // 柔和立体暗部
-        M: "#E0AE92", // 布偶猫浅奶咖色耳朵/刘海
-        P: "#FF94B2", // 蜜桃粉内耳/腮红
-        D: "#F7CBA1", // 修勾奶油杏色
-        E: "#CC8B5A", // 修勾焦糖色垂耳
-        B: "#5C8AE6", // 灵动水手服/背带裤蓝
-        R: "#FF5C77", // 草莓红/围巾红
-        Y: "#FFD152", // 皇冠金/铃铛金
+        S: "#E2E7F0", // 柔和阴影
+        M: "#E0AE92", // 布偶猫浅奶咖色
+        P: "#FF94B2", // 蜜桃粉耳/腮红
+        D: "#F7CBA1", // 小狗奶油杏色
+        E: "#CC8B5A", // 小狗焦糖垂耳
+        B: "#68A2EB", // 小猫海盐蓝小背心
+        R: "#FF637D", // 小狗草莓红小背心
+        Y: "#FFD152", // 金铃铛/皇冠
         G: "#52C478"  // 嫩芽绿
     };
 
-    // 🐱 P1：修长灵巧「奶咖布偶猫少女/少年」(14宽 × 22高：小巧尖耳圆头 + 6格纤细小腰身 + 修长双腿 + 纤细S型猫尾)
-    const SLIM_CAT_IDLE = [
-        "..KK......KK..",
-        ".KMMK....KMMK.",
-        ".KMPWKkkKWPMK.",
-        ".KMMWWWWWWMMK.",
-        "KMWWWWWWWWWWMK",
-        "KWWKWWWWWWKWWK",
-        "KWWKWWWWWWKWWK",
-        "KWPWWWWWWWWPWK",
-        ".KSWWWWWWWWSK.",
-        "..KKKKKKKKKK..",
-        "....KYYYYK....",
-        "...KWWWWWWK...",
-        "..KWWBBBBWWK..",
-        "..KWBBBBBBWK.K",
-        "...KBBBBBBK.KW",
-        "...KBBBBBBKKW.",
-        "....KWWWWK.K..",
-        "....KW..WK....",
-        "....KW..WK....",
-        "....KK..KK....",
-        "..............",
-        ".............."
+    // 🐱 P1：12宽 × 15高 黄金小巧布偶猫（尖耳 + 8格小圆脸 + 6格小巧身子 + 2格小短腿）
+    constCHIBI_CAT_IDLE = [
+        ".KK......KK.",
+        "KMMKkkkkKMMK",
+        "KMPWWWWWWPMK",
+        "KMWWWWWWWWMK",
+        "KWKWWWWWWKWK",
+        "KWKWWWWWWKWK",
+        "KWPWWWWWWPWK",
+        ".KKKKKKKKKK.",
+        "...KYYYYK...",
+        "..KWBBBBWK..",
+        "..KBBBBBBK.K",
+        "...KBBBBK.KW",
+        "...KWWWWKK..",
+        "...KK..KK...",
+        "............"
     ];
 
-    const SLIM_CAT_WALK = [
-        "..KK......KK..",
-        ".KMMK....KMMK.",
-        ".KMPWKkkKWPMK.",
-        ".KMMWWWWWWMMK.",
-        "KMWWWWWWWWWWMK",
-        "KWWKWWWWWWKWWK",
-        "KWWKWWWWWWKWWK",
-        "KWPWWWWWWWWPWK",
-        ".KSWWWWWWWWSK.",
-        "..KKKKKKKKKK..",
-        "....KYYYYK....",
-        "...KWWWWWWK...",
-        "..KWWBBBBWWK..",
-        "..KWBBBBBBWK.K",
-        "...KBBBBBBK.KW",
-        "...KBBBBBBKKW.",
-        "....KWWWWK....",
-        "...KW....WK...",
-        "...KK....KK...",
-        "..............",
-        "..............",
-        ".............."
+    const CHIBI_CAT_WALK = [
+        ".KK......KK.",
+        "KMMKkkkkKMMK",
+        "KMPWWWWWWPMK",
+        "KMWWWWWWWWMK",
+        "KWKWWWWWWKWK",
+        "KWKWWWWWWKWK",
+        "KWPWWWWWWPWK",
+        ".KKKKKKKKKK.",
+        "...KYYYYK...",
+        "..KWBBBBWK..",
+        "..KBBBBBBKK.",
+        "...KBBBBKWK.",
+        "..KW....WK..",
+        "..KK....KK..",
+        "............"
     ];
 
-    // 🐶 P2：修长元气「奶油垂耳修勾少年」(14宽 × 22高：小巧圆头 + 贴脸细垂耳 + 纤细小背带裤 + 轻快长腿)
-    const SLIM_DOG_IDLE = [
-        "...KKKKKKKK...",
-        "..KDDDDDDDDK..",
-        ".KEDDWWWWDDЕK.",
-        "KEEDWWWWWWDEEK",
-        "KEEWKKWWKKWEEK",
-        "KEEWKKWWKKWEEK",
-        "KEEWWWWWWWWEEK",
-        ".KKWPWWWWPWKK.",
-        "..KSWWWWWWWSK.",
-        "...KKKKKKKK...",
-        "....KRRRRK....",
-        "...KDDDDDDK...",
-        "..KDDRRRRDDK..",
-        "..KDRRRRRRDKK.",
-        "...KRRRRRRKWK.",
-        "...KRRRRRRK...",
-        "....KWWWWK....",
-        "....KW..WK....",
-        "....KW..WK....",
-        "....KK..KK....",
-        "..............",
-        ".............."
+    // 🐶 P2：12宽 × 15高 黄金小巧垂耳修勾（焦糖垂耳 + 奶油小圆脸 + 红色小背心 + 欢快小短腿）
+    const CHIBI_DOG_IDLE = [
+        "..KKKKKKKK..",
+        ".KDDDDDDDDK.",
+        "KEEDWWWWDEEK",
+        "KEEWKKKKWEEK",
+        "KEEWKKKKWEEK",
+        "KEEWWWWWWEEK",
+        ".KWPWWWWPWK.",
+        "..KKKKKKKK..",
+        "...KYYYYK...",
+        "..KDRRRRDK..",
+        "..KRRRRRRKK.",
+        "...KRRRRKWK.",
+        "...KWWWWK...",
+        "...KK..KK...",
+        "............"
     ];
 
-    const SLIM_DOG_WALK = [
-        "...KKKKKKKK...",
-        "..KDDDDDDDDK..",
-        ".KEDDWWWWDDЕK.",
-        "KEEDWWWWWWDEEK",
-        "KEEWKKWWKKWEEK",
-        "KEEWKKWWKKWEEK",
-        "KEEWWWWWWWWEEK",
-        ".KKWPWWWWPWKK.",
-        "..KSWWWWWWWSK.",
-        "...KKKKKKKK...",
-        "....KRRRRK....",
-        "...KDDDDDDK...",
-        "..KDDRRRRDDK..",
-        "..KDRRRRRRDKK.",
-        "...KRRRRRRKWK.",
-        "...KRRRRRRK...",
-        "....KWWWWK....",
-        "...KW....WK...",
-        "...KK....KK...",
-        "..............",
-        "..............",
-        ".............."
+    const CHIBI_DOG_WALK = [
+        "..KKKKKKKK..",
+        ".KDDDDDDDDK.",
+        "KEEDWWWWDEEK",
+        "KEEWKKKKWEEK",
+        "KEEWKKKKWEEK",
+        "KEEWWWWWWEEK",
+        ".KWPWWWWPWK.",
+        "..KKKKKKKK..",
+        "...KYYYYK...",
+        "..KDRRRRDK..",
+        "..KRRRRRRK..",
+        "...KRRRRK...",
+        "..KW....WK..",
+        "..KK....KK..",
+        "............"
     ];
 
-    function drawSlimAccessory(ctx, outfitId) {
+    function drawChibiHat(ctx, outfitId) {
         const px = (gx, gy, col) => {
-            ctx.fillStyle = SLIM_PALETTE[col] || col;
+            ctx.fillStyle = PET_PAL[col] || col;
             ctx.fillRect(gx, gy, 1, 1);
         };
         if (outfitId === "ribbon") {
-            px(4, -1, "R"); px(5, -1, "R"); px(6, -1, "Y"); px(7, -1, "Y"); px(8, -1, "R"); px(9, -1, "R");
-            px(4, 0, "R"); px(9, 0, "R");
+            px(3, -1, "R"); px(4, -1, "R"); px(5, -1, "Y"); px(6, -1, "Y"); px(7, -1, "R"); px(8, -1, "R");
         } else if (outfitId === "sprout") {
-            px(6, -3, "G"); px(5, -3, "G"); px(8, -3, "G"); px(7, -2, "G"); px(7, -1, "G");
+            px(5, -2, "G"); px(4, -2, "G"); px(7, -2, "G"); px(6, -1, "G");
         } else if (outfitId === "berry") {
-            for (let x = 3; x <= 10; x++) { px(x, 0, "R"); px(x, 1, "R"); }
-            px(6, -1, "G"); px(7, -1, "G"); px(5, 1, "W"); px(8, 1, "W");
+            for (let x = 3; x <= 8; x++) px(x, 0, "R");
+            px(5, -1, "G"); px(6, -1, "G");
         } else if (outfitId === "scarf") {
-            for (let x = 3; x <= 10; x++) { px(x, 10, "R"); px(x, 11, "R"); }
-            px(9, 12, "R"); px(9, 13, "R");
+            for (let x = 2; x <= 9; x++) px(x, 8, "R");
+            px(8, 9, "R"); px(8, 10, "R");
         } else if (outfitId === "glasses") {
-            for (let x = 2; x <= 5; x++) px(x, 5, "K");
-            for (let x = 8; x <= 11; x++) px(x, 5, "K");
-            px(6, 5, "K"); px(7, 5, "K");
+            for (let x = 2; x <= 4; x++) px(x, 4, "K");
+            for (let x = 7; x <= 9; x++) px(x, 4, "K");
+            px(5, 4, "K"); px(6, 4, "K");
         } else if (outfitId === "angel") {
-            for (let x = 4; x <= 9; x++) px(x, -2, "Y");
-            px(0, 12, "W"); px(1, 12, "W"); px(12, 12, "W"); px(13, 12, "W");
+            for (let x = 4; x <= 7; x++) px(x, -2, "Y");
+            px(0, 9, "W"); px(11, 9, "W");
         } else if (outfitId === "crown") {
-            px(4, -2, "Y"); px(6, -2, "Y"); px(7, -2, "Y"); px(9, -2, "Y");
-            for (let x = 4; x <= 9; x++) px(x, -1, "Y");
+            px(3, -2, "Y"); px(5, -2, "Y"); px(6, -2, "Y"); px(8, -2, "Y");
+            for (let x = 3; x <= 8; x++) px(x, -1, "Y");
         }
     }
 
-    function renderSlimSpriteAt(ctx, x, y, isCat, outfitId, isWalk, isBlink, flipLeft) {
+    function renderCompactChibiAt(ctx, x, y, isCat, outfitId, isWalk, isBlink) {
         const grid = isCat
-            ? (isWalk ? SLIM_CAT_WALK : SLIM_CAT_IDLE)
-            : (isWalk ? SLIM_DOG_WALK : SLIM_DOG_IDLE);
+            ? (isWalk ? CHIBI_CAT_WALK : CHIBI_CAT_IDLE)
+            : (isWalk ? CHIBI_DOG_WALK : CHIBI_DOG_IDLE);
 
         ctx.save();
-        // 脚下小巧阴影（仅 8 格宽，彻底告别之前 16 格的大黑块！）
-        ctx.fillStyle = "rgba(40, 30, 40, 0.16)";
+        // 脚下小巧椭圆影
+        ctx.fillStyle = "rgba(40, 30, 40, 0.15)";
         ctx.fillRect(Math.round(x + 5), Math.round(y + 17), 8, 2);
 
-        // 将 14×20 的修长网格以 0.85 精致比例居中绘制在角色碰撞盒内，留出充足呼吸感！
-        const drawX = Math.round(x + 2);
-        const drawY = Math.round(y - 1);
-
-        if (flipLeft) {
-            ctx.translate(drawX + 14, drawY);
-            ctx.scale(-1, 1);
-        } else {
-            ctx.translate(drawX, drawY);
-        }
+        // 12×15 的小巧比例，站在地面 (y+18) 上，头顶在 y+4，比之前矮了一截，玲珑可爱！
+        const drawX = Math.round(x + 3);
+        const drawY = Math.round(y + 4);
+        ctx.translate(drawX, drawY);
 
         for (let r = 0; r < grid.length; r++) {
             const row = grid[r];
@@ -1749,68 +1714,215 @@
                 let ch = row[c];
                 if (ch === "." || ch === " ") continue;
                 if (ch === "k") ch = "K";
-                if (ch === "Е") ch = "E";
-                if (isBlink && (r === 4 || r === 5) && ch === "K" && c >= 3 && c <= 10) ch = "W";
-                ctx.fillStyle = SLIM_PALETTE[ch] || "#FFFFFF";
+                if (isBlink && (r === 3 || r === 4) && ch === "K" && c >= 2 && c <= 9) ch = "W";
+                ctx.fillStyle = PET_PAL[ch] || "#FFFFFF";
                 ctx.fillRect(c, r, 1, 1);
             }
         }
-
-        drawSlimAccessory(ctx, outfitId);
+        drawChibiHat(ctx, outfitId);
         ctx.restore();
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🔄 实时拦截旧版肥胖角色绘制，无缝替换为「12×22 修长纤细二头身像素小人」！
+    // 💬 核心2：1080P 超清矢量头顶名字 & 打字对话气泡浮动层（彻底解决像素字模糊看不清！）
     // ══════════════════════════════════════════════════════════════════════════
+    doc.getElementById("st-cd10-hdtext-css")?.remove();
+    const hdCss = doc.createElement("style");
+    hdCss.id = "st-cd10-hdtext-css";
+    hdCss.textContent = `
+        /* 超清矢量跟随层：与 320×180 画布完全同步对齐，但文字使用手机最高清视网膜字体渲染！ */
+        #cd10-hd-label-layer {
+            position: absolute !important;
+            pointer-events: none !important;
+            z-index: 15 !important;
+            overflow: visible !important;
+        }
+        .cd10-hd-actor-tag {
+            position: absolute !important;
+            transform: translate(-50%, -100%) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 3px !important;
+            white-space: nowrap !important;
+            will-change: left, top !important;
+        }
+        .cd10-hd-name {
+            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "PingFang SC", sans-serif !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            color: #281E28 !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            padding: 1px 6px !important;
+            border-radius: 999px !important;
+            border: 1.5px solid #281E28 !important;
+            line-height: 1.2 !important;
+        }
+        .cd10-hd-bubble {
+            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "PingFang SC", sans-serif !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+            color: #FFFFFF !important;
+            background: #281E28 !important;
+            border: 2px solid #FFFFFF !important;
+            padding: 4px 10px !important;
+            border-radius: 10px !important;
+            max-width: 220px !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+            display: none;
+        }
+        .cd10-hd-bubble.show {
+            display: block !important;
+        }
+    `;
+    doc.head.appendChild(hdCss);
+
+    let p1ScreenPos = { x: 20, y: 120, name: "咪咪", bubble: "" };
+    let p2ScreenPos = { x: 42, y: 120, name: "汪汪", bubble: "" };
+
+    function updateHdDomLabels() {
+        const ov = doc.getElementById("st-itt-overlay");
+        const cvs = doc.getElementById("cd10-cvs");
+        if (!ov || !ov.classList.contains("open") || !cvs) return;
+
+        let layer = doc.getElementById("cd10-hd-label-layer");
+        if (!layer) {
+            layer = doc.createElement("div");
+            layer.id = "cd10-hd-label-layer";
+            layer.innerHTML = `
+                <div class="cd10-hd-actor-tag" id="cd10-hd-p1">
+                    <div class="cd10-hd-bubble" id="cd10-hd-b1"></div>
+                    <div class="cd10-hd-name" id="cd10-hd-n1">咪咪</div>
+                </div>
+                <div class="cd10-hd-actor-tag" id="cd10-hd-p2">
+                    <div class="cd10-hd-bubble" id="cd10-hd-b2"></div>
+                    <div class="cd10-hd-name" id="cd10-hd-n2">汪汪</div>
+                </div>
+            `;
+            ov.appendChild(layer);
+        }
+
+        // 计算 320×180 画布在当前视口中的实际 object-fit: contain 矩形位置
+        const boxW = ov.offsetWidth || 360;
+        const boxH = ov.offsetHeight || 260;
+        const scale = Math.min(boxW / 320, boxH / 180);
+        const renderW = 320 * scale;
+        const renderH = 180 * scale;
+        const leftOff = (boxW - renderW) / 2;
+        const topOff = (boxH - renderH) / 2;
+
+        layer.style.cssText = `left:${leftOff}px!important;top:${topOff}px!important;width:${renderW}px!important;height:${renderH}px!important;`;
+
+        const tag1 = doc.getElementById("cd10-hd-p1");
+        const n1 = doc.getElementById("cd10-hd-n1");
+        const b1 = doc.getElementById("cd10-hd-b1");
+        if (tag1 && n1 && b1) {
+            tag1.style.left = `${((p1ScreenPos.x + 9) / 320) * 100}%`;
+            tag1.style.top = `${(Math.max(8, p1ScreenPos.y + 2) / 180) * 100}%`;
+            n1.textContent = p1ScreenPos.name;
+            if (p1ScreenPos.bubble) {
+                b1.textContent = p1ScreenPos.bubble;
+                b1.classList.add("show");
+            } else {
+                b1.classList.remove("show");
+            }
+        }
+
+        const tag2 = doc.getElementById("cd10-hd-p2");
+        const n2 = doc.getElementById("cd10-hd-n2");
+        const b2 = doc.getElementById("cd10-hd-b2");
+        if (tag2 && n2 && b2) {
+            tag2.style.left = `${((p2ScreenPos.x + 9) / 320) * 100}%`;
+            tag2.style.top = `${(Math.max(8, p2ScreenPos.y + 2) / 180) * 100}%`;
+            n2.textContent = p2ScreenPos.name;
+            if (p2ScreenPos.bubble) {
+                b2.textContent = p2ScreenPos.bubble;
+                b2.classList.add("show");
+            } else {
+                b2.classList.remove("show");
+            }
+        }
+    }
+
+    // 拦截旧版肥胖/竹竿像素绘制与模糊 6px 像素字，替换为「12×15 小巧三头身」+「1080P 超清 DOM 文字层」！
     const OUTFIT_IDS = ["pure", "ribbon", "sprout", "berry", "scarf", "glasses", "angel", "crown"];
+    let skipCount = 0;
+    let petSeq = 0;
+    let lastTs = 0;
+    let textCallSeq = 0;
 
-    if (!CanvasRenderingContext2D.prototype.__slimPixelPatched) {
-        CanvasRenderingContext2D.prototype.__slimPixelPatched = true;
-        const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+    const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+    CanvasRenderingContext2D.prototype.__slimPixelPatched = true;
 
-        // 拦截脚底 16×2 肥胖阴影特征，直接接管整个角色的渲染！
-        let skipNextRects = 0;
-        let actorToggle = 0;
-        let lastFrameTs = 0;
+    CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+        if (this.canvas && (this.canvas.id === "cd10-cvs" || this.canvas.width === 48)) {
+            // 识别角色开始的脚底阴影特征
+            if ((w === 16 || w === 8) && h === 2 && String(this.fillStyle).includes("0.1")) {
+                const now = performance.now();
+                if (now - lastTs > 8) { petSeq = 0; textCallSeq = 0; lastTs = now; }
+                petSeq++;
+                const isCat = (petSeq % 2 === 1);
 
-        CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
-            if (this.canvas && (this.canvas.id === "cd10-cvs" || this.canvas.width === 48)) {
-                // 识别到旧版肥胖角色开始的标志性脚底宽阴影 (w === 16 && h === 2)
-                if (w === 16 && h === 2 && this.fillStyle.includes("0.18")) {
-                    const now = performance.now();
-                    if (now - lastFrameTs > 8) { actorToggle = 0; lastFrameTs = now; }
-                    actorToggle++;
-                    const isCat = (actorToggle % 2 === 1);
+                let outfitIdx = 0;
+                try {
+                    const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+                    outfitIdx = s.outfitIdx || 0;
+                } catch (e) {}
 
-                    let outfitIdx = 0;
-                    try {
-                        const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-                        outfitIdx = s.outfitIdx || 0;
-                    } catch (e) {}
+                const realX = w === 16 ? x - 2 : x - 5;
+                const realY = y - 17;
+                if (this.canvas.id === "cd10-cvs") {
+                    if (isCat) { p1ScreenPos.x = realX; p1ScreenPos.y = realY; p1ScreenPos.bubble = ""; }
+                    else { p2ScreenPos.x = realX; p2ScreenPos.y = realY; p2ScreenPos.bubble = ""; }
+                }
 
-                    // 开启内部重绘锁，绘制修长版像素小猫/修勾，并吞掉旧版肥胖像素点！
-                    this.__drawingSlim = true;
-                    const isBlink = (Date.now() + (isCat ? 0 : 800)) % 3400 > 3220;
-                    const isWalk = (Math.floor(Date.now() / 120) % 2 === 1) && this.canvas.id === "cd10-cvs";
-                    renderSlimSpriteAt(this, x - 2, y - 17, isCat, OUTFIT_IDS[outfitIdx % OUTFIT_IDS.length], isWalk, isBlink, false);
-                    this.__drawingSlim = false;
+                this.__drawingChibi = true;
+                const isBlink = (Date.now() + (isCat ? 0 : 800)) % 3400 > 3220;
+                const isWalk = (Math.floor(Date.now() / 120) % 2 === 1) && this.canvas.id === "cd10-cvs";
+                renderCompactChibiAt(this, realX, realY, isCat, OUTFIT_IDS[outfitIdx % OUTFIT_IDS.length], isWalk, isBlink);
+                this.__drawingChibi = false;
 
-                    skipNextRects = 260; // 屏蔽紧随其后的旧版肥胖像素块
+                skipCount = 300;
+                return;
+            }
+
+            if (skipCount > 0 && !this.__drawingChibi) {
+                if (w > 3 || h > 3) {
+                    skipCount = 0;
+                    // 屏蔽旧版在低分辨率画布上画的粗糙气泡黑块
+                    if (h === 11 || h === 9) return;
+                } else {
+                    skipCount--;
                     return;
                 }
-
-                if (skipNextRects > 0 && !this.__drawingSlim) {
-                    // 如果遇到宽度大于 3 的非单格像素（说明角色已经画完，到了后面的UI或气泡），立即停止屏蔽
-                    if (w > 3 || h > 3) {
-                        skipNextRects = 0;
-                    } else {
-                        skipNextRects--;
-                        return;
-                    }
-                }
             }
-            return origFillRect.call(this, x, y, w, h);
+        }
+        return origFillRect.call(this, x, y, w, h);
+    };
+
+    // 拦截画布上模糊不清的 6px fillText，转交 1080P 超清 DOM 标签层显示！
+    if (!CanvasRenderingContext2D.prototype.__hdTextPatched) {
+        CanvasRenderingContext2D.prototype.__hdTextPatched = true;
+        const origFillText = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function (txt, x, y, ...rest) {
+            if (this.canvas && this.canvas.id === "cd10-cvs") {
+                const str = String(txt || "");
+                // 根据 x 坐标判断这行字属于 P1 还是 P2
+                const dist1 = Math.abs(x - (p1ScreenPos.x + 10));
+                const dist2 = Math.abs(x - (p2ScreenPos.x + 10));
+                const target = dist1 <= dist2 ? p1ScreenPos : p2ScreenPos;
+
+                if (y >= target.y - 5) {
+                    target.name = str;
+                } else {
+                    target.bubble = str;
+                }
+                updateHdDomLabels();
+                return; // 不在 320×180 画布上画糊字！
+            }
+            return origFillText.call(this, txt, x, y, ...rest);
         };
     }
 })();
