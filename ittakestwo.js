@@ -1289,3 +1289,557 @@
 
     setTimeout(() => connectRoom(loadSave().roomCode || "0520"), 400);
 })();
+// ==========================================================================
+// 🐾🪙📱 【猫犬同行 · 终极进化补丁：真·全屏横屏破界铺满 + 顶部收纳为1个菜单钮 + 金币买高定萌宠衣服 + 奶fufu三头身萌宠重绘】
+// 📌 用法：不用删改前面的代码！直接把这一整段追加粘贴在 ittakestwo.js 的最末尾即可！
+// ==========================================================================
+(function () {
+    let win = window, doc = document;
+    try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
+
+    const STORE_KEY = "st_sumoul_catdog_itt_v3";
+    const SHOP_KEY = "st_sumoul_catdog_shop_v4";
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🪙 核心1：金币系统与 8 套高颜值萌宠服装商店数据
+    // ══════════════════════════════════════════════════════════════════════════
+    const CUTE_OUTFITS_SHOP = [
+        { id: "pure",     name: "奶fufu原味毛绒", price: 0,   desc: "蓬松柔软的棉花糖原生毛色", coat: "none",   hat: "none",   collar: "#F4A6B8" },
+        { id: "sailor",   name: "大耳狗水手服",   price: 100, desc: "海盐蓝水手领巾配纯白海军小制服", coat: "#75A8D9", hat: "sailor", collar: "#5279A8" },
+        { id: "straw",    name: "草莓奶油蓬蓬裙", price: 150, desc: "粉嫩草莓洛丽塔背带裙配白蕾丝", coat: "#FF85A2", hat: "berry",  collar: "#E05A6B" },
+        { id: "bee",      name: "小蜜蜂条纹背带", price: 200, desc: "奶黄黑条纹蜜蜂毛衣配圆球触角", coat: "#FAD96B", hat: "bee",    collar: "#262C36" },
+        { id: "kuromi",   name: "甜酷小恶魔斗篷", price: 260, desc: "暗夜紫哥特小披风配粉色蝴蝶结", coat: "#8E6BB0", hat: "ribbon", collar: "#362C47" },
+        { id: "dino",     name: "薄荷小恐龙连体衣", price: 320, desc: "软萌薄荷绿恐龙连帽绒毛睡衣", coat: "#78C2A4", hat: "dino",   collar: "#4E9478" },
+        { id: "angel",    name: "丘比特羽翼礼服", price: 400, desc: "丝绒小礼服配纯白发光天使翅膀", coat: "#FFF0F5", hat: "halo",   collar: "#FAD96B" },
+        { id: "royal",    name: "汉南洞皇室披风", price: 500, desc: "流光金迷你王冠配绯红天鹅绒披风", coat: "#D95368", hat: "crown",  collar: "#FAD96B" }
+    ];
+
+    function loadShop() {
+        const def = { coins: 200, owned: ["pure"], equippedIdx: 0 };
+        try {
+            const s = JSON.parse(localStorage.getItem(SHOP_KEY) || "{}");
+            if (!Array.isArray(s.owned) || s.owned.length === 0) s.owned = ["pure"];
+            if (!Number.isFinite(s.coins)) s.coins = 200;
+            return Object.assign(def, s);
+        } catch (e) { return def; }
+    }
+    function saveShop(sh) {
+        try { localStorage.setItem(SHOP_KEY, JSON.stringify(sh)); } catch (e) {}
+    }
+
+    function addCoins(amount, reasonText) {
+        const sh = loadShop();
+        sh.coins = (sh.coins || 0) + amount;
+        saveShop(sh);
+        const coinEl = doc.getElementById("cd4-coin-num");
+        if (coinEl) coinEl.textContent = sh.coins;
+        const toast = doc.getElementById("st-itt-toast");
+        if (toast && reasonText) {
+            toast.textContent = `${reasonText} (+${amount} 金币)`;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2200);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🐱🐶 核心2：重绘「韩国 Fluffy 棉花糖三头身大眼萌猫 & 垂耳马尔济斯修勾 + 立体小衣服」
+    // 拦截原版小猫小狗贴图，替换为圆滚滚大脸颊、水汪汪双高光大眼、穿立体衣服的超萌插画精灵！
+    // ══════════════════════════════════════════════════════════════════════════
+    const fluffyCache = {};
+
+    function buildFluffyPetSvgDataUrl(isCat, outfitIdx = 0) {
+        const key = `${isCat ? "cat" : "dog"}_${outfitIdx}`;
+        if (fluffyCache[key]) return fluffyCache[key];
+
+        const of = CUTE_OUTFITS_SHOP[outfitIdx % CUTE_OUTFITS_SHOP.length] || CUTE_OUTFITS_SHOP[0];
+        const hasCoat = of.coat !== "none";
+        const furMain = isCat ? "#3A3F4D" : "#FFFFFF";
+        const furInner = isCat ? "#FFB3C6" : "#F2EAE4";
+        const eyeIris = isCat ? "#FFE082" : "#2B2320";
+
+        // 立体衣服层（水手服 / 草莓蓬蓬裙 / 蜜蜂条纹衫 / 皇室披风）
+        let clothesSvg = "";
+        if (hasCoat) {
+            clothesSvg = `
+                <!-- 萌宠身上的合身立体小衣服 -->
+                <path d="M23 50 C20 63, 22 72, 30 72 L50 72 C58 72, 60 63, 57 50 Z" fill="${of.coat}" stroke="#262C36" stroke-width="2.4" stroke-linejoin="round"/>
+                ${of.id === "bee" ? `<path d="M22 57 L58 57 M22 64 L58 64" stroke="#262C36" stroke-width="3.5"/>` : ""}
+                ${of.id === "sailor" ? `<polygon points="28,50 52,50 40,61" fill="#FFFFFF" stroke="#262C36" stroke-width="2"/><path d="M37 58 L43 58 L40 65 Z" fill="#E05A6B"/>` : ""}
+                ${of.id === "straw" ? `<path d="M21 69 Q30 74 40 69 Q50 74 59 69" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="59" r="2" fill="#FFF0F5"/><circle cx="46" cy="61" r="2" fill="#FFF0F5"/>` : ""}
+                ${of.id === "royal" || of.id === "kuromi" ? `<path d="M20 51 C10 58, 12 72, 22 71 M60 51 C70 58, 68 72, 58 71" fill="${of.coat}" stroke="#262C36" stroke-width="2.2"/>` : ""}
+                <!-- 领口蝴蝶结/金铃铛 -->
+                <path d="M33 50 L47 56 L47 50 L33 56 Z" fill="${of.collar}" stroke="#262C36" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="40" cy="53" r="2.8" fill="#FAD96B" stroke="#262C36" stroke-width="1.5"/>
+            `;
+        } else {
+            clothesSvg = `
+                <path d="M24 50 C21 63, 23 72, 30 72 L50 72 C57 72, 59 63, 56 50 Z" fill="${furMain}" stroke="#262C36" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M26 51 Q40 56 54 51" fill="none" stroke="${of.collar}" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="40" cy="54" r="3.2" fill="#FAD96B" stroke="#262C36" stroke-width="1.6"/>
+            `;
+        }
+
+        // 头顶高定帽子层
+        let hatSvg = "";
+        if (of.hat === "sailor") {
+            hatSvg = `<ellipse cx="40" cy="14" rx="14" ry="5.5" fill="#FFFFFF" stroke="#262C36" stroke-width="2.2"/><path d="M28 16 Q40 19 52 16" fill="none" stroke="#5279A8" stroke-width="3"/>`;
+        } else if (of.hat === "berry") {
+            hatSvg = `<path d="M24 20 C24 6, 56 6, 56 20 Z" fill="#FF6B8A" stroke="#262C36" stroke-width="2.2"/><path d="M35 9 L40 4 L45 9" fill="none" stroke="#5ACA78" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="14" r="1.5" fill="#FFF0F5"/><circle cx="45" cy="15" r="1.5" fill="#FFF0F5"/>`;
+        } else if (of.hat === "bee") {
+            hatSvg = `<path d="M33 16 Q30 6 26 7 M47 16 Q50 6 54 7" fill="none" stroke="#262C36" stroke-width="2.2" stroke-linecap="round"/><circle cx="26" cy="7" r="3.5" fill="#FAD96B" stroke="#262C36" stroke-width="1.8"/><circle cx="54" cy="7" r="3.5" fill="#FAD96B" stroke="#262C36" stroke-width="1.8"/>`;
+        } else if (of.hat === "ribbon") {
+            hatSvg = `<path d="M29 11 L51 21 L51 11 L29 21 Z" fill="#FF85A2" stroke="#262C36" stroke-width="2.2" stroke-linejoin="round"/><circle cx="40" cy="16" r="3.5" fill="#FFF0F5" stroke="#262C36" stroke-width="2"/>`;
+        } else if (of.hat === "dino") {
+            hatSvg = `<polygon points="32,14 36,6 40,14 44,5 48,14" fill="#5ACA78" stroke="#262C36" stroke-width="2" stroke-linejoin="round"/>`;
+        } else if (of.hat === "halo") {
+            hatSvg = `<ellipse cx="40" cy="7" rx="12" ry="3.2" fill="none" stroke="#FAD96B" stroke-width="3"/><path d="M16 48 C2 40, 2 56, 16 60 Z M64 48 C78 40, 78 56, 64 60 Z" fill="#FFFFFF" stroke="#262C36" stroke-width="2.2"/>`;
+        } else if (of.hat === "crown") {
+            hatSvg = `<polygon points="29,16 31,4 40,11 49,4 51,16" fill="#FAD96B" stroke="#262C36" stroke-width="2.2" stroke-linejoin="round"/><circle cx="40" cy="11" r="2" fill="#E05A6B"/>`;
+        }
+
+        // 萌系大脸蛋与五官（圆鼓鼓的奶膘脸颊 + 超大水灵双高光眼眸 + 粉嫩腮红）
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 84" width="80" height="84">
+            <ellipse cx="40" cy="78" rx="18" ry="4" fill="rgba(38,44,54,0.16)"/>
+            <!-- 软萌摇摆尾巴 -->
+            ${isCat
+                ? `<path d="M23 66 C7 64, 6 44, 15 40" fill="none" stroke="${furMain}" stroke-width="6.5" stroke-linecap="round"/>`
+                : `<circle cx="61" cy="63" r="6.5" fill="#FFFFFF" stroke="#262C36" stroke-width="2.4"/>`
+            }
+            <!-- 立体服装与身体 -->
+            ${clothesSvg}
+            <!-- 圆滚滚小短腿肉垫 -->
+            <ellipse cx="32" cy="73" rx="5.5" ry="4" fill="#FFFFFF" stroke="#262C36" stroke-width="2.2"/>
+            <ellipse cx="48" cy="73" rx="5.5" ry="4" fill="#FFFFFF" stroke="#262C36" stroke-width="2.2"/>
+
+            <!-- 棉花糖般蓬松的奶膘大圆脸 -->
+            ${isCat ? `
+                <!-- 小猫饱满立耳 -->
+                <path d="M17 33 L14 11 L32 20 Q40 18 48 20 L66 11 L63 33 C68 45, 60 54, 40 54 C20 54, 12 45, 17 33 Z" fill="${furMain}" stroke="#262C36" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="19,28 17,16 29,22" fill="${furInner}"/>
+                <polygon points="61,28 63,16 51,22" fill="${furInner}"/>
+            ` : `
+                <!-- 马尔济斯修勾蓬松包子脸 + 软萌垂耳 -->
+                <path d="M17 34 C15 17, 65 17, 63 34 C68 46, 59 54, 40 54 C21 54, 12 46, 17 34 Z" fill="#FFFFFF" stroke="#262C36" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M18 25 C8 27, 7 45, 15 47 C20 47, 22 37, 20 29 Z" fill="${furInner}" stroke="#262C36" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M62 25 C72 27, 73 45, 65 47 C60 47, 58 37, 60 29 Z" fill="${furInner}" stroke="#262C36" stroke-width="2.4" stroke-linejoin="round"/>
+            `}
+
+            <!-- 水汪汪卡姿兰大圆眼 (带一大一小双星光高光！) -->
+            <circle cx="29" cy="36" r="4.8" fill="${eyeIris}" stroke="#262C36" stroke-width="1.2"/>
+            <circle cx="29" cy="36" r="3.2" fill="#262C36"/>
+            <circle cx="27.5" cy="34.2" r="1.8" fill="#FFFFFF"/>
+            <circle cx="30.8" cy="37.5" r="0.9" fill="#FFFFFF"/>
+
+            <circle cx="51" cy="36" r="4.8" fill="${eyeIris}" stroke="#262C36" stroke-width="1.2"/>
+            <circle cx="51" cy="36" r="3.2" fill="#262C36"/>
+            <circle cx="49.5" cy="34.2" r="1.8" fill="#FFFFFF"/>
+            <circle cx="52.8" cy="37.5" r="0.9" fill="#FFFFFF"/>
+
+            <!-- 粉扑扑大腮红与软萌W小嘴 -->
+            <ellipse cx="21" cy="40.5" rx="4.2" ry="2.4" fill="#FF9EB5" opacity="0.82"/>
+            <ellipse cx="59" cy="40.5" rx="4.2" ry="2.4" fill="#FF9EB5" opacity="0.82"/>
+            <ellipse cx="40" cy="39" rx="2.6" ry="2" fill="${isCat ? "#FF9EB5" : "#262C36"}"/>
+            ${!isCat ? `<path d="M37.5 42.5 C37.5 47.5, 42.5 47.5, 42.5 42.5 Z" fill="#FF758F" stroke="#262C36" stroke-width="1.5"/>` : ""}
+            <path d="M35.5 42 Q37.8 44.5 40 41.5 Q42.2 44.5 44.5 42" fill="none" stroke="${isCat ? "#FFFFFF" : "#262C36"}" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- 软萌小圆手抱在胸前 -->
+            <ellipse cx="27" cy="57" rx="4.5" ry="3.5" fill="${furMain}" stroke="#262C36" stroke-width="2"/>
+            <ellipse cx="53" cy="57" rx="4.5" ry="3.5" fill="${furMain}" stroke="#262C36" stroke-width="2"/>
+            ${hatSvg}
+        </svg>`;
+
+        const url = "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+        const im = new Image();
+        im.src = url;
+        fluffyCache[key] = im;
+        return im;
+    }
+
+    // 预热全部 8 套萌宠新衣服精灵
+    for (let i = 0; i < CUTE_OUTFITS_SHOP.length; i++) {
+        buildFluffyPetSvgDataUrl(true, i);
+        buildFluffyPetSvgDataUrl(false, i);
+    }
+
+    // 拦截 Canvas drawImage，将原来的猫狗贴图无缝替换为穿高定衣服的奶fufu棉花糖萌宠！
+    if (!CanvasRenderingContext2D.prototype.__cdFluffyPatched) {
+        CanvasRenderingContext2D.prototype.__cdFluffyPatched = true;
+        const origDraw = CanvasRenderingContext2D.prototype.drawImage;
+        let petDrawSeq = 0, lastFrameTime = 0;
+
+        CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
+            if (img && img.tagName === "IMG" && img.src && img.src.startsWith("data:image/svg+xml")) {
+                const now = performance.now();
+                if (now - lastFrameTime > 8) { petDrawSeq = 0; lastFrameTime = now; }
+                petDrawSeq++;
+                const isCat = (petDrawSeq % 2 === 1);
+                const sh = loadShop();
+                const cuteImg = buildFluffyPetSvgDataUrl(isCat, sh.equippedIdx || 0);
+                if (cuteImg && cuteImg.complete) {
+                    return origDraw.call(this, cuteImg, args[0] - 4, args[1] - 6, (args[2] || 40) + 8, (args[3] || 40) + 8);
+                }
+            }
+            return origDraw.call(this, img, ...args);
+        };
+    }
+
+    // 拦截 showToast：当检测到收集星星或通关时，自动发放金币奖励！
+    const toastNode = doc.getElementById("st-itt-toast");
+    if (toastNode && !toastNode.__coinObserved) {
+        toastNode.__coinObserved = true;
+        const tObs = new MutationObserver(() => {
+            const txt = toastNode.textContent || "";
+            if (txt.includes("已收集本关星光") && !txt.includes("金币")) {
+                addCoins(50, "收集星光纪念物");
+            } else if (txt.includes("成功通关") && !txt.includes("金币")) {
+                addCoins(150, "默契通关奖励");
+            }
+        });
+        tObs.observe(toastNode, { childList: true });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 📱 核心3：解决「横屏画面小 & 顶部太挤」！
+    // 1. 将顶栏、聊天栏、底栏全部变为「半透明悬浮 HUD」，让画布 100% 铺满整块屏幕！
+    // 2. 将顶部 6 个拥挤按钮全部收进右上角【1 个「≡ 菜单」按钮】里！
+    // 3. 横屏时用 JS 直接读取 window.innerWidth / innerHeight 强制破界铺满全屏！
+    // ══════════════════════════════════════════════════════════════════════════
+    doc.getElementById("st-cd4-patch-css")?.remove();
+    const pStyle = doc.createElement("style");
+    pStyle.id = "st-cd4-patch-css";
+    pStyle.textContent = `
+        /* 1. 让中间游戏舞台 100% 绝对铺满全屏，消灭上下白边挤压！ */
+        #st-itt-overlay .cd3-stage {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            background: #FFFFFF !important;
+            z-index: 1 !important;
+        }
+        #st-itt-overlay canvas#cd3-game-cvs {
+            width: 100% !important;
+            height: 100% !important;
+            display: block !important;
+        }
+
+        /* 2. 隐藏原本拥挤的顶栏右侧按钮与底部聊天白条，改为极简悬浮 HUD */
+        #st-itt-overlay .cd3-header {
+            position: absolute !important;
+            left: 0 !important; right: 0 !important; top: 0 !important;
+            background: transparent !important;
+            border-bottom: none !important;
+            padding: max(14px, env(safe-area-inset-top, 14px)) 16px 0 16px !important;
+            pointer-events: none !important;
+            z-index: 30 !important;
+        }
+        #st-itt-overlay.landscape-mode .cd3-header {
+            padding: 10px 18px 0 18px !important;
+        }
+        #st-itt-overlay .cd3-header > * { pointer-events: auto !important; }
+        /* 隐藏原本挤在顶栏右边的那 5 个按钮 */
+        #st-itt-overlay .cd3-header > div:last-child {
+            display: none !important;
+        }
+
+        /* 隐藏占地方的中间聊天白条（收入全能菜单与悬浮气泡窗） */
+        #st-itt-overlay .cd3-chat-strip {
+            display: none !important;
+        }
+
+        /* 底部操控手柄改为透明悬浮在画面左右下角，完全不挤压画布高度！ */
+        #st-itt-overlay .cd3-footer {
+            position: absolute !important;
+            left: 0 !important; right: 0 !important; bottom: 0 !important;
+            background: transparent !important;
+            border-top: none !important;
+            padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 6px)) 18px !important;
+            pointer-events: none !important;
+            z-index: 30 !important;
+        }
+        #st-itt-overlay .cd3-footer > * { pointer-events: auto !important; }
+        #st-itt-overlay .cd3-pad-btn {
+            background: rgba(245, 246, 249, 0.86) !important;
+            backdrop-filter: blur(6px) !important;
+        }
+
+        /* 右上角唯一的「≡ 全能菜单」+「金币」悬浮胶囊组 */
+        #cd4-clean-top-right {
+            position: absolute !important;
+            right: 16px !important;
+            top: max(14px, env(safe-area-inset-top, 14px)) !important;
+            z-index: 35 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+        #st-itt-overlay.landscape-mode #cd4-clean-top-right {
+            top: 10px !important;
+        }
+
+        /* 全能中枢菜单抽屉 & 金币时装商店弹窗 */
+        #cd4-hub-modal {
+            position: absolute !important;
+            inset: 0 !important;
+            z-index: 70 !important;
+            background: rgba(255, 255, 255, 0.97) !important;
+            padding: 18px 20px !important;
+            display: none;
+            flex-direction: column !important;
+            gap: 14px !important;
+            overflow-y: auto !important;
+        }
+        #cd4-hub-modal.open {
+            display: flex !important;
+        }
+        .cd4-hub-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+        }
+        .cd4-hub-card {
+            background: #F5F6F9 !important;
+            border: 1px solid #E5E8EF !important;
+            border-radius: 16px !important;
+            padding: 14px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+            cursor: pointer !important;
+        }
+        .cd4-hub-card:active {
+            background: #EAECEF !important;
+        }
+    `;
+    doc.head.appendChild(pStyle);
+
+    // 强制破除父容器尺寸限制，让横屏 100% 铺满整个物理屏幕！
+    function enforceTrueFullscreenSize() {
+        const ov = doc.getElementById("st-itt-overlay");
+        if (!ov || !ov.classList.contains("open")) return;
+        if (ov.parentElement !== doc.body) {
+            doc.body.appendChild(ov);
+        }
+        const vw = win.innerWidth || doc.documentElement.clientWidth;
+        const vh = win.innerHeight || doc.documentElement.clientHeight;
+        const isLand = ov.classList.contains("landscape-mode");
+
+        if (isLand && vw < vh) {
+            ov.style.cssText = `position:fixed!important;left:0!important;top:0!important;width:${vh}px!important;height:${vw}px!important;transform-origin:top left!important;transform:rotate(90deg) translateY(-${vw}px)!important;z-index:2147483646!important;display:flex!important;`;
+        } else {
+            ov.style.cssText = `position:fixed!important;left:0!important;top:0!important;width:${vw}px!important;height:${vh}px!important;transform:none!important;z-index:2147483646!important;display:flex!important;`;
+        }
+    }
+    win.addEventListener("resize", enforceTrueFullscreenSize);
+
+    // 打开「🪙 金币高定萌宠时装店」
+    function openCoinShopView(hubModal) {
+        const sh = loadShop();
+        const itemsHtml = CUTE_OUTFITS_SHOP.map((it, idx) => {
+            const isOwned = sh.owned.includes(it.id);
+            const isEq = sh.equippedIdx === idx;
+            const catUrl = buildFluffyPetSvgDataUrl(true, idx).src;
+            const dogUrl = buildFluffyPetSvgDataUrl(false, idx).src;
+
+            return `
+                <div data-shopidx="${idx}" style="background:${isEq ? "#262C36" : "#F5F6F9"};color:${isEq ? "#FFFFFF" : "#262C36"};border:1px solid #E5E8EF;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E5E8EF;border-radius:12px;padding:4px 8px;">
+                            <img src="${catUrl}" style="width:38px;height:40px;object-fit:contain;" />
+                            <img src="${dogUrl}" style="width:38px;height:40px;object-fit:contain;" />
+                        </div>
+                        <div>
+                            <div style="font-size:13px;font-weight:800;">${it.name}</div>
+                            <div style="font-size:10.5px;opacity:0.78;margin-top:2px;">${it.desc}</div>
+                        </div>
+                    </div>
+                    <span class="cd3-pill ${isEq ? "" : "dark"}" style="flex-shrink:0;">
+                        ${isEq ? "穿戴中" : (isOwned ? "换上" : `${it.price} 金币购买`)}
+                    </span>
+                </div>
+            `;
+        }).join("");
+
+        hubModal.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EBEEF2;padding-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="cd3-pill" id="cd4-back-hub">‹ 返回菜单</span>
+                    <span style="font-size:14px;font-weight:800;">萌宠高定服装店</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="cd3-pill" id="cd4-free-coin">+ 领100测试金币</span>
+                    <span class="cd3-pill dark">余额: ${sh.coins} 金币</span>
+                </div>
+            </div>
+            <div style="font-size:11.5px;color:#6E7785;">收集关卡中的星光(+50)或双人通关(+150)均可获得金币，购买后小猫与小狗同时换上新衣服</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">${itemsHtml}</div>
+        `;
+
+        doc.getElementById("cd4-back-hub").onclick = () => renderHubMainView(hubModal);
+        doc.getElementById("cd4-free-coin").onclick = () => {
+            addCoins(100, "已领取福利金币");
+            openCoinShopView(hubModal);
+        };
+
+        hubModal.querySelectorAll("[data-shopidx]").forEach((card) => {
+            card.onclick = () => {
+                const idx = Number(card.getAttribute("data-shopidx"));
+                const item = CUTE_OUTFITS_SHOP[idx];
+                const curSh = loadShop();
+
+                if (curSh.owned.includes(item.id)) {
+                    curSh.equippedIdx = idx;
+                    saveShop(curSh);
+                    openCoinShopView(hubModal);
+                } else {
+                    if (curSh.coins < item.price) {
+                        const toast = doc.getElementById("st-itt-toast");
+                        if (toast) {
+                            toast.textContent = `金币不足 (还差 ${item.price - curSh.coins} 金币，可点右上角领金币或闯关获取)`;
+                            toast.classList.add("show");
+                            setTimeout(() => toast.classList.remove("show"), 2200);
+                        }
+                        return;
+                    }
+                    curSh.coins -= item.price;
+                    curSh.owned.push(item.id);
+                    curSh.equippedIdx = idx;
+                    saveShop(curSh);
+                    const coinEl = doc.getElementById("cd4-coin-num");
+                    if (coinEl) coinEl.textContent = curSh.coins;
+                    openCoinShopView(hubModal);
+                }
+            };
+        });
+    }
+
+    // 渲染右上角「≡ 菜单」点开后的全功能总控台
+    function renderHubMainView(hubModal) {
+        const sh = loadShop();
+        let sv = {};
+        try { sv = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) {}
+
+        hubModal.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EBEEF2;padding-bottom:10px;">
+                <span style="font-size:15px;font-weight:800;color:#262C36;">猫犬同行 · 全功能菜单</span>
+                <span class="cd3-pill dark" id="cd4-close-hub">返回游戏 ✕</span>
+            </div>
+
+            <!-- 局内快捷发话栏 (发出的话直接变成气泡飘在你的小猫/小狗头顶！) -->
+            <div style="background:#F5F6F9;border:1px solid #E5E8EF;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:12px;font-weight:800;color:#262C36;">局内实时传话 (直接浮现在角色头顶)</div>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="cd4-quick-inp" placeholder="输入想对搭档说的话…" style="flex:1;height:34px;background:#FFFFFF;border:1px solid #DCE1E8;border-radius:999px;padding:0 14px;font-size:12px;outline:none;user-select:text;-webkit-user-select:text;" />
+                    <span class="cd3-pill dark" id="cd4-quick-send" style="height:34px!important;padding:0 16px!important;">发送气泡</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="cd3-quick-tag" data-hmsg="踩住开关别动，我过去">踩住开关别动</span>
+                    <span class="cd3-quick-tag" data-hmsg="放技能拉我上来">放技能拉我</span>
+                    <span class="cd3-quick-tag" data-hmsg="架个云梯给我踩">架个云梯</span>
+                    <span class="cd3-quick-tag" data-hmsg="快进终点门汇合">终点门汇合</span>
+                </div>
+            </div>
+
+            <!-- 4 大核心功能入口卡片 -->
+            <div class="cd4-hub-grid">
+                <div class="cd4-hub-card" id="cd4-go-shop">
+                    <div style="font-size:13px;font-weight:800;color:#262C36;">萌宠服装商店</div>
+                    <div style="font-size:11px;color:#6E7785;">当前金币: ${sh.coins} · 8套高定小衣服</div>
+                </div>
+                <div class="cd4-hub-card" id="cd4-go-rotate">
+                    <div style="font-size:13px;font-weight:800;color:#262C36;">切换横屏 / 竖屏</div>
+                    <div style="font-size:11px;color:#6E7785;">当前: ${sv.isLandscape ? "全屏横屏模式" : "全屏竖屏模式"}</div>
+                </div>
+                <div class="cd4-hub-card" id="cd4-go-codex">
+                    <div style="font-size:13px;font-weight:800;color:#262C36;">10大章节与图鉴</div>
+                    <div style="font-size:11px;color:#6E7785;">自由跳关 · 查看收集纪念品</div>
+                </div>
+                <div class="cd4-hub-card" id="cd4-go-room">
+                    <div style="font-size:13px;font-weight:800;color:#262C36;">双人联机房间 (#${sv.roomCode || "0520"})</div>
+                    <div style="font-size:11px;color:#6E7785;">点击修改房间暗号 · 查看聊天记录</div>
+                </div>
+            </div>
+        `;
+
+        doc.getElementById("cd4-close-hub").onclick = () => hubModal.classList.remove("open");
+        doc.getElementById("cd4-go-shop").onclick = () => openCoinShopView(hubModal);
+
+        doc.getElementById("cd4-go-rotate").onclick = () => {
+            hubModal.classList.remove("open");
+            doc.getElementById("cd3-btn-rotate")?.click();
+            setTimeout(enforceTrueFullscreenSize, 30);
+        };
+        doc.getElementById("cd4-go-codex").onclick = () => {
+            hubModal.classList.remove("open");
+            doc.getElementById("cd3-btn-codex")?.click();
+        };
+        doc.getElementById("cd4-go-room").onclick = () => {
+            hubModal.classList.remove("open");
+            doc.getElementById("cd3-room-btn")?.click();
+        };
+
+        const sendFromHub = (txt) => {
+            const origInp = doc.getElementById("cd3-chat-inp");
+            const origBtn = doc.getElementById("cd3-chat-send");
+            if (origInp && origBtn) {
+                origInp.value = txt;
+                origBtn.click();
+                hubModal.classList.remove("open");
+            }
+        };
+        doc.getElementById("cd4-quick-send").onclick = () => {
+            const v = doc.getElementById("cd4-quick-inp")?.value;
+            if (v && v.trim()) sendFromHub(v.trim());
+        };
+        hubModal.querySelectorAll("[data-hmsg]").forEach((t) => {
+            t.onclick = () => sendFromHub(t.getAttribute("data-hmsg"));
+        });
+    }
+
+    function mountCleanTopMenuPatch() {
+        const ov = doc.getElementById("st-itt-overlay");
+        if (!ov || !ov.classList.contains("open")) return;
+
+        enforceTrueFullscreenSize();
+
+        const stage = ov.querySelector(".cd3-stage");
+        if (!stage) return;
+
+        if (!doc.getElementById("cd4-clean-top-right")) {
+            const sh = loadShop();
+            const topRight = doc.createElement("div");
+            topRight.id = "cd4-clean-top-right";
+            topRight.innerHTML = `
+                <span class="cd3-pill" id="cd4-quick-shop-pill" title="点击打开萌宠服装商店">
+                    <span>金币</span>
+                    <b id="cd4-coin-num" style="font-weight:800;color:#262C36;">${sh.coins}</b>
+                </span>
+                <span class="cd3-pill dark" id="cd4-open-hub-btn" style="height:32px!important;padding:0 14px!important;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    <span>菜单</span>
+                </span>
+            `;
+            stage.appendChild(topRight);
+
+            const hubModal = doc.createElement("div");
+            hubModal.id = "cd4-hub-modal";
+            stage.appendChild(hubModal);
+
+            doc.getElementById("cd4-open-hub-btn").onclick = (e) => {
+                e.stopPropagation();
+                renderHubMainView(hubModal);
+                hubModal.classList.add("open");
+            };
+            doc.getElementById("cd4-quick-shop-pill").onclick = (e) => {
+                e.stopPropagation();
+                openCoinShopView(hubModal);
+                hubModal.classList.add("open");
+            };
+        }
+    }
+
+    if (win.__smtCd4PatchTimer) clearInterval(win.__smtCd4PatchTimer);
+    win.__smtCd4PatchTimer = setInterval(mountCleanTopMenuPatch, 300);
+})();
