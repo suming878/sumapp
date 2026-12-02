@@ -16,6 +16,7 @@
         "./farm.js",              // 农场
         "./ittakestwo.js",              // 双人
         "./gomoku.js",              // 五子棋
+        "./labyrinth.js",              // 盲人
     ];
 
     // 👇 下面这段是【总加载发动机】，千万别删它！
