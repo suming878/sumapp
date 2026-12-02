@@ -1912,12 +1912,12 @@
     }
 })();
 // ==========================================================================
-// 🎬🤍 【一起听歌 · 韩国 Reels/抖音喜欢列表同款「3列直角长方形真实 Char 原画墙」+ 高定线性 SVG 图标独立 Tab】
+// 🎬🌐 【一起听歌 · 彻底解决其他3栏Char头像残留 + 调色栏内置「中/韩/英三语实时切换」终极补丁】
 // 📌 用法：把刚才 listen.js 最末尾那段旧补丁删掉，直接换成这一段即可（100% 零报错）！
-// 核心重做：
-// 1. 【100% 真实酒馆 Char 原画立绘】：彻底废除丑陋的灰色假人占位图！直连 SillyTavern.getContext().characters 抓取你酒馆里所有真实角色的超清长方形立绘封面！
-// 2. 【正统抖音喜欢列表 / 韩国 IG Reels 3列直角长方形 (3:4 黄金竖屏 + 1.5px 极细白缝 + 2px 利落微直角)】：不要圆滚滚的方形豆腐块！
-// 3. 【单独纯粹的一栏 + 韩国高定极细 SVG 图标 Tab 栏】：切到 Char 栏时自动隐藏上方冗余模块，带空心爱心/播放三角/置顶王冠全套精致线性 SVG！
+// 核心修复：
+// 1. 【其他3个按钮下 0 头像残留】：移除 display:flex!important 冲突！切到「歌单 / 联机 / 调色」时，长方形Char墙与上方圆头像圈 100% 彻底隐藏！
+// 2. 【调色栏新增「🌐 语言切换 (简体中文 / 한국어 / English)」】：一键将全软件导航、标题、按钮实时切换为纯正韩语或英文！
+// 3. 【保留 3列直角长方形 (3:4) 真实酒馆 Char 原画墙 + 韩国高定极细线性 SVG 图标 + 全局无边框白灰美化】！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -1925,44 +1925,137 @@
 
     const REAL_CHAR_KEY = "st_sumoul_real_rectangular_chars_v3";
     const LISTEN_STORE_KEY = "st_sumoul_netease_listen_v4";
+    const LANG_STORE_KEY = "st_sumoul_listen_lang_v1";
 
     // 清理旧节点
-    ["lt-douyin-char-section", "lt-sq-char-pane", "st-lt-air-ui-patch"].forEach((id) => {
+    ["lt-douyin-char-section", "lt-sq-char-pane", "lt-kr-reels-pane", "lt-lang-box", "st-lt-air-ui-patch"].forEach((id) => {
         doc.getElementById(id)?.remove();
     });
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ✒️ 核心 1：韩国 Instagram / TikTok / Toss 级 1.6px 极细高定线性 SVG 图标库
+    // 🌐 核心 1：中 / 韩 / 英 三语词典与全局实时翻译引擎
     // ══════════════════════════════════════════════════════════════════════════
-    const KR_SVG = {
-        // Tab 1: 心动 Char 竖屏画报墙图标 (Instagram Reels / 抖音喜欢 心动网格)
-        tabChar: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8.5" rx="1"/><rect x="14" y="3" width="7" height="8.5" rx="1"/><rect x="3" y="14.5" width="7" height="6.5" rx="1"/><path d="M17.5 15.2c-1.2-1.1-3-.3-3 1.3 0 1.3 3 3.3 3 3.3s3-2 3-3.3c0-1.6-1.8-2.4-3-1.3z"/></svg>`,
-        // Tab 2: 歌单曲库图标
-        tabPlaylist: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-        // Tab 3: 联机房间与云绑定图标
-        tabRoom: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
-        // Tab 4: 韩系调色盘图标
-        tabTheme: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
-        // 画报左下角抖音同款空心细线小爱心
-        heartOutline: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        // 画报左下角抖音同款空心播放小三角
-        playOutline: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
-        // 正在陪听动态三根音频律动条
-        wavePlaying: `<svg viewBox="0 0 18 18" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="14" x2="4" y2="7"/><line x1="9" y1="14" x2="9" y2="4"/><line x1="14" y1="14" x2="14" y2="9"/></svg>`,
-        // 添加画报相机图标
-        plusCam: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+    function getLang() {
+        try { return localStorage.getItem(LANG_STORE_KEY) || "zh"; } catch (e) { return "zh"; }
+    }
+    function setLang(l) {
+        try { localStorage.setItem(LANG_STORE_KEY, l); } catch (e) {}
+    }
+
+    const I18N = {
+        zh: {
+            navHome: "首页推荐", navDuo: "一起听", navList: "歌单", navUser: "个人主页",
+            topClose: "收起", topQuit: "关浮窗",
+            ptabChar: "喜欢Char", ptabPl: "歌单", ptabRoom: "联机", ptabTheme: "调色",
+            editProf: "编辑资料", changeAva: "换超清头像",
+            statDur: "共听时长 ✎", statTracks: "曲库", statFriends: "共听好友",
+            playingBadge: "陪听中", importChar: "导入Char立绘",
+            langTitle: "界面语言设置 · LANGUAGE", langSub: "一键切换全软件显示语言"
+        },
+        ko: {
+            navHome: "홈 추천", navDuo: "같이 듣기", navList: "플레이리스트", navUser: "프로필",
+            topClose: "접기", topQuit: "종료",
+            ptabChar: "최애 캐릭터", ptabPl: "보관함", ptabRoom: "방 연결", ptabTheme: "테마/언어",
+            editProf: "프로필 편집", changeAva: "프로필 사진",
+            statDur: "함께 들은 시간 ✎", statTracks: "수록곡", statFriends: "친구",
+            playingBadge: "함께 듣는 중", importChar: "캐릭터 추가",
+            langTitle: "언어 설정 · LANGUAGE", langSub: "앱 전체 표시 언어를 변경합니다"
+        },
+        en: {
+            navHome: "Discover", navDuo: "Listen Duo", navList: "Library", navUser: "Profile",
+            topClose: "Hide", topQuit: "Quit",
+            ptabChar: "Liked Char", ptabPl: "Playlists", ptabRoom: "Room", ptabTheme: "Theme",
+            editProf: "Edit Profile", changeAva: "HD Avatar",
+            statDur: "Together Time ✎", statTracks: "Tracks", statFriends: "Friends",
+            playingBadge: "Listening", importChar: "Add Portrait",
+            langTitle: "Language · 语言切换", langSub: "Switch app interface language"
+        }
     };
 
+    // 文本精确替换字典（把界面上的固定中文实时翻译成韩文或英文）
+    const TEXT_MAP_KO = {
+        "发现音乐": "뮤직 디스커버", "双人一起听": "둘이서 같이 듣기", "我的歌单": "내 플레이리스트", "个人主页": "마이 프로필",
+        "官方推荐歌单": "공식 추천 플레이리스트", "轻触即刻导入": "터치하여 가져오기", "为你推荐单曲": "오늘의 추천곡",
+        "搜索": "검색", "搜全网": "전체 검색", "点播": "재생", "一键全量解锁": "전체 곡 잠금해제",
+        "拍一拍": "콕 찌르기", "歌词": "가사", "收起": "접기", "退房": "방 나가기",
+        "进入房间": "방 입장하기", "退出房间": "연결 끊기", "✓ 已退出": "✓ 연결 해제됨",
+        "同步": "동기화", "保存VIP": "VIP 저장", "恢复默认": "초기화",
+        "双人跨手机联机房间": "실시간 듀오 방 연결", "绑定网易云 UID / 导入歌单": "넷이즈 UID 및 플레이리스트 연동",
+        "自定义主题色 & 聊天气泡色": "커스텀 테마 & 말풍선 컬러", "点击右侧色块自由调配": "오른쪽 컬러칩을 눌러 색상을 선택하세요",
+        "纯白雾灰": "스노우 화이트", "首尔燕麦": "서울 오트밀", "圣水冷银": "성수 실버", "弘大雾粉": "홍대 블러쉬", "济州灰绿": "제주 세이지"
+    };
+
+    const TEXT_MAP_EN = {
+        "发现音乐": "Discover Music", "双人一起听": "Listen Together", "我的歌单": "My Library", "个人主页": "My Profile",
+        "官方推荐歌单": "Curated Playlists", "轻触即刻导入": "Tap to import", "为你推荐单曲": "Recommended Tracks",
+        "搜索": "Search", "搜全网": "Global", "点播": "Play", "一键全量解锁": "Unlock All VIP",
+        "拍一拍": "Nudge", "歌词": "Lyrics", "收起": "Hide", "退房": "Leave",
+        "进入房间": "Join Room", "退出房间": "Disconnect", "✓ 已退出": "✓ Left",
+        "同步": "Sync", "保存VIP": "Save VIP", "恢复默认": "Reset",
+        "双人跨手机联机房间": "Multiplayer Duo Room", "绑定网易云 UID / 导入歌单": "NetEase UID & Playlist Sync",
+        "自定义主题色 & 聊天气泡色": "Custom Accent & Bubble Color", "点击右侧色块自由调配": "Tap color swatch on the right to customize",
+        "纯白雾灰": "Pure Snow", "首尔燕麦": "Seoul Oat", "圣水冷银": "Cold Silver", "弘大雾粉": "Misty Blush", "济州灰绿": "Jeju Sage"
+    };
+
+    function applyGlobalLanguage() {
+        const overlay = doc.getElementById("st-lt-overlay");
+        if (!overlay || !overlay.classList.contains("open")) return;
+        const lang = getLang();
+        const dict = I18N[lang] || I18N.zh;
+
+        // 1. 底部 4 大主导航翻译
+        const navH = overlay.querySelector("[data-nav='home'] span:last-child"); if (navH) navH.textContent = dict.navHome;
+        const navD = overlay.querySelector("[data-nav='duo'] span:nth-of-type(1)"); if (navD) navD.textContent = dict.navDuo;
+        const navL = overlay.querySelector("[data-nav='library'] span:last-child");
+        if (navL) {
+            const m = navL.textContent.match(/\(\d+\)/);
+            navL.textContent = `${dict.navList}${m ? m[0] : ""}`;
+        }
+        const navU = overlay.querySelector("[data-nav='profile'] span:last-child"); if (navU) navU.textContent = dict.navUser;
+
+        // 2. 顶栏按钮翻译
+        const btnCloseSpan = overlay.querySelector("#lt25-btn-close span"); if (btnCloseSpan) btnCloseSpan.textContent = dict.topClose;
+        const btnQuitSpan = overlay.querySelector("#lt25-top-quit span"); if (btnQuitSpan) btnQuitSpan.textContent = dict.topQuit;
+
+        // 3. 个人主页按钮与子 Tab 翻译
+        const editBtn = doc.getElementById("lt25-edit-prof"); if (editBtn) editBtn.textContent = dict.editProf;
+        const avaLbl = overlay.querySelector(".lt25-x-actions label span"); if (avaLbl) avaLbl.textContent = dict.changeAva;
+
+        const tChar = doc.querySelector("#lt-kr-tab-chars span"); if (tChar) tChar.textContent = dict.ptabChar;
+        const tPl = overlay.querySelector("[data-ptab='playlists'] span"); if (tPl) tPl.textContent = dict.ptabPl;
+        const tRm = overlay.querySelector("[data-ptab='room'] span"); if (tRm) tRm.textContent = dict.ptabRoom;
+        const tTh = overlay.querySelector("[data-ptab='theme'] span"); if (tTh) tTh.textContent = dict.ptabTheme;
+
+        // 4. 遍历文本节点翻译韩语/英语词条
+        if (lang !== "zh") {
+            const mapObj = lang === "ko" ? TEXT_MAP_KO : TEXT_MAP_EN;
+            overlay.querySelectorAll("span, div, button").forEach((el) => {
+                if (el.children.length === 0 && el.textContent) {
+                    const raw = el.textContent.trim();
+                    if (mapObj[raw]) el.textContent = mapObj[raw];
+                }
+            });
+        }
+    }
+
     // ══════════════════════════════════════════════════════════════════════════
-    // 🔍 核心 2：深度提取 SillyTavern 酒馆所有真实 Char 原画立绘（0假图！）
+    // ✒️ 核心 2：韩国高定线性 SVG 图标库
     // ══════════════════════════════════════════════════════════════════════════
+    const KR_SVG = {
+        tabChar: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8.5" rx="1"/><rect x="14" y="3" width="7" height="8.5" rx="1"/><rect x="3" y="14.5" width="7" height="6.5" rx="1"/><path d="M17.5 15.2c-1.2-1.1-3-.3-3 1.3 0 1.3 3 3.3 3 3.3s3-2 3-3.3c0-1.6-1.8-2.4-3-1.3z"/></svg>`,
+        tabPlaylist: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+        tabRoom: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+        tabTheme: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
+        heartOutline: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        wavePlaying: `<svg viewBox="0 0 18 18" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="14" x2="4" y2="7"/><line x1="9" y1="14" x2="9" y2="4"/><line x1="14" y1="14" x2="14" y2="9"/></svg>`,
+        plusCam: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        globe: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    };
+
     function loadSavedRealChars() {
         try {
             const arr = JSON.parse(localStorage.getItem(REAL_CHAR_KEY) || "[]");
-            if (Array.isArray(arr)) {
-                // 彻底过滤掉任何之前残留的 svg 假占位图！只留真实图片！
-                return arr.filter((x) => x && x.ava && !x.ava.startsWith("data:image/svg+xml"));
-            }
+            if (Array.isArray(arr)) return arr.filter((x) => x && x.ava && !x.ava.startsWith("data:image/svg+xml"));
         } catch (e) {}
         return [];
     }
@@ -1986,7 +2079,6 @@
                 if (avatarUrl.includes("user-default") || avatarUrl.includes("img/ai4.png") || avatarUrl.startsWith("data:image/svg+xml")) return;
 
                 const idx = list.findIndex((c) => c.name === cleanName);
-                // 随机生成一个像抖音喜欢列表一样好看的播放/喜欢数（如 12.8w / 52.0w）
                 const hashNum = cleanName.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
                 const countStr = `${((hashNum % 85) + 8.4).toFixed(1)}w`;
 
@@ -1994,44 +2086,34 @@
                     name: cleanName,
                     ava: avatarUrl,
                     likes: idx !== -1 ? list[idx].likes : countStr,
-                    pinned: isCurrentChat || (idx !== -1 ? Boolean(list[idx].pinned) : false),
-                    lastChatTs: isCurrentChat ? Date.now() + 100000 : (idx !== -1 ? list[idx].lastChatTs : Date.now() - idx * 1000)
+                    pinned: isCurrentChat || (idx !== -1 ? Boolean(list[idx].pinned) : false)
                 };
 
                 if (idx !== -1) {
                     if (list[idx].ava !== avatarUrl || (isCurrentChat && idx !== 0)) {
-                        list.splice(idx, 1);
-                        list.unshift(entry);
-                        updated = true;
+                        list.splice(idx, 1); list.unshift(entry); updated = true;
                     }
                 } else {
-                    if (isCurrentChat) list.unshift(entry);
-                    else list.push(entry);
+                    if (isCurrentChat) list.unshift(entry); else list.push(entry);
                     updated = true;
                 }
             };
 
-            // 途径 1：从 SillyTavern 官方 Context 的 characters 数组直接读取你酒馆里的全部真实角色卡！
             const ctx = win.SillyTavern?.getContext?.();
             if (ctx) {
-                // 当前正在聊的 Char 放第 1 位
                 if (ctx.name2 && ctx.characterId !== undefined && ctx.characters?.[ctx.characterId]?.avatar) {
                     addRealChar(ctx.name2, `/characters/${encodeURIComponent(ctx.characters[ctx.characterId].avatar)}`, true);
                 }
-                // 遍历酒馆角色库里最近聊过的真实角色（按 date_last_chat 排序）
                 if (Array.isArray(ctx.characters) && ctx.characters.length > 0) {
                     const sortedChars = [...ctx.characters]
                         .filter((c) => c && c.name && c.avatar)
                         .sort((a, b) => (Number(b.date_last_chat) || 0) - (Number(a.date_last_chat) || 0));
-
                     sortedChars.slice(0, 18).forEach((ch) => {
-                        const isCur = (ch.name === ctx.name2);
-                        addRealChar(ch.name, `/characters/${encodeURIComponent(ch.avatar)}`, isCur);
+                        addRealChar(ch.name, `/characters/${encodeURIComponent(ch.avatar)}`, ch.name === ctx.name2);
                     });
                 }
             }
 
-            // 途径 2：从当前聊天窗口 DOM 直接抓取真实角色气泡里的原图 src
             const chatMes = doc.querySelectorAll("#chat .mes[is_user='false']");
             for (let i = chatMes.length - 1; i >= Math.max(0, chatMes.length - 10); i--) {
                 const m = chatMes[i];
@@ -2040,7 +2122,6 @@
                 if (nm && im) addRealChar(nm, im, i === chatMes.length - 1);
             }
 
-            // 途径 3：从酒馆右侧角色抽屉 DOM 抓取真实角色卡
             doc.querySelectorAll(".character_select").forEach((el, i) => {
                 if (i > 15) return;
                 const nm = el.querySelector(".ch_name, .character_name")?.textContent?.trim() || el.getAttribute("title");
@@ -2053,7 +2134,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🤍 核心 3：韩国 Instagram Reels / 抖音喜欢列表 3列直角长方形 (3:4) 极简白灰 CSS
+    // 🤍 核心 3：彻底修复其他3栏Char头像残留的 CSS (绝对不给 #lt-kr-reels-pane 加 display:flex!important！)
     // ══════════════════════════════════════════════════════════════════════════
     const airStyle = doc.createElement("style");
     airStyle.id = "st-lt-air-ui-patch";
@@ -2068,7 +2149,6 @@
             --lt-accent-bg: #3B424F !important;
         }
 
-        /* 剥离全屏厚重边框 */
         #st-lt-overlay .lt25-app, #st-lt-overlay .lt25-header-wrap, #st-lt-overlay .lt25-back-btn,
         #st-lt-overlay .lt25-quit-btn, #st-lt-overlay .lt25-search-bar, #st-lt-overlay .lt25-search-go,
         #st-lt-overlay .lt25-duo-hero, #st-lt-overlay .lt25-pl-cov, #st-lt-overlay .lt25-track-item,
@@ -2091,151 +2171,136 @@
             background: #F4F5F8 !important; color: #3B424F !important; border: none !important; border-radius: 999px !important; font-weight: 600 !important;
         }
 
-        /* ═══ 韩国 IG / 抖音风格：带精致线性 SVG 图标的 4 栏独立 Tab 导航 ═══ */
+        /* 4 栏独立线性 SVG 图标 Tab 栏 */
         #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs {
             display: grid !important;
             grid-template-columns: repeat(4, 1fr) !important;
             border-top: 1px solid #F2F4F7 !important;
             border-bottom: 1px solid #EFEFEF !important;
-            margin: 2px -16px 0 -16px !important;
+            margin: 0 -16px !important;
             padding: 0 8px !important;
             background: #FFFFFF !important;
         }
         #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab {
-            height: 40px !important;
-            padding: 0 !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 5px !important;
-            font-size: 11.5px !important;
-            font-weight: 600 !important;
-            color: #9AA3AE !important;
-            cursor: pointer !important;
-            position: relative !important;
+            height: 40px !important; padding: 0 !important;
+            display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+            font-size: 11px !important; font-weight: 600 !important; color: #9AA3AE !important;
+            cursor: pointer !important; position: relative !important;
         }
         #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab.on {
-            color: #262C36 !important;
-            font-weight: 800 !important;
+            color: #262C36 !important; font-weight: 800 !important;
         }
         #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab.on::after {
-            content: "" !important;
-            position: absolute !important;
+            content: "" !important; position: absolute !important;
             left: 18% !important; right: 18% !important; bottom: -1px !important;
-            height: 2px !important;
-            background: #262C36 !important;
-            border-radius: 2px !important;
+            height: 2px !important; background: #262C36 !important; border-radius: 2px !important;
         }
 
-        /* ═══ 🎬 韩国 IG Reels / 抖音喜欢列表：3列直角长方形 (3:4 竖屏) 真实 Char 原画墙 ═══ */
+        /* 🔥 关键修复：默认 display:none !important！只有带 .show-reels 时才显示！切到其他3个按钮时 100% 隐藏消失！ */
         #lt-kr-reels-pane {
-            display: flex !important;
+            display: none !important;
             flex-direction: column !important;
-            margin: -10px -16px 0 -16px !important; /* 贴边满宽，完美复刻抖音/IG主页作品流！ */
+            margin: -12px -16px 0 -16px !important;
         }
+        #lt-kr-reels-pane.show-reels {
+            display: flex !important;
+        }
+
         #lt-kr-reels-grid {
             display: grid !important;
             grid-template-columns: repeat(3, 1fr) !important;
-            gap: 1.5px !important; /* 1.5px 极细纯白发丝缝隙，棱角分明的直角长方形！ */
+            gap: 1.5px !important;
             background: #FFFFFF !important;
         }
-        /* 严格 3:4 竖屏直角长方形画报格 (border-radius: 0 直角！不要圆角方形豆腐块！) */
         .lt-reel-cell {
-            position: relative !important;
-            width: 100% !important;
+            position: relative !important; width: 100% !important;
             aspect-ratio: 3 / 4.1 !important;
-            background: #F4F5F7 !important;
-            border-radius: 0px !important;
-            overflow: hidden !important;
-            cursor: pointer !important;
-            user-select: none !important;
+            background: #F4F5F7 !important; border-radius: 0px !important;
+            overflow: hidden !important; cursor: pointer !important; user-select: none !important;
         }
         .lt-reel-cell img.lt-reel-img {
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
-            object-position: center top !important; /* 优先对准 Char 立绘的脸部与上半身！ */
-            display: block !important;
-            border-radius: 0px !important;
+            width: 100% !important; height: 100% !important;
+            object-fit: cover !important; object-position: center top !important;
+            display: block !important; border-radius: 0px !important;
             transition: transform 0.25s ease !important;
         }
-        .lt-reel-cell:active img.lt-reel-img {
-            transform: scale(1.03) !important;
-        }
-        /* 仅在底部 28% 处做极轻微的透明暗角，保证左下角白色线性 SVG 图标与名字清晰可读 */
+        .lt-reel-cell:active img.lt-reel-img { transform: scale(1.03) !important; }
+
         .lt-reel-bottom {
-            position: absolute !important;
-            left: 0 !important; right: 0 !important; bottom: 0 !important;
+            position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
             height: 36% !important;
             background: linear-gradient(to top, rgba(0, 0, 0, 0.54) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 100%) !important;
-            padding: 6px 7px !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: flex-end !important;
-            gap: 1.5px !important;
-            pointer-events: none !important;
+            padding: 6px 7px !important; display: flex !important; flex-direction: column !important;
+            justify-content: flex-end !important; gap: 1.5px !important; pointer-events: none !important;
         }
         .lt-reel-charname {
-            font-size: 11px !important;
-            font-weight: 700 !important;
-            color: #FFFFFF !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            white-space: nowrap !important;
-            letter-spacing: 0.2px !important;
+            font-size: 11px !important; font-weight: 700 !important; color: #FFFFFF !important;
+            overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
         }
         .lt-reel-stat {
-            display: flex !important;
-            align-items: center !important;
-            gap: 3.5px !important;
-            font-size: 10px !important;
-            font-weight: 700 !important;
-            color: #FFFFFF !important;
-            font-variant-numeric: tabular-nums !important;
+            display: flex !important; align-items: center !important; gap: 3.5px !important;
+            font-size: 10px !important; font-weight: 700 !important; color: #FFFFFF !important;
         }
-        /* 左上角极简「陪听中」小标签 */
         .lt-reel-badge {
-            position: absolute !important;
-            left: 6px !important; top: 6px !important;
-            background: rgba(255, 255, 255, 0.92) !important;
-            color: #262C36 !important;
-            font-size: 9px !important;
-            font-weight: 800 !important;
-            padding: 2px 6px !important;
-            border-radius: 3px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 3px !important;
+            position: absolute !important; left: 6px !important; top: 6px !important;
+            background: rgba(255, 255, 255, 0.92) !important; color: #262C36 !important;
+            font-size: 9px !important; font-weight: 800 !important; padding: 2px 6px !important;
+            border-radius: 3px !important; display: inline-flex !important; align-items: center !important; gap: 3px !important;
             pointer-events: none !important;
         }
         .lt-reel-del {
-            position: absolute !important;
-            right: 4px !important; top: 4px !important;
-            width: 18px !important; height: 18px !important;
-            color: rgba(255, 255, 255, 0.8) !important;
-            font-size: 12px !important;
-            display: flex !important; align-items: center !important; justify-content: center !important;
-            z-index: 5 !important;
-            opacity: 0;
-            transition: opacity 0.15s ease !important;
+            position: absolute !important; right: 4px !important; top: 4px !important;
+            width: 18px !important; height: 18px !important; color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important;
+            z-index: 5 !important; opacity: 0; transition: opacity 0.15s ease !important;
         }
         .lt-reel-cell:hover .lt-reel-del { opacity: 1 !important; }
+
+        /* 调色栏内的语言切换卡片 */
+        #lt-lang-box {
+            background: #F7F8FA !important;
+            border-radius: 14px !important;
+            padding: 12px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            margin-top: 2px !important;
+        }
+        .lt-lang-chip {
+            flex: 1 !important;
+            height: 32px !important;
+            border-radius: 8px !important;
+            background: #FFFFFF !important;
+            color: #4E5968 !important;
+            font-size: 11.5px !important;
+            font-weight: 600 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+        }
+        .lt-lang-chip.on {
+            background: #3B424F !important;
+            color: #FFFFFF !important;
+            font-weight: 800 !important;
+        }
     `;
     doc.head.appendChild(airStyle);
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎬 核心 4：单独一栏渲染 3 列直角长方形真实 Char 原画墙
+    // 🎬 核心 4：单独一栏控制 + 调色栏挂载「中/韩/英 语言切换器」
     // ══════════════════════════════════════════════════════════════════════════
     let currentTabKey = "chars";
 
     function buildReelsWallHtml() {
         const chars = loadSavedRealChars();
+        const dict = I18N[getLang()] || I18N.zh;
 
         const cellsHtml = chars.map((ch, idx) => `
             <div class="lt-reel-cell" data-reelidx="${idx}" title="点击让「${ch.name}」陪你一起听歌">
                 <img class="lt-reel-img" src="${ch.ava}" referrerpolicy="no-referrer" />
                 ${idx === 0 || ch.pinned
-                    ? `<span class="lt-reel-badge">${KR_SVG.wavePlaying}<span>陪听中</span></span>`
+                    ? `<span class="lt-reel-badge">${KR_SVG.wavePlaying}<span>${dict.playingBadge}</span></span>`
                     : ""
                 }
                 <span class="lt-reel-del" data-reeldel="${idx}">×</span>
@@ -2249,30 +2314,23 @@
             </div>
         `).join("");
 
-        // 末尾放一个极简浅灰长方形「+ 添加 Char 原画」格子
         const addCellHtml = `
             <label class="lt-reel-cell" style="display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;background:#F8F9FB!important;color:#8B95A1!important;cursor:pointer!important;">
                 <div style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#3B424F;">
                     ${KR_SVG.plusCam}
                 </div>
-                <span style="font-size:10.5px;font-weight:700;color:#6E7785;">导入Char立绘</span>
+                <span style="font-size:10.5px;font-weight:700;color:#6E7785;">${dict.importChar}</span>
                 <input type="file" id="lt-reel-add-inp" accept="image/*" style="display:none;" />
             </label>
         `;
 
-        return `
-            <div id="lt-kr-reels-grid">
-                ${cellsHtml}
-                ${addCellHtml}
-            </div>
-        `;
+        return `<div id="lt-kr-reels-grid">${cellsHtml}${addCellHtml}</div>`;
     }
 
     function bindReelsEvents(pane) {
         if (!pane) return;
         pane.innerHTML = buildReelsWallHtml();
 
-        // 点击任意一张长方形真实 Char 原画：切换 TA 为当前陪听伴侣！
         pane.querySelectorAll("[data-reelidx]").forEach((cell) => {
             cell.onclick = (e) => {
                 if (e.target.hasAttribute("data-reeldel")) return;
@@ -2306,7 +2364,6 @@
             };
         });
 
-        // 删除单张卡片
         pane.querySelectorAll("[data-reeldel]").forEach((delBtn) => {
             delBtn.onclick = (e) => {
                 e.stopPropagation();
@@ -2318,7 +2375,6 @@
             };
         });
 
-        // 手动从相册导入 3:4 竖屏长方形 Char 原画立绘
         doc.getElementById("lt-reel-add-inp")?.addEventListener("change", (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
@@ -2327,25 +2383,17 @@
             reader.onload = (ev) => {
                 const img = new Image();
                 img.onload = () => {
-                    // 按 3:4 黄金竖屏长方形 (360×480) 高清裁剪！
                     const canvas = doc.createElement("canvas");
-                    canvas.width = 360;
-                    canvas.height = 480;
+                    canvas.width = 360; canvas.height = 480;
                     const ctx = canvas.getContext("2d");
                     const scale = Math.max(360 / img.width, 480 / img.height);
                     const sw = 360 / scale, sh = 480 / scale;
-                    const sx = (img.width - sw) / 2;
-                    const sy = Math.max(0, (img.height - sh) * 0.25); // 偏上裁剪保留人物头部立绘
+                    const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * 0.25);
                     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 360, 480);
 
                     const list = loadSavedRealChars();
                     list.forEach((x) => { x.pinned = false; });
-                    list.unshift({
-                        name: cName.trim(),
-                        ava: canvas.toDataURL("image/jpeg", 0.90),
-                        likes: "99.9w",
-                        pinned: true
-                    });
+                    list.unshift({ name: cName.trim(), ava: canvas.toDataURL("image/jpeg", 0.90), likes: "99.9w", pinned: true });
                     saveRealChars(list);
                     bindReelsEvents(pane);
                 };
@@ -2355,34 +2403,81 @@
         });
     }
 
-    function mountKoreanReelsTab() {
+    // 在「调色」栏目里注入「🌐 界面语言切换（简体中文 / 한국어 / English）」
+    function injectLanguageSwitcherInThemeTab(origContent) {
+        if (!origContent || currentTabKey !== "theme") return;
+        if (doc.getElementById("lt-lang-box")) return;
+
+        const curL = getLang();
+        const dict = I18N[curL] || I18N.zh;
+        const langBox = doc.createElement("div");
+        langBox.id = "lt-lang-box";
+        langBox.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;">
+                ${KR_SVG.globe}
+                <div>
+                    <div style="font-size:12px;font-weight:800;color:#262C36;">${dict.langTitle}</div>
+                    <div style="font-size:10px;color:#8B95A1;margin-top:1px;">${dict.langSub}</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+                <div class="lt-lang-chip ${curL === "zh" ? "on" : ""}" data-setlang="zh">简体中文</div>
+                <div class="lt-lang-chip ${curL === "ko" ? "on" : ""}" data-setlang="ko">한국어</div>
+                <div class="lt-lang-chip ${curL === "en" ? "on" : ""}" data-setlang="en">English</div>
+            </div>
+        `;
+        origContent.appendChild(langBox);
+
+        langBox.querySelectorAll("[data-setlang]").forEach((btn) => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const pickedLang = btn.getAttribute("data-setlang");
+                setLang(pickedLang);
+                langBox.querySelectorAll("[data-setlang]").forEach((b) => b.classList.remove("on"));
+                btn.classList.add("on");
+                applyGlobalLanguage();
+                // 触发原版重绘以恢复基础词条再翻译
+                const activePtab = doc.querySelector(".lt25-prof-tabs [data-ptab='theme']");
+                if (activePtab) activePtab.click();
+            };
+        });
+    }
+
+    function mountKoreanReelsAndLang() {
         const overlay = doc.getElementById("st-lt-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
+
+        applyGlobalLanguage();
 
         const profTabs = overlay.querySelector(".lt25-prof-tabs, .lt24-prof-tabs, .lt23-prof-tabs");
         if (!profTabs) return;
 
         extractAllRealTavernCharacters();
 
-        // 1. 将个人主页 Tab 栏升级为带精致线性 SVG 图标的 4 栏独立导航
+        // 🔥 永远隐藏个人主页上方那排冗余的「共听好友圈圆头像」，保证另外三个按钮下也绝不出现任何残留头像！
+        const topStoriesBlock = profTabs.previousElementSibling;
+        if (topStoriesBlock && topStoriesBlock.querySelector(".lt25-ig-stories")) {
+            topStoriesBlock.style.display = "none";
+        }
+
         if (!profTabs.classList.contains("kr-icon-tabs")) {
             profTabs.classList.add("kr-icon-tabs");
+            const dict = I18N[getLang()] || I18N.zh;
 
-            // 给原有的 3 个 Tab 加上高定线性 SVG 图标
             const pPl = profTabs.querySelector("[data-ptab='playlists']");
             const pRm = profTabs.querySelector("[data-ptab='room']");
             const pTh = profTabs.querySelector("[data-ptab='theme']");
-            if (pPl) pPl.innerHTML = `${KR_SVG.tabPlaylist}<span>歌单</span>`;
-            if (pRm) pRm.innerHTML = `${KR_SVG.tabRoom}<span>联机</span>`;
-            if (pTh) pTh.innerHTML = `${KR_SVG.tabTheme}<span>调色</span>`;
+            if (pPl) pPl.innerHTML = `${KR_SVG.tabPlaylist}<span>${dict.ptabPl}</span>`;
+            if (pRm) pRm.innerHTML = `${KR_SVG.tabRoom}<span>${dict.ptabRoom}</span>`;
+            if (pTh) pTh.innerHTML = `${KR_SVG.tabTheme}<span>${dict.ptabTheme}</span>`;
 
-            // 创建第 1 栏独立 Tab：「喜欢Char (带竖屏网格+心形 SVG 图标)」
             const charTab = doc.createElement("div");
             charTab.className = "lt25-ptab";
             charTab.id = "lt-kr-tab-chars";
-            charTab.innerHTML = `${KR_SVG.tabChar}<span>喜欢Char</span>`;
+            charTab.innerHTML = `${KR_SVG.tabChar}<span>${dict.ptabChar}</span>`;
             profTabs.insertBefore(charTab, profTabs.firstChild);
 
+            // 点击原有的 3 个按钮（歌单 / 联机 / 调色）时，立即把 currentTabKey 切走，彻底关闭 Char 墙！
             profTabs.querySelectorAll("[data-ptab]").forEach((btn) => {
                 btn.addEventListener("click", () => {
                     currentTabKey = btn.getAttribute("data-ptab");
@@ -2392,20 +2487,17 @@
             charTab.onclick = (e) => {
                 e.stopPropagation();
                 currentTabKey = "chars";
-                syncKoreanTabContent(profTabs);
+                syncTabContent(profTabs);
             };
         }
 
-        syncKoreanTabContent(profTabs);
+        syncTabContent(profTabs);
     }
 
-    function syncKoreanTabContent(profTabs) {
+    function syncTabContent(profTabs) {
         const charTab = doc.getElementById("lt-kr-tab-chars");
         const origContent = profTabs.nextElementSibling;
         if (!charTab || !origContent) return;
-
-        // 找到上方那个圆圈好友栏：当处于「喜欢Char」长方形画报栏时，自动隐藏上方重复的圆圈栏，让界面单独纯粹！
-        const topStoriesBlock = profTabs.previousElementSibling;
 
         let reelsPane = doc.getElementById("lt-kr-reels-pane");
         if (!reelsPane) {
@@ -2416,23 +2508,24 @@
         }
 
         if (currentTabKey === "chars") {
+            // 当前在「喜欢Char」栏：只显示 3列直角长方形 Char 墙，隐藏原来的歌单/联机/调色内容
             profTabs.querySelectorAll(".lt25-ptab").forEach((b) => b.classList.remove("on"));
             charTab.classList.add("on");
             if (origContent.id !== "lt-kr-reels-pane") origContent.style.display = "none";
-            if (topStoriesBlock && topStoriesBlock.querySelector(".lt25-ig-stories")) {
-                topStoriesBlock.style.display = "none";
-            }
-            reelsPane.style.display = "flex";
+            reelsPane.classList.add("show-reels");
         } else {
+            // 🔥 当前在「歌单 / 联机 / 调色」任意一栏：100% 移除 .show-reels，让 Char 头像墙彻底消失！
             charTab.classList.remove("on");
-            if (origContent.id !== "lt-kr-reels-pane") origContent.style.display = "";
-            if (topStoriesBlock && topStoriesBlock.querySelector(".lt25-ig-stories")) {
-                topStoriesBlock.style.display = "";
+            reelsPane.classList.remove("show-reels");
+            if (origContent.id !== "lt-kr-reels-pane") {
+                origContent.style.display = "";
+                if (currentTabKey === "theme") {
+                    injectLanguageSwitcherInThemeTab(origContent);
+                }
             }
-            reelsPane.style.display = "none";
         }
     }
 
     if (win.__smtDouyinWallTimer) clearInterval(win.__smtDouyinWallTimer);
-    win.__smtDouyinWallTimer = setInterval(mountKoreanReelsTab, 300);
+    win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 260);
 })();
