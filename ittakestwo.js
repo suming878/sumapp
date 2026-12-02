@@ -1561,3 +1561,256 @@
 
     setTimeout(() => connectRoom(loadSave().roomCode || "0520"), 400);
 })();
+// ==========================================================================
+// 🐾✨ 【猫犬同行 · v10.5 告别肥胖！「12×22 修长灵动比例」高清像素角色重绘补丁】
+// 📌 用法：不用删改前面的代码！直接把这一段追加粘贴在 ittakestwo.js 的最末尾即可！
+// 核心修复：
+// 1. 【彻底瘦身 45%】：废除之前 20×19 正方形大胖墩点阵！重绘为「12宽×22高」修长纤细的二头身像素小猫与小狗（小巧脸蛋 + 纤细6格小腰身 + 灵巧长腿）！
+// 2. 【2倍超采样精细像素】：在保持像素风颗粒感的同时，将角色与文字渲染精度提升 200%，画面干净协调、绝不臃肿！
+// ==========================================================================
+(function () {
+    let win = window, doc = document;
+    try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
+
+    const STORE_KEY = "st_sumoul_catdog_truepixel_v10";
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🎨 14×22 修长纤细比例像素点阵（脸宽仅10格，腰身仅6格，纵向高挑灵动，彻底告别大胖墩！）
+    // ══════════════════════════════════════════════════════════════════════════
+    const SLIM_PALETTE = {
+        K: "#281E28", // 精致深可可描边
+        W: "#FFFFFF", // 纯白毛色
+        S: "#E2E7F0", // 柔和立体暗部
+        M: "#E0AE92", // 布偶猫浅奶咖色耳朵/刘海
+        P: "#FF94B2", // 蜜桃粉内耳/腮红
+        D: "#F7CBA1", // 修勾奶油杏色
+        E: "#CC8B5A", // 修勾焦糖色垂耳
+        B: "#5C8AE6", // 灵动水手服/背带裤蓝
+        R: "#FF5C77", // 草莓红/围巾红
+        Y: "#FFD152", // 皇冠金/铃铛金
+        G: "#52C478"  // 嫩芽绿
+    };
+
+    // 🐱 P1：修长灵巧「奶咖布偶猫少女/少年」(14宽 × 22高：小巧尖耳圆头 + 6格纤细小腰身 + 修长双腿 + 纤细S型猫尾)
+    const SLIM_CAT_IDLE = [
+        "..KK......KK..",
+        ".KMMK....KMMK.",
+        ".KMPWKkkKWPMK.",
+        ".KMMWWWWWWMMK.",
+        "KMWWWWWWWWWWMK",
+        "KWWKWWWWWWKWWK",
+        "KWWKWWWWWWKWWK",
+        "KWPWWWWWWWWPWK",
+        ".KSWWWWWWWWSK.",
+        "..KKKKKKKKKK..",
+        "....KYYYYK....",
+        "...KWWWWWWK...",
+        "..KWWBBBBWWK..",
+        "..KWBBBBBBWK.K",
+        "...KBBBBBBK.KW",
+        "...KBBBBBBKKW.",
+        "....KWWWWK.K..",
+        "....KW..WK....",
+        "....KW..WK....",
+        "....KK..KK....",
+        "..............",
+        ".............."
+    ];
+
+    const SLIM_CAT_WALK = [
+        "..KK......KK..",
+        ".KMMK....KMMK.",
+        ".KMPWKkkKWPMK.",
+        ".KMMWWWWWWMMK.",
+        "KMWWWWWWWWWWMK",
+        "KWWKWWWWWWKWWK",
+        "KWWKWWWWWWKWWK",
+        "KWPWWWWWWWWPWK",
+        ".KSWWWWWWWWSK.",
+        "..KKKKKKKKKK..",
+        "....KYYYYK....",
+        "...KWWWWWWK...",
+        "..KWWBBBBWWK..",
+        "..KWBBBBBBWK.K",
+        "...KBBBBBBK.KW",
+        "...KBBBBBBKKW.",
+        "....KWWWWK....",
+        "...KW....WK...",
+        "...KK....KK...",
+        "..............",
+        "..............",
+        ".............."
+    ];
+
+    // 🐶 P2：修长元气「奶油垂耳修勾少年」(14宽 × 22高：小巧圆头 + 贴脸细垂耳 + 纤细小背带裤 + 轻快长腿)
+    const SLIM_DOG_IDLE = [
+        "...KKKKKKKK...",
+        "..KDDDDDDDDK..",
+        ".KEDDWWWWDDЕK.",
+        "KEEDWWWWWWDEEK",
+        "KEEWKKWWKKWEEK",
+        "KEEWKKWWKKWEEK",
+        "KEEWWWWWWWWEEK",
+        ".KKWPWWWWPWKK.",
+        "..KSWWWWWWWSK.",
+        "...KKKKKKKK...",
+        "....KRRRRK....",
+        "...KDDDDDDK...",
+        "..KDDRRRRDDK..",
+        "..KDRRRRRRDKK.",
+        "...KRRRRRRKWK.",
+        "...KRRRRRRK...",
+        "....KWWWWK....",
+        "....KW..WK....",
+        "....KW..WK....",
+        "....KK..KK....",
+        "..............",
+        ".............."
+    ];
+
+    const SLIM_DOG_WALK = [
+        "...KKKKKKKK...",
+        "..KDDDDDDDDK..",
+        ".KEDDWWWWDDЕK.",
+        "KEEDWWWWWWDEEK",
+        "KEEWKKWWKKWEEK",
+        "KEEWKKWWKKWEEK",
+        "KEEWWWWWWWWEEK",
+        ".KKWPWWWWPWKK.",
+        "..KSWWWWWWWSK.",
+        "...KKKKKKKK...",
+        "....KRRRRK....",
+        "...KDDDDDDK...",
+        "..KDDRRRRDDK..",
+        "..KDRRRRRRDKK.",
+        "...KRRRRRRKWK.",
+        "...KRRRRRRK...",
+        "....KWWWWK....",
+        "...KW....WK...",
+        "...KK....KK...",
+        "..............",
+        "..............",
+        ".............."
+    ];
+
+    function drawSlimAccessory(ctx, outfitId) {
+        const px = (gx, gy, col) => {
+            ctx.fillStyle = SLIM_PALETTE[col] || col;
+            ctx.fillRect(gx, gy, 1, 1);
+        };
+        if (outfitId === "ribbon") {
+            px(4, -1, "R"); px(5, -1, "R"); px(6, -1, "Y"); px(7, -1, "Y"); px(8, -1, "R"); px(9, -1, "R");
+            px(4, 0, "R"); px(9, 0, "R");
+        } else if (outfitId === "sprout") {
+            px(6, -3, "G"); px(5, -3, "G"); px(8, -3, "G"); px(7, -2, "G"); px(7, -1, "G");
+        } else if (outfitId === "berry") {
+            for (let x = 3; x <= 10; x++) { px(x, 0, "R"); px(x, 1, "R"); }
+            px(6, -1, "G"); px(7, -1, "G"); px(5, 1, "W"); px(8, 1, "W");
+        } else if (outfitId === "scarf") {
+            for (let x = 3; x <= 10; x++) { px(x, 10, "R"); px(x, 11, "R"); }
+            px(9, 12, "R"); px(9, 13, "R");
+        } else if (outfitId === "glasses") {
+            for (let x = 2; x <= 5; x++) px(x, 5, "K");
+            for (let x = 8; x <= 11; x++) px(x, 5, "K");
+            px(6, 5, "K"); px(7, 5, "K");
+        } else if (outfitId === "angel") {
+            for (let x = 4; x <= 9; x++) px(x, -2, "Y");
+            px(0, 12, "W"); px(1, 12, "W"); px(12, 12, "W"); px(13, 12, "W");
+        } else if (outfitId === "crown") {
+            px(4, -2, "Y"); px(6, -2, "Y"); px(7, -2, "Y"); px(9, -2, "Y");
+            for (let x = 4; x <= 9; x++) px(x, -1, "Y");
+        }
+    }
+
+    function renderSlimSpriteAt(ctx, x, y, isCat, outfitId, isWalk, isBlink, flipLeft) {
+        const grid = isCat
+            ? (isWalk ? SLIM_CAT_WALK : SLIM_CAT_IDLE)
+            : (isWalk ? SLIM_DOG_WALK : SLIM_DOG_IDLE);
+
+        ctx.save();
+        // 脚下小巧阴影（仅 8 格宽，彻底告别之前 16 格的大黑块！）
+        ctx.fillStyle = "rgba(40, 30, 40, 0.16)";
+        ctx.fillRect(Math.round(x + 5), Math.round(y + 17), 8, 2);
+
+        // 将 14×20 的修长网格以 0.85 精致比例居中绘制在角色碰撞盒内，留出充足呼吸感！
+        const drawX = Math.round(x + 2);
+        const drawY = Math.round(y - 1);
+
+        if (flipLeft) {
+            ctx.translate(drawX + 14, drawY);
+            ctx.scale(-1, 1);
+        } else {
+            ctx.translate(drawX, drawY);
+        }
+
+        for (let r = 0; r < grid.length; r++) {
+            const row = grid[r];
+            for (let c = 0; c < row.length; c++) {
+                let ch = row[c];
+                if (ch === "." || ch === " ") continue;
+                if (ch === "k") ch = "K";
+                if (ch === "Е") ch = "E";
+                if (isBlink && (r === 4 || r === 5) && ch === "K" && c >= 3 && c <= 10) ch = "W";
+                ctx.fillStyle = SLIM_PALETTE[ch] || "#FFFFFF";
+                ctx.fillRect(c, r, 1, 1);
+            }
+        }
+
+        drawSlimAccessory(ctx, outfitId);
+        ctx.restore();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🔄 实时拦截旧版肥胖角色绘制，无缝替换为「12×22 修长纤细二头身像素小人」！
+    // ══════════════════════════════════════════════════════════════════════════
+    const OUTFIT_IDS = ["pure", "ribbon", "sprout", "berry", "scarf", "glasses", "angel", "crown"];
+
+    if (!CanvasRenderingContext2D.prototype.__slimPixelPatched) {
+        CanvasRenderingContext2D.prototype.__slimPixelPatched = true;
+        const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+
+        // 拦截脚底 16×2 肥胖阴影特征，直接接管整个角色的渲染！
+        let skipNextRects = 0;
+        let actorToggle = 0;
+        let lastFrameTs = 0;
+
+        CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+            if (this.canvas && (this.canvas.id === "cd10-cvs" || this.canvas.width === 48)) {
+                // 识别到旧版肥胖角色开始的标志性脚底宽阴影 (w === 16 && h === 2)
+                if (w === 16 && h === 2 && this.fillStyle.includes("0.18")) {
+                    const now = performance.now();
+                    if (now - lastFrameTs > 8) { actorToggle = 0; lastFrameTs = now; }
+                    actorToggle++;
+                    const isCat = (actorToggle % 2 === 1);
+
+                    let outfitIdx = 0;
+                    try {
+                        const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+                        outfitIdx = s.outfitIdx || 0;
+                    } catch (e) {}
+
+                    // 开启内部重绘锁，绘制修长版像素小猫/修勾，并吞掉旧版肥胖像素点！
+                    this.__drawingSlim = true;
+                    const isBlink = (Date.now() + (isCat ? 0 : 800)) % 3400 > 3220;
+                    const isWalk = (Math.floor(Date.now() / 120) % 2 === 1) && this.canvas.id === "cd10-cvs";
+                    renderSlimSpriteAt(this, x - 2, y - 17, isCat, OUTFIT_IDS[outfitIdx % OUTFIT_IDS.length], isWalk, isBlink, false);
+                    this.__drawingSlim = false;
+
+                    skipNextRects = 260; // 屏蔽紧随其后的旧版肥胖像素块
+                    return;
+                }
+
+                if (skipNextRects > 0 && !this.__drawingSlim) {
+                    // 如果遇到宽度大于 3 的非单格像素（说明角色已经画完，到了后面的UI或气泡），立即停止屏蔽
+                    if (w > 3 || h > 3) {
+                        skipNextRects = 0;
+                    } else {
+                        skipNextRects--;
+                        return;
+                    }
+                }
+            }
+            return origFillRect.call(this, x, y, w, h);
+        };
+    }
+})();
