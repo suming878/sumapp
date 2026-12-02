@@ -3464,9 +3464,8 @@
     setInterval(cleanProfileBadgesAndIcons, 500);
 })();
 // ==========================================================================
-// 🤍✨ 【个人主页社交化伪装补丁：去除VIP与房间号 + 将「共听时长/曲库」替换为正统抖音/X/INS「关注·粉丝·获赞」社交数据栏】
-// 📌 用法：直接用这一段替换刚才最末尾那小段微补丁（或直接粘在 listen.js 最末尾）即可！
-// 👉 互动彩蛋：直接点击个人主页上这排「关注 / 粉丝 / 获赞」数字，可以随时自由修改数字或切换风格！
+// 🤍✨ 【个人主页纯正社交化净化补丁 v2.0：彻底去除“共听/听歌”字眼 + 极简在线状态 + 关注/粉丝/获赞数据栏】
+// 📌 用法：直接用这一段替换刚才 listen.js 最末尾那小段微补丁即可！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -3477,33 +3476,26 @@
 
     function loadSocialStats() {
         const def = {
-            presetIdx: 0, // 0: 关注/粉丝/获赞 | 1: 相伴/契合/心动 | 2: 自定义
-            num1: "12",
-            num2: "1.8w",
-            num3: "52.0w",
-            customLbl1: "关注",
-            customLbl2: "粉丝",
-            customLbl3: "获赞与收藏"
+            presetIdx: 0,
+            num1: "12", num2: "1.8w", num3: "52.0w",
+            customLbl1: "关注", customLbl2: "粉丝", customLbl3: "获赞与收藏"
         };
         try { return Object.assign(def, JSON.parse(localStorage.getItem(SOCIAL_STATS_KEY) || "{}")); } catch (e) { return def; }
     }
     function saveSocialStats(st) {
         try { localStorage.setItem(SOCIAL_STATS_KEY, JSON.stringify(st)); } catch (e) {}
     }
-
     function getLang() {
         try { return localStorage.getItem(LANG_STORE_KEY) || "zh"; } catch (e) { return "zh"; }
     }
 
     const PRESETS_I18N = [
-        // 预设 0：抖音 / X / 小红书 经典社交风
         {
             zh: ["关注", "粉丝", "获赞与收藏"],
             ko: ["팔로잉", "팔로워", "좋아요"],
             en: ["Following", "Followers", "Likes"],
             ja: ["フォロー", "フォロワー", "いいね"]
         },
-        // 预设 1：韩系羁绊手账风
         {
             zh: ["相伴天数", "契合度", "心动瞬间"],
             ko: ["함께한 날", "케미지수", "설렘기록"],
@@ -3516,7 +3508,6 @@
         const st = loadSocialStats();
         const lang = getLang();
         let l1, l2, l3;
-
         if (st.presetIdx === 2) {
             l1 = st.customLbl1; l2 = st.customLbl2; l3 = st.customLbl3;
         } else {
@@ -3524,39 +3515,85 @@
             const arr = p[lang] || p.zh;
             l1 = arr[0]; l2 = arr[1]; l3 = arr[2];
         }
-
         return `
-            <span class="lt-soc-item" data-sedit="1" style="cursor:pointer;">
+            <span class="lt-soc-item" style="cursor:pointer;">
                 <b style="color:var(--lt-text-main);font-weight:800;font-size:13px;margin-right:3px;">${st.num1.replace(/</g, "&lt;")}</b>${l1}
             </span>
-            <span class="lt-soc-item" data-sedit="2" style="cursor:pointer;">
+            <span class="lt-soc-item" style="cursor:pointer;">
                 <b style="color:var(--lt-text-main);font-weight:800;font-size:13px;margin-right:3px;">${st.num2.replace(/</g, "&lt;")}</b>${l2}
             </span>
-            <span class="lt-soc-item" data-sedit="3" style="cursor:pointer;">
+            <span class="lt-soc-item" style="cursor:pointer;">
                 <b style="color:var(--lt-text-main);font-weight:800;font-size:13px;margin-right:3px;">${st.num3.replace(/</g, "&lt;")}</b>${l3}
             </span>
         `;
     }
 
-    function transformProfileStatsRow() {
+    // 纯正社交化词条清洗表（彻底抹掉“共听”、“听歌”、“房间”等字眼）
+    const PURE_SOCIAL_REPLACE = {
+        "共听好友圈 · FRIENDS (点击头像进入对方主页)": "好友 · FRIENDS",
+        "共听好友圈 · FRIENDS": "好友 · FRIENDS",
+        "共听好友": "好友",
+        "未连线好友": "好友",
+        "🟢 在线共听中": "在线",
+        "🌙 后台听歌中": "在线",
+        "⚪ 对方未在线": "离线",
+        "⚪ 已退出房间": "离线",
+        "함께 듣는 중": "온라인",
+        "🟢 함께 듣는 중": "온라인",
+        "🌙 백그라운드 재생중": "온라인",
+        "⚪ 오프라인": "오프라인",
+        "⚪ 방 나감": "오프라인",
+        "🟢 Online Together": "Online",
+        "🌙 Background": "Online",
+        "⚪ Partner Offline": "Offline",
+        "⚪ Room Left": "Offline",
+        "陪听中": "置顶",
+        "Listening": "Pinned",
+        "🔔 呼叫TA共听": "发消息",
+        "🔔 같이 듣기 호출": "메시지",
+        "🔔 Invite Now": "Message",
+        "累计共听时长": "相识时长",
+        "常驻配对房间": "专属暗号",
+        "听歌合拍默契": "契合度",
+        "与你共享同一副蓝牙耳机 · 默契满分": "互相关注的好友"
+    };
+
+    function purifySocialProfileUI() {
         const overlay = doc.getElementById("st-lt-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
 
-        // 1. 隐藏名字旁边的「VINYL VIP」标志
+        // 1. 隐藏 VINYL VIP 标志
         overlay.querySelectorAll("span").forEach((el) => {
             if (el.children.length === 0 && el.textContent.trim() === "VINYL VIP") {
                 el.style.display = "none";
             }
         });
 
-        // 2. 去掉 @sumoul_fm 后面的「 · 房间 xxxx」尾巴
+        // 2. 去掉 @ID 后面的「· 房间 xxxx」与「· 专属联机暗号」
         overlay.querySelectorAll("div, span").forEach((el) => {
-            if (el.children.length === 0 && el.textContent && el.textContent.includes("@") && el.textContent.includes("· 房间")) {
-                el.textContent = el.textContent.split("· 房间")[0].trim();
+            if (el.children.length === 0 && el.textContent) {
+                const txt = el.textContent.trim();
+                if (txt.includes("@") && txt.includes("· 房间")) {
+                    el.textContent = txt.split("· 房间")[0].trim();
+                } else if (txt.includes("@room_") && txt.includes("·")) {
+                    el.textContent = txt.split("·")[0].trim().replace("@room_", "@id_");
+                }
             }
         });
 
-        // 3. 找到原来的「共听时长 · 曲库 · 共听好友」那一排，直接替换为正统社交主页「关注 · 粉丝 · 获赞与收藏」！
+        // 3. 全局替换所有带“共听/听歌/在线共听中”的文字为干净的「好友 / 在线 / 离线」
+        overlay.querySelectorAll("span, div, button").forEach((el) => {
+            if (el.children.length === 0 && el.textContent) {
+                const raw = el.textContent.trim();
+                if (PURE_SOCIAL_REPLACE[raw]) {
+                    el.textContent = PURE_SOCIAL_REPLACE[raw];
+                } else if (raw.startsWith("房间 ") && raw.length <= 10) {
+                    el.textContent = raw.replace("房间 ", "#");
+                }
+            }
+        });
+
+        // 4. 替换个人主页「关注 · 粉丝 · 获赞与收藏」数据栏
         const durEl = doc.getElementById("lt25-edit-dur") || doc.getElementById("lt24-edit-dur") || doc.getElementById("lt23-edit-dur");
         const rowContainer = durEl ? durEl.parentElement : doc.getElementById("lt-social-stats-row");
 
@@ -3566,12 +3603,11 @@
             rowContainer.style.gap = "18px";
             rowContainer.innerHTML = buildSocialStatsHtml();
 
-            // 点击这一排任意数字：可一键切换「关注/粉丝/获赞」与「相伴天数/契合度/心动瞬间」，或自定义数字！
             rowContainer.onclick = (e) => {
                 e.stopPropagation();
                 const st = loadSocialStats();
                 const choice = prompt(
-                    "✨ 选择主页数据栏展示风格：\n输入 1 ➔ 【关注 · 粉丝 · 获赞与收藏】(抖音/X/小红书风)\n输入 2 ➔ 【相伴天数 · 契合度 · 心动瞬间】(情侣羁绊风)\n输入 3 ➔ 自定义修改这 3 个数字与文字",
+                    "✨ 选择主页数据栏展示风格：\n输入 1 ➔ 【关注 · 粉丝 · 获赞与收藏】\n输入 2 ➔ 【相伴天数 · 契合度 · 心动瞬间】\n输入 3 ➔ 自定义修改这 3 个数字与文字",
                     String((st.presetIdx || 0) + 1)
                 );
                 if (!choice) return;
@@ -3581,18 +3617,17 @@
                     st.presetIdx = 1; st.num1 = "365"; st.num2 = "99.9%"; st.num3 = "520";
                 } else if (choice.trim() === "3") {
                     st.presetIdx = 2;
-                    st.num1 = prompt("第 1 项数字（如 12）：", st.num1) || st.num1;
-                    st.customLbl1 = prompt("第 1 项名称（如 关注）：", st.customLbl1) || st.customLbl1;
-                    st.num2 = prompt("第 2 项数字（如 1.8w）：", st.num2) || st.num2;
-                    st.customLbl2 = prompt("第 2 项名称（如 粉丝）：", st.customLbl2) || st.customLbl2;
-                    st.num3 = prompt("第 3 项数字（如 52.0w）：", st.num3) || st.num3;
-                    st.customLbl3 = prompt("第 3 项名称（如 获赞与收藏）：", st.customLbl3) || st.customLbl3;
+                    st.num1 = prompt("第 1 项数字：", st.num1) || st.num1;
+                    st.customLbl1 = prompt("第 1 项名称：", st.customLbl1) || st.customLbl1;
+                    st.num2 = prompt("第 2 项数字：", st.num2) || st.num2;
+                    st.customLbl2 = prompt("第 2 项名称：", st.customLbl2) || st.customLbl2;
+                    st.num3 = prompt("第 3 项数字：", st.num3) || st.num3;
+                    st.customLbl3 = prompt("第 3 项名称：", st.customLbl3) || st.customLbl3;
                 }
                 saveSocialStats(st);
                 rowContainer.innerHTML = buildSocialStatsHtml();
             };
         } else if (rowContainer && rowContainer.hasAttribute("data-soc-patched")) {
-            // 当切换语言时，实时同步更新这排标签的语言
             const curLang = getLang();
             if (rowContainer.getAttribute("data-last-lang") !== curLang) {
                 rowContainer.setAttribute("data-last-lang", curLang);
@@ -3603,9 +3638,9 @@
 
     const overlayEl = doc.getElementById("st-lt-overlay");
     if (overlayEl) {
-        const obs = new MutationObserver(transformProfileStatsRow);
+        const obs = new MutationObserver(purifySocialProfileUI);
         obs.observe(overlayEl, { childList: true, subtree: true });
     }
-    transformProfileStatsRow();
-    setInterval(transformProfileStatsRow, 500);
+    purifySocialProfileUI();
+    setInterval(purifySocialProfileUI, 400);
 })();
