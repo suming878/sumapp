@@ -2629,12 +2629,11 @@
     win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 260);
 })();
 // ==========================================================================
-// 🎬🤍🌐 【一起听歌 · v12.5 根治「联机/调色」灰色块粘连 + 白瓷分层胶囊 + 4国语言终极补丁】
+// 🎬🤍🌐 【一起听歌 · v12.6 根治「Char列表出现调色与语言」冲突 + 4栏100%物理隔离 + 白瓷分层终极补丁】
 // 📌 用法：把 listen.js 最末尾那段旧补丁删掉，直接换成这一段即可（100% 零报错）！
 // 核心修复：
-// 1. 【根治灰块粘连 1】：将灰色卡片内部的所有按钮(.lt25-btn-soft)、输入框、色块全部改为「#FFFFFF 纯白高光底 + 1px #E6E9EF 清透细边」，彻底告别灰按钮融进灰背景！
-// 2. 【根治灰块粘连 2】：强制锁定「联机」与「调色」容器为 flex 纵向布局 + 16px 纯白隔离间距，卡片与卡片之间层次分明、绝不贴死！
-// 3. 【完整保留】：3列直角长方形(3:4)真实好友/Char画报墙 + 韩国高定SVG图标Tab + 中/韩/英/日 4国语言全量深度切换！
+// 1. 【根治 Char 列表混入调色与语言】：移除 .lt25-prof-tabs + div 上的 display:flex!important 强制锁，改用 .hide-orig-pane { display:none!important }，点「喜欢」时 100% 彻底隐藏调色/语言/联机/歌单！
+// 2. 【保留白瓷分层不粘连】：灰卡内部按钮、输入框、色卡、语言卡全部保持 #FFFFFF 纯白高光底 + 16px 独立间距，绝不灰碰灰粘连！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
@@ -2909,8 +2908,7 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🤍 核心 4：彻底解决「联机」与「调色」灰色块粘连的分层对比 CSS！
-    // 规则：外层卡片用浅云灰 (#F5F6F9)，卡片内部的按钮、输入框、色卡全部强制用纯白 (#FFFFFF) + 1px 清透细边 (#E5E8EF)！
+    // 🤍 核心 CSS：4栏严格隔离 (.hide-orig-pane) + 灰卡内部白瓷按钮不粘连
     // ══════════════════════════════════════════════════════════════════════════
     const airStyle = doc.createElement("style");
     airStyle.id = "st-lt-air-ui-patch";
@@ -2925,7 +2923,6 @@
             --lt-accent-bg: #3B424F !important;
         }
 
-        /* 去除列表行与外层无意义的粗边框 */
         #st-lt-overlay .lt25-track-item,
         #st-lt-overlay .lt25-duo-hero,
         #st-lt-overlay .lt25-search-bar {
@@ -2933,7 +2930,6 @@
             box-shadow: none !important;
         }
 
-        /* 全局宽松留白间距 */
         #st-lt-overlay .lt25-scroll-body:not(.duo-mode) {
             padding: 16px 18px 24px 18px !important;
             gap: 16px !important;
@@ -2964,8 +2960,7 @@
             top: 118px !important; right: 4px !important; gap: 8px !important;
         }
 
-        /* 🔥 核心根治 1：把所有次级胶囊按钮 (.lt25-btn-soft) 设为「纯白瓷底 #FFFFFF + 1px #E4E7EE 精致微边框」！
-           这样当它放在「联机」或「调色」的浅灰色大卡片里时，白按钮配灰底卡，绝不会再灰碰灰粘成一坨！ */
+        /* 灰卡内的所有按钮、输入框、色卡全部采用纯白瓷底 #FFFFFF + 1px 细边，绝不跟灰背景粘连 */
         #st-lt-overlay .lt25-btn-soft {
             background: #FFFFFF !important;
             color: #3B424F !important;
@@ -2974,21 +2969,14 @@
             font-weight: 700 !important;
             padding: 0 12px !important;
         }
-        #st-lt-overlay .lt25-btn-soft:active {
-            background: #EEF0F5 !important;
-        }
-        /* 顶栏的收起/关浮窗按钮在纯白背景上，用浅云灰胶囊区分 */
+        #st-lt-overlay .lt25-btn-soft:active { background: #EEF0F5 !important; }
+
         #st-lt-overlay .lt25-back-btn,
         #st-lt-overlay .lt25-quit-btn {
-            background: #F4F5F8 !important;
-            color: #3B424F !important;
-            border: none !important;
-            border-radius: 999px !important;
-            font-weight: 600 !important;
-            padding: 0 12px !important;
+            background: #F4F5F8 !important; color: #3B424F !important; border: none !important;
+            border-radius: 999px !important; font-weight: 600 !important; padding: 0 12px !important;
         }
 
-        /* 🔥 核心根治 2：把「联机」和「调色」灰色卡片内部的输入框、5个主题色卡全部设为「纯白背景 #FFFFFF + 1px #E4E7EE 细边」！ */
         #st-lt-overlay #lt25-room-inp,
         #st-lt-overlay #lt25-ne-inp,
         #st-lt-overlay #lt25-vip-ck {
@@ -3003,14 +2991,17 @@
             padding: 10px 4px !important;
         }
 
-        /* 🔥 核心根治 3：强制「联机」与「调色」的外层面板使用 flex 纵向布局 + 16px 纯白间距，严禁两张灰色大卡片贴死粘在一起！ */
-        #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) {
+        /* 🔥 核心修复：只有不带 .hide-orig-pane 时才用 flex 纵向排布；一旦处于「喜欢(Char列表)」栏加上 .hide-orig-pane，立刻 display:none!important 彻底隐藏调色/语言/联机/歌单！ */
+        #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane):not(.hide-orig-pane) {
             display: flex !important;
             flex-direction: column !important;
             gap: 16px !important;
             padding-top: 4px !important;
         }
-        /* 给联机与调色的每一张浅灰外层卡片加上圆润内边距与 1px 极淡柔边 */
+        #st-lt-overlay .hide-orig-pane {
+            display: none !important;
+        }
+
         #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) > div {
             background: #F6F7FA !important;
             border: 1px solid #EDF0F5 !important;
@@ -3018,7 +3009,6 @@
             padding: 15px !important;
             gap: 11px !important;
         }
-        /* 如果第一层是包着 5 个色块的 grid 容器，让它透明无框，不跟下面的自定义调色卡粘连 */
         #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) > div[style*="grid-template-columns"] {
             background: transparent !important;
             border: none !important;
@@ -3026,29 +3016,18 @@
             gap: 8px !important;
         }
 
-        /* 🔥 核心根治 4：聊天气泡在浅灰聊天室背景 (#F6F7FA) 下，对方气泡用纯白，我的气泡用深雾蓝灰 (#4E5968 白字)，彻底告别浅灰气泡跟浅灰背景粘连！ */
-        #st-lt-overlay .lt25-kakao-room {
-            background: #F5F6F9 !important;
-        }
+        #st-lt-overlay .lt25-kakao-room { background: #F5F6F9 !important; }
         #st-lt-overlay .lt25-bubble {
-            background: #FFFFFF !important;
-            color: #262C36 !important;
-            border: 1px solid #EAECEF !important;
-            border-radius: 4px 16px 16px 16px !important;
-            padding: 9px 13px !important;
+            background: #FFFFFF !important; color: #262C36 !important;
+            border: 1px solid #EAECEF !important; border-radius: 4px 16px 16px 16px !important; padding: 9px 13px !important;
         }
         #st-lt-overlay .lt25-msg-row.me .lt25-bubble {
-            background: #4E5968 !important;
-            color: #FFFFFF !important;
-            border: none !important;
-            border-radius: 16px 4px 16px 16px !important;
+            background: #4E5968 !important; color: #FFFFFF !important;
+            border: none !important; border-radius: 16px 4px 16px 16px !important;
         }
-        /* 聊天页底部快捷短语胶囊：在纯白底栏上用浅灰胶囊 + 细边，互相拉开 8px 间距 */
         #st-lt-overlay [data-qmsg] {
-            background: #F5F6F9 !important;
-            border: 1px solid #E6E9F0 !important;
-            border-radius: 999px !important;
-            padding: 4px 11px !important;
+            background: #F5F6F9 !important; border: 1px solid #E6E9F0 !important;
+            border-radius: 999px !important; padding: 4px 11px !important;
         }
 
         /* 4 栏独立线性 SVG 图标 Tab 栏 */
@@ -3136,7 +3115,6 @@
         }
         .lt-reel-cell:hover .lt-reel-del { opacity: 1 !important; }
 
-        /* 调色栏内的 4 国语言切换卡片（纯白芯片按钮 + 1px细边，不与灰底粘连！） */
         #lt-lang-box {
             background: #F6F7FA !important;
             border: 1px solid #EDF0F5 !important;
@@ -3372,15 +3350,20 @@
         if (currentTabKey === "chars") {
             profTabs.querySelectorAll(".lt25-ptab").forEach((b) => b.classList.remove("on"));
             charTab.classList.add("on");
-            if (origContent.id !== "lt-kr-reels-pane") origContent.style.display = "none";
+            // 🔥 加上 .hide-orig-pane 类名，通过 display:none!important 100% 彻底隐藏调色/语言/联机/歌单容器！
+            if (origContent.id !== "lt-kr-reels-pane") {
+                origContent.classList.add("hide-orig-pane");
+            }
             reelsPane.classList.add("show-reels");
         } else {
             charTab.classList.remove("on");
             reelsPane.classList.remove("show-reels");
             if (origContent.id !== "lt-kr-reels-pane") {
-                origContent.style.display = "flex";
+                origContent.classList.remove("hide-orig-pane");
                 if (currentTabKey === "theme") {
                     injectLanguageSwitcherInThemeTab(origContent);
+                } else {
+                    doc.getElementById("lt-lang-box")?.remove();
                 }
             }
         }
