@@ -2629,206 +2629,763 @@
     win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 260);
 })();
 // ==========================================================================
-// 🫧🤍 【一起听歌 · 终极防粘连「空气感大留白」物理级补丁 (直接追加粘贴在 listen.js 最末尾即可！)】
-// 核心原理：
-// 1. 【自动重写拥挤的行内 style】：实时扫描并破除原版写死的 margin-top:1px/2px、gap:4px/6px、padding:0 等贴死样式！
-// 2. 【修复个人主页大头像与昵称粘连】：将顶部横幅高度撑开至 168px，让左下角大圆头像与下方昵称之间留出 16px 黄金呼吸距离！
-// 3. 【列表行、卡片、输入框、按钮全面松绑】：拉开行高至 1.55，所有歌单行、搜索框、快捷短语、底部播放栏全面增加空气感间距！
+// 🎬🤍🌐 【一起听歌 · v12.5 根治「联机/调色」灰色块粘连 + 白瓷分层胶囊 + 4国语言终极补丁】
+// 📌 用法：把 listen.js 最末尾那段旧补丁删掉，直接换成这一段即可（100% 零报错）！
+// 核心修复：
+// 1. 【根治灰块粘连 1】：将灰色卡片内部的所有按钮(.lt25-btn-soft)、输入框、色块全部改为「#FFFFFF 纯白高光底 + 1px #E6E9EF 清透细边」，彻底告别灰按钮融进灰背景！
+// 2. 【根治灰块粘连 2】：强制锁定「联机」与「调色」容器为 flex 纵向布局 + 16px 纯白隔离间距，卡片与卡片之间层次分明、绝不贴死！
+// 3. 【完整保留】：3列直角长方形(3:4)真实好友/Char画报墙 + 韩国高定SVG图标Tab + 中/韩/英/日 4国语言全量深度切换！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    doc.getElementById("st-lt-anti-clump-css")?.remove();
-    const spaceCss = doc.createElement("style");
-    spaceCss.id = "st-lt-anti-clump-css";
-    spaceCss.textContent = `
-        /* 1. 解除全局 1.38 行高死锁，拉开文字上下呼吸感 */
-        #st-lt-overlay, #st-lt-overlay * {
-            line-height: 1.52 !important;
-            letter-spacing: 0.2px !important;
-        }
+    const REAL_CHAR_KEY = "st_sumoul_real_rectangular_chars_v4";
+    const LISTEN_STORE_KEY = "st_sumoul_netease_listen_v4";
+    const FRIENDS_DB_KEY = "st_sumoul_friends_list_v19";
+    const LANG_STORE_KEY = "st_sumoul_listen_lang_v2";
 
-        /* 2. 主滚动容器：加大四周留白与各大模块之间的垂直间距 */
-        #st-lt-overlay .lt25-scroll-body:not(.duo-mode),
-        #st-lt-overlay .lt24-scroll-body:not(.duo-mode),
-        #st-lt-overlay .lt23-scroll-body:not(.duo-mode) {
-            padding: 20px 20px 32px 20px !important;
-            gap: 24px !important; /* 各大模块之间强制拉开 24px 距离，绝不粘连！ */
-        }
+    ["lt-douyin-char-section", "lt-sq-char-pane", "lt-kr-reels-pane", "lt-lang-box", "st-lt-air-ui-patch"].forEach((id) => {
+        doc.getElementById(id)?.remove();
+    });
 
-        /* 3. 个人主页顶部横幅与大头像区：彻底解决头像压住下方名字的问题！ */
-        #st-lt-overlay .lt25-x-hero,
-        #st-lt-overlay .lt24-x-hero,
-        #st-lt-overlay .lt23-x-hero {
-            height: 168px !important;
-            min-height: 168px !important;
-            margin-bottom: 8px !important;
-        }
-        #st-lt-overlay .lt25-x-banner,
-        #st-lt-overlay .lt24-x-banner,
-        #st-lt-overlay .lt23-x-banner {
-            height: 114px !important;
-            border-radius: 18px !important;
-        }
-        #st-lt-overlay .lt25-x-ava-wrap,
-        #st-lt-overlay .lt24-x-ava-wrap,
-        #st-lt-overlay .lt23-x-ava-wrap {
-            top: 74px !important;
-            left: 16px !important;
-            width: 82px !important;
-            height: 82px !important;
-            padding: 4.5px !important;
-            background: #FFFFFF !important;
-        }
-        #st-lt-overlay .lt25-x-actions,
-        #st-lt-overlay .lt24-x-actions,
-        #st-lt-overlay .lt23-x-actions {
-            top: 124px !important;
-            right: 2px !important;
-            gap: 10px !important;
-        }
+    function getLang() {
+        try { return localStorage.getItem(LANG_STORE_KEY) || "zh"; } catch (e) { return "zh"; }
+    }
+    function setLang(l) {
+        try { localStorage.setItem(LANG_STORE_KEY, l); } catch (e) {}
+    }
 
-        /* 4. 个人主页 4 栏 Tab 导航条：上下各留出充裕空白，不跟上面的签名和下面的列表粘一块 */
-        #st-lt-overlay .lt25-prof-tabs {
-            margin-top: 8px !important;
-            margin-bottom: 12px !important;
-            padding: 4px 0 !important;
+    const I18N = {
+        zh: {
+            navHome: "首页推荐", navDuo: "一起听", navList: "歌单", navUser: "个人主页",
+            topClose: "收起", topQuit: "关浮窗",
+            ptabChar: "喜欢", ptabPl: "歌单", ptabRoom: "联机", ptabTheme: "调色",
+            editProf: "编辑资料", changeAva: "换超清头像",
+            playingBadge: "陪听中", importChar: "添加画报",
+            langTitle: "多语言切换 · LANGUAGE", langSub: "实时切换全软件界面与提示语"
+        },
+        ko: {
+            navHome: "홈 추천", navDuo: "같이 듣기", navList: "보관함", navUser: "프로필",
+            topClose: "접기", topQuit: "종료",
+            ptabChar: "좋아요", ptabPl: "플레이리스트", ptabRoom: "방 연결", ptabTheme: "테마/언어",
+            editProf: "프로필 편집", changeAva: "고화질 프사",
+            playingBadge: "함께 듣는 중", importChar: "화보 추가",
+            langTitle: "언어 설정 · LANGUAGE", langSub: "앱 전체 표시 언어를 즉시 변경합니다"
+        },
+        en: {
+            navHome: "Home", navDuo: "Listen Duo", navList: "Library", navUser: "Profile",
+            topClose: "Hide", topQuit: "Quit",
+            ptabChar: "Liked", ptabPl: "Playlists", ptabRoom: "Connect", ptabTheme: "Theme",
+            editProf: "Edit Profile", changeAva: "HD Avatar",
+            playingBadge: "Listening", importChar: "Add Photo",
+            langTitle: "Language · 语言设置", langSub: "Switch full app interface language"
+        },
+        ja: {
+            navHome: "ホーム", navDuo: "一緒に聴く", navList: "リスト", navUser: "マイページ",
+            topClose: "閉じる", topQuit: "終了",
+            ptabChar: "いいね", ptabPl: "プレイリスト", ptabRoom: "ルーム", ptabTheme: "テーマ",
+            editProf: "プロフィール編集", changeAva: "高画質アイコン",
+            playingBadge: "再生中", importChar: "写真追加",
+            langTitle: "言語設定 · LANGUAGE", langSub: "アプリ全体の表示言語を切り替えます"
         }
-        #st-lt-overlay .lt25-ptab {
-            height: 44px !important;
-            gap: 6px !important;
-        }
+    };
 
-        /* 5. 3列长方形 Char 画报墙：拉开与上方 Tab 栏的距离，网格留出 5px 呼吸白缝 */
-        #lt-kr-reels-pane {
-            margin: 6px 0 12px 0 !important;
+    const DICT_MAP = {
+        ko: {
+            "发现音乐": "뮤직 디스커버", "双人一起听": "둘이서 같이 듣기", "我的歌单": "내 플레이리스트", "个人主页": "마이 프로필",
+            "官方推荐歌单": "공식 추천 플레이리스트", "轻触即刻导入": "터치하여 바로 가져오기", "为你推荐单曲": "오늘의 추천 트랙",
+            "搜索": "검색", "搜全网": "전체 검색", "点播": "재생", "一键全量解锁": "전곡 VIP 잠금해제",
+            "拍一拍": "콕 찌르기", "歌词": "가사 보기", "收起": "접기", "退房": "방 나가기",
+            "进入房间": "방 입장하기", "退出房间": "연결 끊기", "✓ 已退出": "✓ 연결 해제됨",
+            "同步": "동기화", "保存VIP": "VIP 저장", "恢复默认": "기본값 복원", "载入": "불러오기",
+            "双人跨手机联机房间": "실시간 듀오 방 연결", "绑定网易云 UID / 导入歌单": "넷이즈 UID 및 플레이리스트 연동",
+            "自定义主题色 & 聊天气泡色": "커스텀 테마 & 말풍선 컬러", "点击右侧色块自由调配": "오른쪽 컬러칩을 눌러 원하는 색상을 선택하세요",
+            "纯白雾灰": "스노우 화이트", "首尔燕麦": "서울 오트밀", "圣水冷银": "성수 실버", "弘大雾粉": "홍대 블러쉬", "济州灰绿": "제주 세이지",
+            "云村热歌榜": "인기 차트 TOP", "实时热门单曲": "실시간 인기곡", "全网飙升榜": "급상승 차트", "今日飙升最快": "오늘의 급상승",
+            "首尔白昼电台": "서울 데일리 라디오", "汉南洞咖啡厅": "한남동 카페 감성", "新歌首发榜": "신곡 차트", "最新上架单曲": "최신 발매곡",
+            "这首前奏好听": "전주가 너무 좋다", "把耳机戴稳": "이어폰 꼭 끼고 있어", "下一首你点": "다음 곡은 네가 골라", "专心听歌": "노래에 집중해봐",
+            "全曲": "전곡", "未连线好友": "연결 대기중", "🟢 在线共听中": "🟢 함께 듣는 중", "🌙 后台听歌中": "🌙 백그라운드 재생중",
+            "⚪ 对方未在线": "⚪ 오프라인", "⚪ 已退出房间": "⚪ 방 나감", "添加好友": "친구 추가",
+            "返回我的主页": "프로필로 돌아가기", "修改备注/头像": "메모/프사 변경", "🔔 呼叫TA共听": "🔔 같이 듣기 호출",
+            "设为特别关注": "특별 관심 등록", "已设为特别关注": "특별 관심 친구", "删除该好友": "친구 삭제"
+        },
+        en: {
+            "发现音乐": "Discover Music", "双人一起听": "Listen Together", "我的歌单": "My Library", "个人主页": "My Profile",
+            "官方推荐歌单": "Curated Playlists", "轻触即刻导入": "Tap to import", "为你推荐单曲": "Recommended For You",
+            "搜索": "Search", "搜全网": "Global", "点播": "Play", "一键全量解锁": "Unlock All Tracks",
+            "拍一拍": "Nudge", "歌词": "Lyrics", "收起": "Hide", "退房": "Leave",
+            "进入房间": "Join Room", "退出房间": "Disconnect", "✓ 已退出": "✓ Disconnected",
+            "同步": "Sync", "保存VIP": "Save VIP", "恢复默认": "Reset", "载入": "Load",
+            "双人跨手机联机房间": "Multiplayer Duo Room", "绑定网易云 UID / 导入歌单": "NetEase UID & Playlist Sync",
+            "自定义主题色 & 聊天气泡色": "Custom Theme & Bubble Color", "点击右侧色块自由调配": "Tap swatch on the right to pick any color",
+            "纯白雾灰": "Snow White", "首尔燕麦": "Seoul Oat", "圣水冷银": "Cold Silver", "弘大雾粉": "Misty Blush", "济州灰绿": "Jeju Sage",
+            "云村热歌榜": "Hot Tracks", "实时热门单曲": "Trending Now", "全网飙升榜": "Top Rising", "今日飙升最快": "Fastest Rising",
+            "首尔白昼电台": "Seoul Day FM", "汉南洞咖啡厅": "Hannam Cafe Vibes", "新歌首发榜": "New Releases", "最新上架单曲": "Fresh Singles",
+            "这首前奏好听": "Love this intro", "把耳机戴稳": "Keep earbuds on", "下一首你点": "Your turn next", "专心听歌": "Focus on the music",
+            "全曲": "FULL", "未连线好友": "No Partner", "🟢 在线共听中": "🟢 Online Together", "🌙 后台听歌中": "🌙 Background",
+            "⚪ 对方未在线": "⚪ Partner Offline", "⚪ 已退出房间": "⚪ Room Left", "添加好友": "Add Friend",
+            "返回我的主页": "Back to Profile", "修改备注/头像": "Edit Info", "🔔 呼叫TA共听": "🔔 Invite Now",
+            "设为特别关注": "Star Friend", "已设为特别关注": "Starred ★", "删除该好友": "Remove Friend"
+        },
+        ja: {
+            "发现音乐": "音楽を見つける", "双人一起听": "二人で聴く", "我的歌单": "マイプレイリスト", "个人主页": "マイプロフィール",
+            "官方推荐歌单": "おすすめプレイリスト", "轻触即刻导入": "タップして読み込む", "为你推荐单曲": "おすすめトラック",
+            "搜索": "検索", "搜全网": "全体検索", "点播": "再生", "一键全量解锁": "全曲ロック解除",
+            "拍一拍": "つつく", "歌词": "歌詞", "收起": "閉じる", "退房": "退室",
+            "进入房间": "ルームに入る", "退出房间": "退室する", "✓ 已退出": "✓ 退室済み",
+            "同步": "同期", "保存VIP": "VIP保存", "恢复默认": "リセット", "载入": "読込",
+            "双人跨手机联机房间": "オンラインペアリングルーム", "绑定网易云 UID / 导入歌单": "NetEase UID・リスト連携",
+            "自定义主题色 & 聊天气泡色": "カスタムテーマ＆吹き出し色", "点击右侧色块自由调配": "右のカラーをタップして自由に変更",
+            "纯白雾灰": "スノーホワイト", "首尔燕麦": "オートミール", "圣水冷银": "クールシルバー", "弘大雾粉": "ミスティピンク", "济州灰绿": "セージグリーン",
+            "云村热歌榜": "人気ランキング", "实时热门单曲": "リアルタイム人気", "全网飙升榜": "急上昇チャート", "今日飙升最快": "今日の急上昇",
+            "首尔白昼电台": "ソウルFM", "汉南洞咖啡厅": "カフェBGM", "新歌首发榜": "新曲チャート", "最新上架单曲": "最新リリース",
+            "这首前奏好听": "イントロ最高", "把耳机戴稳": "イヤホン外さないで", "下一首你点": "次は選んでね", "专心听歌": "一緒に聴こう",
+            "全曲": "フル", "未连线好友": "未接続", "🟢 在线共听中": "🟢 オンライン共聴中", "🌙 后台听歌中": "🌙 バックグラウンド",
+            "⚪ 对方未在线": "⚪ オフライン", "⚪ 已退出房间": "⚪ 退室済み", "添加好友": "友達追加"
         }
-        #lt-kr-reels-grid {
-            gap: 6px !important;
-        }
-        .lt-reel-cell {
-            border-radius: 8px !important;
-        }
+    };
 
-        /* 6. 歌曲列表行与推荐歌单横滑：告别拥挤贴死，每行独立留白 */
-        #st-lt-overlay .lt25-track-item,
-        #st-lt-overlay .lt24-track-item,
-        #st-lt-overlay .lt23-track-item {
-            padding: 12px 10px !important;
-            margin-bottom: 6px !important;
-            gap: 14px !important;
-            border-radius: 14px !important;
-        }
-        #st-lt-overlay .lt25-h-scroll {
-            gap: 14px !important;
-            padding: 4px 2px !important;
-        }
-
-        /* 7. 搜索栏、双人共听大卡、底部播放条：全面加大内部空间 */
-        #st-lt-overlay .lt25-search-bar {
-            height: 44px !important;
-            min-height: 44px !important;
-            padding: 0 8px 0 16px !important;
-            gap: 10px !important;
-        }
-        #st-lt-overlay .lt25-duo-hero {
-            padding: 20px 20px !important;
-            gap: 16px !important;
-        }
-        #st-lt-overlay .lt25-sleek-bar {
-            height: 58px !important;
-            padding: 0 18px !important;
-            gap: 14px !important;
-        }
-        #st-lt-overlay .lt25-sb-controls {
-            gap: 16px !important;
-        }
-        #st-lt-overlay .lt25-tabbar {
-            height: 52px !important;
-            padding-top: 4px !important;
-        }
-
-        /* 8. 聊天室气泡与底部输入区：拉开每条消息与快捷词的距离 */
-        #st-lt-overlay .lt25-kakao-top {
-            padding: 14px 18px !important;
-        }
-        #st-lt-overlay .lt25-chat-list {
-            padding: 18px 18px !important;
-            gap: 16px !important;
-        }
-        #st-lt-overlay .lt25-kakao-bottom {
-            padding: 12px 16px 14px 16px !important;
-            gap: 10px !important;
-        }
-    `;
-    doc.head.appendChild(spaceCss);
-
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🔧 物理级自动扫描器：把原版 HTML 标签上写死的窄小行内 margin / gap / padding 自动撑开！
-    // ══════════════════════════════════════════════════════════════════════════
-    function expandCrampedInlineStyles() {
+    function applyGlobalLanguage() {
         const overlay = doc.getElementById("st-lt-overlay");
         if (!overlay || !overlay.classList.contains("open")) return;
+        const lang = getLang();
+        const dict = I18N[lang] || I18N.zh;
 
-        overlay.querySelectorAll("div, span, button, input").forEach((el) => {
-            if (el.__spaceExpanded) return;
-            const st = el.getAttribute("style") || "";
-            if (!st) return;
+        const navH = overlay.querySelector("[data-nav='home'] span:last-child"); if (navH) navH.textContent = dict.navHome;
+        const navD = overlay.querySelector("[data-nav='duo'] span:nth-of-type(1)"); if (navD) navD.textContent = dict.navDuo;
+        const navL = overlay.querySelector("[data-nav='library'] span:last-child");
+        if (navL) { const m = navL.textContent.match(/\(\d+\)/); navL.textContent = `${dict.navList}${m ? m[0] : ""}`; }
+        const navU = overlay.querySelector("[data-nav='profile'] span:last-child"); if (navU) navU.textContent = dict.navUser;
 
-            let modified = false;
+        const btnCloseSpan = overlay.querySelector("#lt25-btn-close span"); if (btnCloseSpan) btnCloseSpan.textContent = dict.topClose;
+        const btnQuitSpan = overlay.querySelector("#lt25-top-quit span"); if (btnQuitSpan) btnQuitSpan.textContent = dict.topQuit;
+        const editBtn = doc.getElementById("lt25-edit-prof"); if (editBtn) editBtn.textContent = dict.editProf;
+        const avaLbl = overlay.querySelector(".lt25-x-actions label span"); if (avaLbl) avaLbl.textContent = dict.changeAva;
 
-            // 1. 把写死的 margin-top:1px / 2px / 3px 撑开到 6px ~ 10px，解决上下两行字死死粘在一起！
-            if (/margin-top:\s*[123]px/i.test(st)) {
-                el.style.marginTop = "6px";
-                modified = true;
-            }
-            if (/margin-top:\s*[78]px/i.test(st)) {
-                el.style.marginTop = "12px";
-                modified = true;
-            }
-            if (/margin-bottom:\s*[46]px/i.test(st)) {
-                el.style.marginBottom = "12px";
-                modified = true;
-            }
+        const tChar = doc.querySelector("#lt-kr-tab-chars span"); if (tChar) tChar.textContent = dict.ptabChar;
+        const tPl = overlay.querySelector("[data-ptab='playlists'] span"); if (tPl) tPl.textContent = dict.ptabPl;
+        const tRm = overlay.querySelector("[data-ptab='room'] span"); if (tRm) tRm.textContent = dict.ptabRoom;
+        const tTh = overlay.querySelector("[data-ptab='theme'] span"); if (tTh) tTh.textContent = dict.ptabTheme;
 
-            // 2. 把写死的 gap:5px / 6px / 8px 撑开到 10px ~ 14px，解决按钮、输入框、图标左右挤成一团！
-            if (/gap:\s*[456]px/i.test(st)) {
-                el.style.gap = "10px";
-                modified = true;
-            } else if (/gap:\s*8px/i.test(st)) {
-                el.style.gap = "14px";
-                modified = true;
-            } else if (/gap:\s*12px/i.test(st)) {
-                el.style.gap = "16px";
-                modified = true;
-            }
+        if (lang === "zh") return;
+        const mapObj = DICT_MAP[lang] || DICT_MAP.ko;
 
-            // 3. 把写死的紧凑内边距 padding:10px 12px / 12px 撑开到 16px 18px！
-            if (/padding:\s*(10px\s+12px|12px)/i.test(st)) {
-                el.style.padding = "16px 18px";
-                el.style.borderRadius = "18px";
-                modified = true;
-            }
-            // 个人主页简介框上下留出呼吸感
-            if (/padding:\s*0\s+4px\s+10px\s+4px/i.test(st)) {
-                el.style.padding = "6px 6px 16px 6px";
-                modified = true;
-            }
+        overlay.querySelectorAll("input[placeholder]").forEach((inp) => {
+            const ph = inp.getAttribute("placeholder") || "";
+            if (ph.includes("搜索全网")) inp.setAttribute("placeholder", lang === "ko" ? "곡명이나 아티스트를 검색하세요…" : (lang === "en" ? "Search songs or artists…" : "曲名やアーティストを検索…"));
+            else if (ph.includes("发送消息")) inp.setAttribute("placeholder", lang === "ko" ? "메시지를 입력하세요…" : (lang === "en" ? "Send a message…" : "メッセージを入力…"));
+            else if (ph.includes("筛选")) inp.setAttribute("placeholder", lang === "ko" ? "현재 플레이리스트 내 검색…" : (lang === "en" ? "Filter current playlist…" : "リスト内を検索…"));
+            else if (ph.includes("UID")) inp.setAttribute("placeholder", lang === "ko" ? "넷이즈 UID 또는 플레이리스트 링크…" : (lang === "en" ? "Paste NetEase UID or playlist URL…" : "NetEase UIDまたはリンク…"));
+            else if (ph.includes("Cookie")) inp.setAttribute("placeholder", lang === "ko" ? "선택사항: VIP 쿠키 (MUSIC_U)" : (lang === "en" ? "Optional: VIP Cookie (MUSIC_U)" : "任意: VIP Cookie (MUSIC_U)"));
+        });
 
-            // 4. 把高度只有 32px / 34px 的局促输入框撑高到舒适的 40px！
-            if (el.tagName === "INPUT" && /height:\s*3[24]px/i.test(st)) {
-                el.style.height = "40px";
-                el.style.borderRadius = "12px";
-                el.style.padding = "0 14px";
-                modified = true;
+        overlay.querySelectorAll("span, div, button").forEach((el) => {
+            if (el.children.length === 0 && el.textContent) {
+                const raw = el.textContent.trim();
+                if (mapObj[raw]) {
+                    el.textContent = mapObj[raw];
+                } else if (raw.startsWith("全部 ") && raw.endsWith(" 首 ›")) {
+                    const num = raw.replace(/\D/g, "");
+                    el.textContent = lang === "ko" ? `전체 ${num}곡 ›` : (lang === "en" ? `All ${num} ›` : `全 ${num}曲 ›`);
+                } else if (raw.includes("进入双人耳语聊天室")) {
+                    el.textContent = raw.replace("进入双人耳语聊天室", lang === "ko" ? "듀오 채팅방 입장" : (lang === "en" ? "Enter Duo Chat" : "チャットルームへ"));
+                } else if (raw.startsWith("已连线 (")) {
+                    el.textContent = raw.replace("已连线", lang === "ko" ? "연결됨" : (lang === "en" ? "Connected" : "接続中"));
+                }
             }
-
-            if (modified) el.__spaceExpanded = true;
         });
     }
 
-    if (win.__smtAntiClumpTimer) clearInterval(win.__smtAntiClumpTimer);
-    win.__smtAntiClumpTimer = setInterval(expandCrampedInlineStyles, 200);
-})();
+    const KR_SVG = {
+        tabChar: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        tabPlaylist: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>`,
+        tabRoom: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        tabTheme: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+        heartOutline: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        wavePlaying: `<svg viewBox="0 0 18 18" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="14" x2="4" y2="7"/><line x1="9" y1="14" x2="9" y2="4"/><line x1="14" y1="14" x2="14" y2="9"/></svg>`,
+        plusCam: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        globe: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    };
 
+    function loadSavedRealChars() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(REAL_CHAR_KEY) || "[]");
+            if (Array.isArray(arr)) return arr.filter((x) => x && x.ava && !x.ava.startsWith("data:image/svg+xml"));
+        } catch (e) {}
+        return [];
+    }
+    function saveRealChars(arr) {
+        try {
+            const clean = arr.filter((x) => x && x.ava && !x.ava.startsWith("data:image/svg+xml")).slice(0, 30);
+            localStorage.setItem(REAL_CHAR_KEY, JSON.stringify(clean));
+        } catch (e) {}
+    }
+
+    function harvestAllRealFriendsAndChars() {
+        try {
+            const list = loadSavedRealChars();
+            let updated = false;
+
+            const addRealPortrait = (name, avatarUrl, isTop = false) => {
+                if (!name || typeof name !== "string") return;
+                const cleanName = name.trim();
+                if (!cleanName || cleanName === "System" || cleanName === "系统" || cleanName === "User" || cleanName === "未连线好友" || cleanName === "等待好友") return;
+                if (!avatarUrl || typeof avatarUrl !== "string") return;
+                if (avatarUrl.includes("user-default") || avatarUrl.includes("img/ai4.png") || avatarUrl.startsWith("data:image/svg+xml")) return;
+
+                let fullUrl = avatarUrl;
+                if (avatarUrl.startsWith("/")) fullUrl = win.location.origin + avatarUrl;
+
+                const idx = list.findIndex((c) => c.name === cleanName);
+                const hashNum = cleanName.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
+                const countStr = `${((hashNum % 85) + 9.2).toFixed(1)}w`;
+
+                const entry = {
+                    name: cleanName,
+                    ava: fullUrl,
+                    likes: idx !== -1 ? list[idx].likes : countStr,
+                    pinned: isTop || (idx !== -1 ? Boolean(list[idx].pinned) : false)
+                };
+
+                if (idx !== -1) {
+                    if (list[idx].ava !== fullUrl || (isTop && idx !== 0)) {
+                        list.splice(idx, 1); list.unshift(entry); updated = true;
+                    }
+                } else {
+                    if (isTop) list.unshift(entry); else list.push(entry);
+                    updated = true;
+                }
+            };
+
+            try {
+                const ls = JSON.parse(localStorage.getItem(LISTEN_STORE_KEY) || "{}");
+                if (ls.savedFriendProfile && ls.savedFriendProfile.name && ls.savedFriendProfile.ava) {
+                    addRealPortrait(ls.savedFriendProfile.name, ls.savedFriendProfile.ava, true);
+                    if (!ls.savedFriendProfile.ava.startsWith("data:image/svg+xml")) {
+                        doc.querySelectorAll(".lt25-friend-ava-sync, .lt24-friend-ava-sync, .lt23-friend-ava-sync").forEach((im) => {
+                            if (im.src !== ls.savedFriendProfile.ava) im.src = ls.savedFriendProfile.ava;
+                            im.style.opacity = "1";
+                        });
+                    }
+                }
+                const savedFriends = JSON.parse(localStorage.getItem(FRIENDS_DB_KEY) || "[]");
+                if (Array.isArray(savedFriends)) {
+                    savedFriends.forEach((f) => {
+                        if (f && f.name && f.ava) addRealPortrait(f.name, f.ava, Boolean(f.isSpecial));
+                    });
+                }
+            } catch (e) {}
+
+            const chatMes = doc.querySelectorAll("#chat .mes[is_user='false']");
+            for (let i = chatMes.length - 1; i >= Math.max(0, chatMes.length - 12); i--) {
+                const m = chatMes[i];
+                const nm = m.getAttribute("ch_name") || m.querySelector(".name_text")?.textContent?.trim();
+                const im = m.querySelector(".avatar img")?.src;
+                if (nm && im) addRealPortrait(nm, im, i === chatMes.length - 1);
+            }
+
+            doc.querySelectorAll(".character_select, .avatar").forEach((el) => {
+                const nm = el.querySelector(".ch_name, .character_name")?.textContent?.trim() || el.getAttribute("title") || el.getAttribute("ch_name");
+                const im = (el.tagName === "IMG" ? el.src : el.querySelector("img")?.src);
+                if (nm && im) addRealPortrait(nm, im, false);
+            });
+
+            const ctx = win.SillyTavern?.getContext?.();
+            if (ctx && Array.isArray(ctx.characters)) {
+                const sorted = [...ctx.characters]
+                    .filter((c) => c && c.name && c.avatar)
+                    .sort((a, b) => (Number(b.date_last_chat) || 0) - (Number(a.date_last_chat) || 0));
+                sorted.slice(0, 18).forEach((ch) => {
+                    const thumbUrl = typeof win.getThumbnailUrl === "function"
+                        ? win.getThumbnailUrl("avatar", ch.avatar)
+                        : `${win.location.origin}/characters/${encodeURIComponent(ch.avatar)}`;
+                    addRealPortrait(ch.name, thumbUrl, ch.name === ctx.name2);
+                });
+            }
+
+            if (updated) saveRealChars(list);
+        } catch (e) {}
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🤍 核心 4：彻底解决「联机」与「调色」灰色块粘连的分层对比 CSS！
+    // 规则：外层卡片用浅云灰 (#F5F6F9)，卡片内部的按钮、输入框、色卡全部强制用纯白 (#FFFFFF) + 1px 清透细边 (#E5E8EF)！
+    // ══════════════════════════════════════════════════════════════════════════
+    const airStyle = doc.createElement("style");
+    airStyle.id = "st-lt-air-ui-patch";
+    airStyle.textContent = `
+        #st-lt-overlay {
+            --lt-bg-main: #FFFFFF !important;
+            --lt-bg-sub:  #F5F6F9 !important;
+            --lt-bg-soft: #EDF0F5 !important;
+            --lt-border:  #EDF0F5 !important;
+            --lt-text-main: #262C36 !important;
+            --lt-text-sub:  #8B95A1 !important;
+            --lt-accent-bg: #3B424F !important;
+        }
+
+        /* 去除列表行与外层无意义的粗边框 */
+        #st-lt-overlay .lt25-track-item,
+        #st-lt-overlay .lt25-duo-hero,
+        #st-lt-overlay .lt25-search-bar {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* 全局宽松留白间距 */
+        #st-lt-overlay .lt25-scroll-body:not(.duo-mode) {
+            padding: 16px 18px 24px 18px !important;
+            gap: 16px !important;
+        }
+        #st-lt-overlay .lt25-header-wrap {
+            padding: 10px 18px 12px 18px !important;
+            border-bottom: 1px solid #F2F4F7 !important;
+        }
+        #st-lt-overlay .lt25-duo-hero {
+            background: #F6F7FA !important;
+            border-radius: 20px !important;
+            padding: 16px 18px !important;
+        }
+        #st-lt-overlay .lt25-x-hero {
+            height: 154px !important;
+            min-height: 154px !important;
+        }
+        #st-lt-overlay .lt25-x-banner {
+            height: 110px !important;
+            border-radius: 18px !important;
+            border: none !important;
+        }
+        #st-lt-overlay .lt25-x-ava-wrap {
+            top: 70px !important; left: 18px !important;
+            width: 78px !important; height: 78px !important; padding: 4px !important;
+        }
+        #st-lt-overlay .lt25-x-actions {
+            top: 118px !important; right: 4px !important; gap: 8px !important;
+        }
+
+        /* 🔥 核心根治 1：把所有次级胶囊按钮 (.lt25-btn-soft) 设为「纯白瓷底 #FFFFFF + 1px #E4E7EE 精致微边框」！
+           这样当它放在「联机」或「调色」的浅灰色大卡片里时，白按钮配灰底卡，绝不会再灰碰灰粘成一坨！ */
+        #st-lt-overlay .lt25-btn-soft {
+            background: #FFFFFF !important;
+            color: #3B424F !important;
+            border: 1px solid #E4E7EE !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            padding: 0 12px !important;
+        }
+        #st-lt-overlay .lt25-btn-soft:active {
+            background: #EEF0F5 !important;
+        }
+        /* 顶栏的收起/关浮窗按钮在纯白背景上，用浅云灰胶囊区分 */
+        #st-lt-overlay .lt25-back-btn,
+        #st-lt-overlay .lt25-quit-btn {
+            background: #F4F5F8 !important;
+            color: #3B424F !important;
+            border: none !important;
+            border-radius: 999px !important;
+            font-weight: 600 !important;
+            padding: 0 12px !important;
+        }
+
+        /* 🔥 核心根治 2：把「联机」和「调色」灰色卡片内部的输入框、5个主题色卡全部设为「纯白背景 #FFFFFF + 1px #E4E7EE 细边」！ */
+        #st-lt-overlay #lt25-room-inp,
+        #st-lt-overlay #lt25-ne-inp,
+        #st-lt-overlay #lt25-vip-ck {
+            background: #FFFFFF !important;
+            border: 1px solid #E4E7EE !important;
+            border-radius: 10px !important;
+        }
+        #st-lt-overlay [data-tkey] {
+            background: #FFFFFF !important;
+            border: 1px solid #E6E9F0 !important;
+            border-radius: 12px !important;
+            padding: 10px 4px !important;
+        }
+
+        /* 🔥 核心根治 3：强制「联机」与「调色」的外层面板使用 flex 纵向布局 + 16px 纯白间距，严禁两张灰色大卡片贴死粘在一起！ */
+        #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 16px !important;
+            padding-top: 4px !important;
+        }
+        /* 给联机与调色的每一张浅灰外层卡片加上圆润内边距与 1px 极淡柔边 */
+        #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) > div {
+            background: #F6F7FA !important;
+            border: 1px solid #EDF0F5 !important;
+            border-radius: 18px !important;
+            padding: 15px !important;
+            gap: 11px !important;
+        }
+        /* 如果第一层是包着 5 个色块的 grid 容器，让它透明无框，不跟下面的自定义调色卡粘连 */
+        #st-lt-overlay .lt25-prof-tabs + div:not(#lt-kr-reels-pane) > div[style*="grid-template-columns"] {
+            background: transparent !important;
+            border: none !important;
+            padding: 2px 0 !important;
+            gap: 8px !important;
+        }
+
+        /* 🔥 核心根治 4：聊天气泡在浅灰聊天室背景 (#F6F7FA) 下，对方气泡用纯白，我的气泡用深雾蓝灰 (#4E5968 白字)，彻底告别浅灰气泡跟浅灰背景粘连！ */
+        #st-lt-overlay .lt25-kakao-room {
+            background: #F5F6F9 !important;
+        }
+        #st-lt-overlay .lt25-bubble {
+            background: #FFFFFF !important;
+            color: #262C36 !important;
+            border: 1px solid #EAECEF !important;
+            border-radius: 4px 16px 16px 16px !important;
+            padding: 9px 13px !important;
+        }
+        #st-lt-overlay .lt25-msg-row.me .lt25-bubble {
+            background: #4E5968 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 16px 4px 16px 16px !important;
+        }
+        /* 聊天页底部快捷短语胶囊：在纯白底栏上用浅灰胶囊 + 细边，互相拉开 8px 间距 */
+        #st-lt-overlay [data-qmsg] {
+            background: #F5F6F9 !important;
+            border: 1px solid #E6E9F0 !important;
+            border-radius: 999px !important;
+            padding: 4px 11px !important;
+        }
+
+        /* 4 栏独立线性 SVG 图标 Tab 栏 */
+        #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            border-top: 1px solid #F2F4F7 !important;
+            border-bottom: 1px solid #EBEEF2 !important;
+            margin: 2px 0 4px 0 !important;
+            padding: 0 !important;
+            background: #FFFFFF !important;
+        }
+        #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab {
+            height: 42px !important; padding: 0 !important;
+            display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+            font-size: 11.5px !important; font-weight: 600 !important; color: #9AA3AE !important;
+            cursor: pointer !important; position: relative !important;
+        }
+        #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab.on {
+            color: #262C36 !important; font-weight: 800 !important;
+        }
+        #st-lt-overlay .lt25-prof-tabs.kr-icon-tabs .lt25-ptab.on::after {
+            content: "" !important; position: absolute !important;
+            left: 20% !important; right: 20% !important; bottom: -1px !important;
+            height: 2.5px !important; background: #262C36 !important; border-radius: 2px !important;
+        }
+
+        /* 3列直角长方形 (3:4 竖屏) 真实好友/Char 画报墙 */
+        #lt-kr-reels-pane {
+            display: none !important;
+            flex-direction: column !important;
+            margin: 0 -10px !important;
+        }
+        #lt-kr-reels-pane.show-reels {
+            display: flex !important;
+        }
+        #lt-kr-reels-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 3px !important;
+            background: #FFFFFF !important;
+            border-radius: 8px !important;
+            overflow: hidden !important;
+        }
+        .lt-reel-cell {
+            position: relative !important; width: 100% !important;
+            aspect-ratio: 3 / 4.1 !important;
+            background: #F4F5F7 !important; border-radius: 2px !important;
+            overflow: hidden !important; cursor: pointer !important; user-select: none !important;
+        }
+        .lt-reel-cell img.lt-reel-img {
+            width: 100% !important; height: 100% !important;
+            object-fit: cover !important; object-position: center top !important;
+            display: block !important; border-radius: 0px !important;
+            transition: transform 0.25s ease !important;
+        }
+        .lt-reel-cell:active img.lt-reel-img { transform: scale(1.03) !important; }
+        .lt-reel-bottom {
+            position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            height: 38% !important;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 100%) !important;
+            padding: 7px 8px !important; display: flex !important; flex-direction: column !important;
+            justify-content: flex-end !important; gap: 2px !important; pointer-events: none !important;
+        }
+        .lt-reel-charname {
+            font-size: 11px !important; font-weight: 700 !important; color: #FFFFFF !important;
+            overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+        }
+        .lt-reel-stat {
+            display: flex !important; align-items: center !important; gap: 4px !important;
+            font-size: 10px !important; font-weight: 700 !important; color: #FFFFFF !important;
+        }
+        .lt-reel-badge {
+            position: absolute !important; left: 6px !important; top: 6px !important;
+            background: rgba(255, 255, 255, 0.92) !important; color: #262C36 !important;
+            font-size: 9px !important; font-weight: 800 !important; padding: 2px 6px !important;
+            border-radius: 4px !important; display: inline-flex !important; align-items: center !important; gap: 3px !important;
+            pointer-events: none !important;
+        }
+        .lt-reel-del {
+            position: absolute !important; right: 4px !important; top: 4px !important;
+            width: 18px !important; height: 18px !important; color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important;
+            z-index: 5 !important; opacity: 0; transition: opacity 0.15s ease !important;
+        }
+        .lt-reel-cell:hover .lt-reel-del { opacity: 1 !important; }
+
+        /* 调色栏内的 4 国语言切换卡片（纯白芯片按钮 + 1px细边，不与灰底粘连！） */
+        #lt-lang-box {
+            background: #F6F7FA !important;
+            border: 1px solid #EDF0F5 !important;
+            border-radius: 18px !important;
+            padding: 15px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 11px !important;
+        }
+        .lt-lang-chip {
+            flex: 1 !important; height: 34px !important; border-radius: 10px !important;
+            background: #FFFFFF !important; color: #4E5968 !important;
+            border: 1px solid #E4E7EE !important;
+            font-size: 11.5px !important; font-weight: 700 !important;
+            display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;
+        }
+        .lt-lang-chip.on {
+            background: #3B424F !important; color: #FFFFFF !important;
+            border-color: #3B424F !important; font-weight: 800 !important;
+        }
+    `;
+    doc.head.appendChild(airStyle);
+
+    let currentTabKey = "chars";
+
+    function buildReelsWallHtml() {
+        const chars = loadSavedRealChars();
+        const dict = I18N[getLang()] || I18N.zh;
+
+        const cellsHtml = chars.map((ch, idx) => `
+            <div class="lt-reel-cell" data-reelidx="${idx}" title="点击让「${ch.name}」陪你一起听歌">
+                <img class="lt-reel-img" src="${ch.ava}" referrerpolicy="no-referrer" />
+                ${idx === 0 || ch.pinned
+                    ? `<span class="lt-reel-badge">${KR_SVG.wavePlaying}<span>${dict.playingBadge}</span></span>`
+                    : ""
+                }
+                <span class="lt-reel-del" data-reeldel="${idx}">×</span>
+                <div class="lt-reel-bottom">
+                    <div class="lt-reel-charname">${ch.name.replace(/</g, "&lt;")}</div>
+                    <div class="lt-reel-stat">
+                        ${KR_SVG.heartOutline}
+                        <span>${ch.likes || "52.0w"}</span>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        const addCellHtml = `
+            <label class="lt-reel-cell" style="display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;background:#F8F9FB!important;color:#8B95A1!important;cursor:pointer!important;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#FFFFFF;border:1px solid #E4E7EE;display:flex;align-items:center;justify-content:center;color:#3B424F;">
+                    ${KR_SVG.plusCam}
+                </div>
+                <span style="font-size:11px;font-weight:700;color:#6E7785;">${dict.importChar}</span>
+                <input type="file" id="lt-reel-add-inp" accept="image/*" style="display:none;" />
+            </label>
+        `;
+
+        return `<div id="lt-kr-reels-grid">${cellsHtml}${addCellHtml}</div>`;
+    }
+
+    function bindReelsEvents(pane) {
+        if (!pane) return;
+        pane.innerHTML = buildReelsWallHtml();
+
+        pane.querySelectorAll("[data-reelidx]").forEach((cell) => {
+            cell.onclick = (e) => {
+                if (e.target.hasAttribute("data-reeldel")) return;
+                const idx = Number(cell.getAttribute("data-reelidx"));
+                const list = loadSavedRealChars();
+                const picked = list[idx];
+                if (!picked) return;
+
+                list.forEach((x) => { x.pinned = false; });
+                list.splice(idx, 1);
+                picked.pinned = true;
+                list.unshift(picked);
+                saveRealChars(list);
+
+                try {
+                    const ls = JSON.parse(localStorage.getItem(LISTEN_STORE_KEY) || "{}");
+                    ls.savedFriendProfile = { name: picked.name, ava: picked.ava, online: true };
+                    localStorage.setItem(LISTEN_STORE_KEY, JSON.stringify(ls));
+                } catch (err) {}
+
+                doc.querySelectorAll(".lt25-friend-ava-sync, .lt24-friend-ava-sync, .lt23-friend-ava-sync").forEach((im) => { im.src = picked.ava; im.style.opacity = "1"; });
+                doc.querySelectorAll(".lt25-friend-name-sync, .lt24-friend-name-sync, .lt23-friend-name-sync").forEach((nm) => { nm.textContent = picked.name; });
+
+                const toast = doc.getElementById("st-lt-msg-toast");
+                if (toast) {
+                    toast.innerHTML = `<div style="font-size:12px;font-weight:800;color:#262C36;width:100%;text-align:center;">🤍 已切换「${picked.name}」陪你一起听歌</div>`;
+                    toast.classList.add("show");
+                    setTimeout(() => toast.classList.remove("show"), 2400);
+                }
+                bindReelsEvents(pane);
+            };
+        });
+
+        pane.querySelectorAll("[data-reeldel]").forEach((delBtn) => {
+            delBtn.onclick = (e) => {
+                e.stopPropagation();
+                const idx = Number(delBtn.getAttribute("data-reeldel"));
+                const list = loadSavedRealChars();
+                list.splice(idx, 1);
+                saveRealChars(list);
+                bindReelsEvents(pane);
+            };
+        });
+
+        doc.getElementById("lt-reel-add-inp")?.addEventListener("change", (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const cName = prompt("输入这位好友或 Char 的名字：", "心动伴侣") || "心动伴侣";
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = doc.createElement("canvas");
+                    canvas.width = 360; canvas.height = 480;
+                    const ctx = canvas.getContext("2d");
+                    const scale = Math.max(360 / img.width, 480 / img.height);
+                    const sw = 360 / scale, sh = 480 / scale;
+                    const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * 0.22);
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 360, 480);
+
+                    const list = loadSavedRealChars();
+                    list.forEach((x) => { x.pinned = false; });
+                    list.unshift({ name: cName.trim(), ava: canvas.toDataURL("image/jpeg", 0.90), likes: "99.9w", pinned: true });
+                    saveRealChars(list);
+                    bindReelsEvents(pane);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(f);
+        });
+    }
+
+    function injectLanguageSwitcherInThemeTab(origContent) {
+        if (!origContent || currentTabKey !== "theme") return;
+        if (doc.getElementById("lt-lang-box")) return;
+
+        const curL = getLang();
+        const dict = I18N[curL] || I18N.zh;
+        const langBox = doc.createElement("div");
+        langBox.id = "lt-lang-box";
+        langBox.innerHTML = `
+            <div style="display:flex;align-items:center;gap:7px;">
+                ${KR_SVG.globe}
+                <div>
+                    <div style="font-size:12.5px;font-weight:800;color:#262C36;">${dict.langTitle}</div>
+                    <div style="font-size:10.5px;color:#8B95A1;margin-top:2px;">${dict.langSub}</div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                <div class="lt-lang-chip ${curL === "zh" ? "on" : ""}" data-setlang="zh">简体中文</div>
+                <div class="lt-lang-chip ${curL === "ko" ? "on" : ""}" data-setlang="ko">한국어</div>
+                <div class="lt-lang-chip ${curL === "en" ? "on" : ""}" data-setlang="en">English</div>
+                <div class="lt-lang-chip ${curL === "ja" ? "on" : ""}" data-setlang="ja">日本語</div>
+            </div>
+        `;
+        origContent.appendChild(langBox);
+
+        langBox.querySelectorAll("[data-setlang]").forEach((btn) => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                setLang(btn.getAttribute("data-setlang"));
+                const activePtab = doc.querySelector(".lt25-prof-tabs [data-ptab='theme']");
+                if (activePtab) activePtab.click();
+            };
+        });
+    }
+
+    function mountKoreanReelsAndLang() {
+        const overlay = doc.getElementById("st-lt-overlay");
+        if (!overlay || !overlay.classList.contains("open")) return;
+
+        harvestAllRealFriendsAndChars();
+        applyGlobalLanguage();
+
+        const profTabs = overlay.querySelector(".lt25-prof-tabs, .lt24-prof-tabs, .lt23-prof-tabs");
+        if (!profTabs) return;
+
+        if (!profTabs.classList.contains("kr-icon-tabs")) {
+            profTabs.classList.add("kr-icon-tabs");
+            const dict = I18N[getLang()] || I18N.zh;
+
+            const pPl = profTabs.querySelector("[data-ptab='playlists']");
+            const pRm = profTabs.querySelector("[data-ptab='room']");
+            const pTh = profTabs.querySelector("[data-ptab='theme']");
+            if (pPl) pPl.innerHTML = `${KR_SVG.tabPlaylist}<span>${dict.ptabPl}</span>`;
+            if (pRm) pRm.innerHTML = `${KR_SVG.tabRoom}<span>${dict.ptabRoom}</span>`;
+            if (pTh) pTh.innerHTML = `${KR_SVG.tabTheme}<span>${dict.ptabTheme}</span>`;
+
+            const charTab = doc.createElement("div");
+            charTab.className = "lt25-ptab";
+            charTab.id = "lt-kr-tab-chars";
+            charTab.innerHTML = `${KR_SVG.tabChar}<span>${dict.ptabChar}</span>`;
+            profTabs.insertBefore(charTab, profTabs.firstChild);
+
+            profTabs.querySelectorAll("[data-ptab]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    currentTabKey = btn.getAttribute("data-ptab");
+                }, true);
+            });
+
+            charTab.onclick = (e) => {
+                e.stopPropagation();
+                currentTabKey = "chars";
+                syncTabContent(profTabs);
+            };
+        }
+
+        syncTabContent(profTabs);
+    }
+
+    function syncTabContent(profTabs) {
+        const charTab = doc.getElementById("lt-kr-tab-chars");
+        const origContent = profTabs.nextElementSibling;
+        if (!charTab || !origContent) return;
+
+        const topStoriesBlock = profTabs.previousElementSibling;
+        if (topStoriesBlock && topStoriesBlock.querySelector(".lt25-ig-stories")) {
+            topStoriesBlock.style.display = (currentTabKey === "room") ? "" : "none";
+        }
+
+        let reelsPane = doc.getElementById("lt-kr-reels-pane");
+        if (!reelsPane) {
+            reelsPane = doc.createElement("div");
+            reelsPane.id = "lt-kr-reels-pane";
+            profTabs.parentElement.appendChild(reelsPane);
+            bindReelsEvents(reelsPane);
+        }
+
+        if (currentTabKey === "chars") {
+            profTabs.querySelectorAll(".lt25-ptab").forEach((b) => b.classList.remove("on"));
+            charTab.classList.add("on");
+            if (origContent.id !== "lt-kr-reels-pane") origContent.style.display = "none";
+            reelsPane.classList.add("show-reels");
+        } else {
+            charTab.classList.remove("on");
+            reelsPane.classList.remove("show-reels");
+            if (origContent.id !== "lt-kr-reels-pane") {
+                origContent.style.display = "flex";
+                if (currentTabKey === "theme") {
+                    injectLanguageSwitcherInThemeTab(origContent);
+                }
+            }
+        }
+    }
+
+    if (win.__smtDouyinWallTimer) clearInterval(win.__smtDouyinWallTimer);
+    win.__smtDouyinWallTimer = setInterval(mountKoreanReelsAndLang, 260);
+})();
