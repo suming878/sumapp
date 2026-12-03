@@ -18,6 +18,7 @@
         "./gomoku.js",              // 五子棋
         "./labyrinth.js",              // 盲人
         "./whackmole.js",              // 盲人
+        "./anon-qabox.js",              // 提问
     ];
 
     // 👇 下面这段是【总加载发动机】，千万别删它！
