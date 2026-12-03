@@ -1,21 +1,20 @@
 // ==========================================================================
-// 🧱🏃‍♂️🖤🤍 【Sumoul 独立联机大作：《双人火柴人躲积木 · 俄罗斯方块大逃杀 (블록 피하기)》v1.0】
-// 📌 用法：这是一整份 100% 完整闭合的代码！可直接覆盖 whackmole.js 或存为新文件，自动在桌面生成「躲积木」图标！
-// 核心亮点：
-// 1. 【头顶随机砸落真实俄罗斯方块 + 物理堆叠攀爬】：带顶部下落预警光柱，被砸到头直接压扁扣命！落地后的方块可踩着往上跳，满行自动消除！
-// 2. 【丝滑骨骼动画火柴人 (P1黑火柴人 × P2白火柴人)】：动态摆臂奔跑、跳跃残影、飞扑闪现冲刺、还能贴身推队友（救人或互坑）！
-// 3. 【纯正韩系黑白灰 (Monochrome) + 横竖屏全貌 0 拉伸 + 100% 真实自由打字聊天 + 双机毫秒级联机】！
+// 🤍🗼🏃‍♂️ 【Sumoul 独立联机大作：《双人火柴人登塔躲积木 v2.0 · 24层极细空气感10大关卡版》】
+// 📌 用法：这是一整份 100% 完整闭合的代码！直接覆盖你的 blockdodge.js 即可！
+// 核心重做亮点：
+// 1. 【告别厚重粗黑块！升级 1.2px 极细空气感几何美学 (Air-Light Monochrome)】：冰晶白、浅雾灰、银灰半透明几何方块 + 纤细灵动火柴人！
+// 2. 【24层摩天高塔 + 10大硬核章节关卡】：不再是矮矮的小盒子！必须一边躲避高速双发砸落的俄罗斯方块，一边踩着方块往上爬，赶在【底部上涨的暗影潮水】吞没前，双人同时登顶【TARGET 云端通关线】才算过关！
+// 3. 【保留全部神仙体验】：双角色自由改名 + 100%真实自由打字聊天 + 横竖屏全貌0拉伸 + 双机毫秒级联机！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const STORE_KEY = "st_sumoul_blockdodge_v1";
+    const STORE_KEY = "st_sumoul_blockdodge_v2";
     const LISTEN_KEY = "st_sumoul_netease_listen_v4";
-    const TOPIC_PREFIX = "sumoul_bdodge1_room_";
-    const MY_CLIENT_ID = "bd_" + Math.random().toString(36).slice(2, 8);
+    const TOPIC_PREFIX = "sumoul_bdodge2_room_";
+    const MY_CLIENT_ID = "bd2_" + Math.random().toString(36).slice(2, 8);
 
-    // 清理旧实例与全部定时器
     if (win.__smtWhackMqtt) { try { win.__smtWhackMqtt.end(true); } catch (e) {} }
     if (win.__smtWhackLoop) clearInterval(win.__smtWhackLoop);
     if (win.__smtWhackMountTimer) clearInterval(win.__smtWhackMountTimer);
@@ -46,31 +45,46 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ✒️ 核心1：韩国 Toss 极细线性 SVG 图标库 (全界面 0 Emoji)
+    // ✒️ 核心1：1.5px 极细空气感线性 SVG 图标库 (全界面 0 Emoji)
     // ══════════════════════════════════════════════════════════════════════════
     const SVG = {
-        back: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
-        menu: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
-        arrLeft: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
-        arrRight: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
-        arrUp: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
-        dash: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-        reset: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-        chat: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-        send: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
-        kbd: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>`,
-        heartFull: `<svg viewBox="0 0 24 24" width="13" height="13" fill="#191F28" stroke="#191F28" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        heartEmpty: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#B0B8C1" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`
+        back: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+        menu: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+        arrLeft: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+        arrRight: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+        arrUp: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+        dash: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        reset: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+        chat: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        send: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+        kbd: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>`,
+        heartFull: `<svg viewBox="0 0 24 24" width="12" height="12" fill="#3B424F" stroke="#3B424F" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        heartEmpty: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#C9D0DA" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        check: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
     };
 
-    // 火柴人 6 款极简高定头饰（免费随时切换）
     const STICK_HATS = [
-        { id: "none",    name: "极简原味火柴人" },
-        { id: "halo",    name: "悬浮几何光环" },
-        { id: "crown",   name: "极简王冠" },
-        { id: "headset", name: "电竞耳机" },
-        { id: "band",    name: "忍者飘带" },
-        { id: "sprout",  name: "头顶呆毛" }
+        { id: "none",    name: "极简原味线条" },
+        { id: "halo",    name: "细线悬浮光环" },
+        { id: "crown",   name: "极细折纸王冠" },
+        { id: "band",    name: "微风飘带" },
+        { id: "sprout",  name: "单根呆毛" }
+    ];
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🗼 核心2：10 大摩天高塔闯关章节（共 24 层高，每关必须躲开坠落方块并踩着方块爬上指定层数！）
+    // ══════════════════════════════════════════════════════════════════════════
+    const TOWER_LEVELS = [
+        { id: 1,  name: "第 01 关 · 初阶试炼塔", targetHeight: 8,  fallSpeed: 2.8, spawnRate: 62, doubleDrop: false, risingLavaSpeed: 0,      desc: "躲避坠落积木，踩着堆起的方块爬上 8 层高空通关线" },
+        { id: 2,  name: "第 02 关 · 疾风骤雨",   targetHeight: 10, fallSpeed: 3.3, spawnRate: 52, doubleDrop: false, risingLavaSpeed: 0,      desc: "方块坠落加速，需攀爬至 10 层云端线汇合" },
+        { id: 3,  name: "第 03 关 · 暗潮涌动",   targetHeight: 11, fallSpeed: 3.5, spawnRate: 48, doubleDrop: false, risingLavaSpeed: 0.008,  desc: "底部出现上涨的暗影潮水！必须在被吞没前爬上 11 层" },
+        { id: 4,  name: "第 04 关 · 双子陨落",   targetHeight: 12, fallSpeed: 3.8, spawnRate: 46, doubleDrop: true,  risingLavaSpeed: 0.010,  desc: "天空开始同时砸落双份方块！小心走位攀上 12 层" },
+        { id: 5,  name: "第 05 关 · 断崖天梯",   targetHeight: 14, fallSpeed: 4.1, spawnRate: 42, doubleDrop: true,  risingLavaSpeed: 0.012,  desc: "中央地面悬空，利用密集落下的积木搭桥爬上 14 层" },
+        { id: 6,  name: "第 06 关 · 极速风暴",   targetHeight: 15, fallSpeed: 4.6, spawnRate: 38, doubleDrop: true,  risingLavaSpeed: 0.015,  desc: "预警时间缩短，高速方块雨中冲刺 15 层" },
+        { id: 7,  name: "第 07 关 · 摩天尖塔",   targetHeight: 16, fallSpeed: 4.9, spawnRate: 35, doubleDrop: true,  risingLavaSpeed: 0.018,  desc: "暗影潮水加速逼近，两人配合攀登 16 层高塔" },
+        { id: 8,  name: "第 08 关 · 碎空乱流",   targetHeight: 17, fallSpeed: 5.3, spawnRate: 32, doubleDrop: true,  risingLavaSpeed: 0.020,  desc: "高密度长条与Z字块齐落，极限闪避爬上 17 层" },
+        { id: 9,  name: "第 09 关 · 云顶天宫",   targetHeight: 18, fallSpeed: 5.7, spawnRate: 30, doubleDrop: true,  risingLavaSpeed: 0.023,  desc: "几乎没有喘息空间的方块暴雨，目标 18 层" },
+        { id: 10, name: "第 10 关 · 终章：巴别之巅", targetHeight: 19, fallSpeed: 6.2, spawnRate: 27, doubleDrop: true,  risingLavaSpeed: 0.026,  desc: "终极魔王关：征服 19 层摩天之巅！" }
     ];
 
     function loadSave() {
@@ -85,16 +99,18 @@
             roomCode: rCode,
             p1Name: mName,
             p2Name: fName,
-            myRole: "P1",         // 'P1' (实心黑火柴人) | 'P2' (白芯火柴人)
+            myRole: "P1",
             isLandscape: false,
             hatIdx: 0,
-            bestScore: 0,
+            levelIdx: 0,
+            clearedLevels: [0],
             chatCollapsed: true,
-            chatMsgs: [{ sender: "SYS", text: "注意头顶灰色预警柱！别被俄罗斯方块砸扁！" }]
+            chatMsgs: [{ sender: "SYS", text: "踩着落下的积木往上爬！两人同时抵达顶部TARGET虚线即过关！" }]
         };
         try {
             const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
             if (rCode && !s.roomCode) s.roomCode = rCode;
+            if (!Array.isArray(s.clearedLevels)) s.clearedLevels = [0];
             if (!Array.isArray(s.chatMsgs)) s.chatMsgs = def.chatMsgs;
             return Object.assign(def, s);
         } catch (e) { return def; }
@@ -104,12 +120,12 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖤🤍 核心2：纯正韩系黑白灰 (Monochrome) 全屏 UI 样式
+    // 🤍 核心3：1.2px 极细空气感 UI 样式（彻底抛弃厚重黑框，轻盈通透！）
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-wk-css";
     st.textContent = `
-        @keyframes bdFade { 0% { opacity: 0; } 100% { opacity: 1; } }
+        @keyframes bd2Fade { 0% { opacity: 0; } 100% { opacity: 1; } }
 
         #st-wk-overlay, #st-wk-overlay *, #st-wk-toast {
             box-sizing: border-box !important; box-shadow: none !important; text-shadow: none !important;
@@ -122,115 +138,116 @@
         #st-wk-toast {
             position: fixed !important; left: 0 !important; right: 0 !important; top: max(22px, env(safe-area-inset-top, 22px)) !important;
             margin: 0 auto !important; z-index: 2147483647 !important;
-            width: min(90vw, 360px) !important; background: #191F28 !important; color: #FFFFFF !important;
-            border-radius: 999px !important; padding: 9px 18px !important;
+            width: min(90vw, 360px) !important; background: rgba(45, 52, 64, 0.94) !important; color: #FFFFFF !important;
+            border-radius: 999px !important; padding: 8px 16px !important;
             display: none; align-items: center !important; justify-content: center !important;
-            font-size: 12px !important; font-weight: 800 !important; text-align: center !important;
+            font-size: 11.5px !important; font-weight: 600 !important; text-align: center !important;
         }
-        #st-wk-toast.show { display: flex !important; animation: bdFade 0.16s ease forwards !important; }
+        #st-wk-toast.show { display: flex !important; animation: bd2Fade 0.16s ease forwards !important; }
 
         #st-wk-overlay {
             position: fixed !important; left: 0 !important; top: 0 !important; z-index: 2147483646 !important;
-            background: #F2F4F7 !important; color: #191F28 !important;
+            background: #F7F8FA !important; color: #2D3440 !important;
             display: none; overflow: hidden !important;
         }
         #st-wk-overlay.open { display: block !important; }
 
-        #st-wk-overlay canvas#bd-cvs {
+        #st-wk-overlay canvas#bd2-cvs {
             position: absolute !important; inset: 0 !important;
             width: 100% !important; height: 100% !important; display: block !important;
             touch-action: none !important; z-index: 1 !important;
         }
 
-        /* 顶部安全区悬浮栏 */
-        #st-wk-overlay .bd-top-hud {
-            position: absolute !important; left: 16px !important; right: 16px !important;
+        /* 顶部极简空气感悬浮栏（1px 极细淡灰边框，告别厚重感！） */
+        #st-wk-overlay .bd2-top-hud {
+            position: absolute !important; left: 14px !important; right: 14px !important;
             top: max(36px, env(safe-area-inset-top, 36px)) !important;
             z-index: 20 !important; display: flex !important; align-items: center !important; justify-content: space-between !important;
             pointer-events: none !important;
         }
-        #st-wk-overlay.is-land .bd-top-hud { top: 12px !important; left: 20px !important; right: 20px !important; }
-        #st-wk-overlay .bd-top-hud > * { pointer-events: auto !important; }
+        #st-wk-overlay.is-land .bd2-top-hud { top: 10px !important; left: 18px !important; right: 18px !important; }
+        #st-wk-overlay .bd2-top-hud > * { pointer-events: auto !important; }
 
-        #st-wk-overlay .bd-pill {
-            height: 32px !important; padding: 0 12px !important; border-radius: 999px !important;
-            background: rgba(255, 255, 255, 0.94) !important; backdrop-filter: blur(8px) !important;
-            border: 1.5px solid #191F28 !important; color: #191F28 !important;
-            font-size: 11.5px !important; font-weight: 800 !important;
-            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+        #st-wk-overlay .bd2-pill {
+            height: 30px !important; padding: 0 11px !important; border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(10px) !important;
+            border: 1px solid #E2E6EE !important; color: #3B424F !important;
+            font-size: 11px !important; font-weight: 700 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
             cursor: pointer !important; white-space: nowrap !important;
         }
-        #st-wk-overlay .bd-pill.dark {
-            background: #191F28 !important; color: #FFFFFF !important;
+        #st-wk-overlay .bd2-pill.dark {
+            background: #3B424F !important; color: #FFFFFF !important; border-color: #3B424F !important;
         }
-        #st-wk-overlay .bd-pill:active { transform: scale(0.95) !important; }
+        #st-wk-overlay .bd2-pill:active { opacity: 0.78 !important; }
 
-        /* 右下角真实打字聊天窗（默认收起为小胶囊，0 遮挡画面！） */
-        #st-wk-overlay .bd-chat-hud {
-            position: absolute !important; right: 16px !important;
-            bottom: calc(70px + env(safe-area-inset-bottom, 6px)) !important;
-            z-index: 30 !important; width: min(62vw, 246px) !important;
-            background: rgba(255, 255, 255, 0.96) !important;
-            border: 2px solid #191F28 !important; border-radius: 16px !important;
-            padding: 8px 10px !important; display: flex !important; flex-direction: column !important; gap: 6px !important;
+        /* 右下角轻盈透明聊天窗 */
+        #st-wk-overlay .bd2-chat-hud {
+            position: absolute !important; right: 14px !important;
+            bottom: calc(68px + env(safe-area-inset-bottom, 6px)) !important;
+            z-index: 30 !important; width: min(60vw, 236px) !important;
+            background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(10px) !important;
+            border: 1px solid #DCE1E8 !important; border-radius: 16px !important;
+            padding: 8px 10px !important; display: flex !important; flex-direction: column !important; gap: 5px !important;
         }
-        #st-wk-overlay.is-land .bd-chat-hud { bottom: 66px !important; right: 20px !important; width: 250px !important; }
-        #st-wk-overlay .bd-chat-hud.collapsed {
-            width: auto !important; height: 30px !important; padding: 0 12px !important;
-            border-radius: 999px !important; background: #191F28 !important; justify-content: center !important;
+        #st-wk-overlay.is-land .bd2-chat-hud { bottom: 64px !important; right: 18px !important; width: 240px !important; }
+        #st-wk-overlay .bd2-chat-hud.collapsed {
+            width: auto !important; height: 28px !important; padding: 0 11px !important;
+            border-radius: 999px !important; background: rgba(59, 66, 79, 0.85) !important;
+            border-color: transparent !important; justify-content: center !important;
         }
-        #st-wk-overlay .bd-chat-hud.collapsed .bd-chat-body { display: none !important; }
-        #st-wk-overlay .bd-chat-hud.collapsed #bd-toggle-chat span { color: #FFFFFF !important; font-size: 10.5px !important; }
-        #st-wk-overlay .bd-chat-list {
-            max-height: 60px !important; overflow-y: auto !important;
-            display: flex !important; flex-direction: column !important; gap: 3px !important; font-size: 10.5px !important;
+        #st-wk-overlay .bd2-chat-hud.collapsed .bd2-chat-body { display: none !important; }
+        #st-wk-overlay .bd2-chat-hud.collapsed #bd2-toggle-chat span { color: #FFFFFF !important; font-size: 10px !important; }
+        #st-wk-overlay .bd2-chat-list {
+            max-height: 58px !important; overflow-y: auto !important;
+            display: flex !important; flex-direction: column !important; gap: 3px !important; font-size: 10px !important;
         }
-        #st-wk-overlay .bd-chat-inp {
-            flex: 1 !important; min-width: 0 !important; height: 28px !important;
-            background: #F2F4F7 !important; border: 1.5px solid #191F28 !important; border-radius: 8px !important;
-            padding: 0 8px !important; font-size: 11.5px !important; font-weight: 700 !important; color: #191F28 !important; outline: none !important;
+        #st-wk-overlay .bd2-chat-inp {
+            flex: 1 !important; min-width: 0 !important; height: 26px !important;
+            background: #F4F6F9 !important; border: 1px solid #DCE1E8 !important; border-radius: 999px !important;
+            padding: 0 9px !important; font-size: 11px !important; color: #2D3440 !important; outline: none !important;
             user-select: text !important; -webkit-user-select: text !important;
         }
 
-        /* 底部操控手柄 */
-        #st-wk-overlay .bd-bottom-hud {
-            position: absolute !important; left: 16px !important; right: 16px !important;
-            bottom: max(14px, env(safe-area-inset-bottom, 10px)) !important;
+        /* 底部空气感微晶手柄 */
+        #st-wk-overlay .bd2-bottom-hud {
+            position: absolute !important; left: 14px !important; right: 14px !important;
+            bottom: max(12px, env(safe-area-inset-bottom, 8px)) !important;
             z-index: 20 !important; display: flex !important; align-items: flex-end !important; justify-content: space-between !important;
             pointer-events: none !important;
         }
-        #st-wk-overlay.is-land .bd-bottom-hud { bottom: 12px !important; left: 20px !important; right: 20px !important; }
-        #st-wk-overlay .bd-bottom-hud > * { pointer-events: auto !important; }
+        #st-wk-overlay.is-land .bd2-bottom-hud { bottom: 10px !important; left: 18px !important; right: 18px !important; }
+        #st-wk-overlay .bd2-bottom-hud > * { pointer-events: auto !important; }
 
-        #st-wk-overlay .bd-pad-group { display: flex !important; align-items: center !important; gap: 10px !important; }
-        #st-wk-overlay .bd-key {
-            width: 58px !important; height: 52px !important; border-radius: 16px !important;
-            background: rgba(255, 255, 255, 0.94) !important;
-            border: 2px solid #191F28 !important; color: #191F28 !important;
+        #st-wk-overlay .bd2-pad-group { display: flex !important; align-items: center !important; gap: 8px !important; }
+        #st-wk-overlay .bd2-key {
+            width: 54px !important; height: 48px !important; border-radius: 15px !important;
+            background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(8px) !important;
+            border: 1px solid #D5DBE3 !important; color: #3B424F !important;
             display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
             gap: 2px !important; cursor: pointer !important; touch-action: none !important;
         }
-        #st-wk-overlay .bd-key:active, #st-wk-overlay .bd-key.held {
-            background: #191F28 !important; color: #FFFFFF !important; transform: scale(0.94) !important;
+        #st-wk-overlay .bd2-key:active, #st-wk-overlay .bd2-key.held {
+            background: #3B424F !important; color: #FFFFFF !important; border-color: #3B424F !important; transform: scale(0.95) !important;
         }
-        #st-wk-overlay .bd-key.skill {
-            background: #191F28 !important; color: #FFFFFF !important;
+        #st-wk-overlay .bd2-key.skill {
+            background: rgba(59, 66, 79, 0.90) !important; color: #FFFFFF !important; border-color: #3B424F !important;
         }
 
-        /* 居中安全区菜单弹窗 */
-        #st-wk-overlay .bd-modal-backdrop {
+        /* 居中安全区菜单与选关弹窗 */
+        #st-wk-overlay .bd2-modal-backdrop {
             position: absolute !important; inset: 0 !important; z-index: 60 !important;
-            background: rgba(25, 31, 40, 0.42) !important; backdrop-filter: blur(4px) !important;
+            background: rgba(30, 36, 46, 0.32) !important; backdrop-filter: blur(5px) !important;
             padding: max(56px, env(safe-area-inset-top, 56px)) 16px max(24px, env(safe-area-inset-bottom, 24px)) 16px !important;
             display: none; align-items: center !important; justify-content: center !important;
         }
-        #st-wk-overlay.is-land .bd-modal-backdrop { padding: 16px 28px !important; }
-        #st-wk-overlay .bd-modal-backdrop.open { display: flex !important; }
+        #st-wk-overlay.is-land .bd2-modal-backdrop { padding: 16px 28px !important; }
+        #st-wk-overlay .bd2-modal-backdrop.open { display: flex !important; }
 
-        #st-wk-overlay .bd-modal-sheet {
-            width: min(100%, 480px) !important; max-height: 100% !important;
-            background: #FFFFFF !important; border: 2px solid #191F28 !important;
-            border-radius: 22px !important; padding: 18px 20px !important;
+        #st-wk-overlay .bd2-modal-sheet {
+            width: min(100%, 500px) !important; max-height: 100% !important;
+            background: #FFFFFF !important; border: 1px solid #E2E6EE !important;
+            border-radius: 22px !important; padding: 16px 18px !important;
             display: flex !important; flex-direction: column !important; gap: 12px !important;
             overflow-y: auto !important;
         }
@@ -254,238 +271,241 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🏃‍♂️ 核心3：丝滑骨骼动画火柴人 (Stickman) 绘制引擎！
-    // P1 为纯黑实心头火柴人，P2 为纯白空心头火柴人，带四肢跑步摆动、跳跃姿势、冲刺残影与被砸扁动画！
+    // 🏃‍♂️ 核心4：纤细灵动 1.8px 极简火柴人渲染器（轻盈优雅，告别粗重黑棍！）
     // ══════════════════════════════════════════════════════════════════════════
-    function drawDynamicStickman(ctx, act, isP1, hatId, isMine) {
+    function drawSlenderStickman(ctx, act, isP1, hatId, isMine) {
         const now = Date.now();
         const cx = act.x + act.w / 2;
         const botY = act.y + act.h;
         const isSquashed = now < act.squashedUntil;
-        const isMoving = Math.abs(act.vx) > 0.3;
-        const runPhase = isMoving ? Math.sin(now / 45) : 0;
+        const isMoving = Math.abs(act.vx) > 0.25;
+        const runPhase = isMoving ? Math.sin(now / 42) : 0;
         const dir = act.faceDir || 1;
 
         ctx.save();
 
-        // 0. 脚下椭圆影
-        ctx.fillStyle = "rgba(25, 31, 40, 0.14)";
+        // 柔和脚底浅影
+        ctx.fillStyle = "rgba(59, 66, 79, 0.10)";
         ctx.beginPath();
-        ctx.ellipse(cx, botY, isSquashed ? 18 : 11, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, botY, isSquashed ? 12 : 7, 2, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 如果刚被俄罗斯方块砸中，绘制「被压成纸片饼」的爆笑扁平火柴人！
         if (isSquashed) {
-            ctx.translate(cx, botY - 4);
-            ctx.scale(1.5, 0.28);
+            ctx.translate(cx, botY - 2);
+            ctx.scale(1.45, 0.26);
         } else {
             ctx.translate(cx, botY);
         }
 
-        // 冲刺残影特效
-        if (now < act.dashUntil) {
-            ctx.globalAlpha = 0.25;
-            ctx.strokeStyle = "#191F28";
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.arc(-dir * 14, -30, 7, 0, Math.PI * 2);
-            ctx.moveTo(-dir * 14, -23); ctx.lineTo(-dir * 14, -10);
-            ctx.stroke();
-            ctx.globalAlpha = 1.0;
-        }
-
-        ctx.strokeStyle = "#191F28";
-        ctx.lineWidth = 3.4;
+        // 纤细优雅的炭灰线条 (1.8px)
+        const strokeCol = "#2D3440";
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.0;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // 1. 双腿骨骼动画（跑步时前后大步交替迈腿，跳跃时屈膝腾空）
-        const hipY = -14;
+        // 1. 修长双腿
+        const hipY = -10;
         if (!act.grounded) {
-            // 空中跳跃姿势
             ctx.beginPath();
-            ctx.moveTo(0, hipY); ctx.lineTo(-7, -7); ctx.lineTo(-4, -1);
-            ctx.moveTo(0, hipY); ctx.lineTo(7, -8); ctx.lineTo(10, -2);
+            ctx.moveTo(0, hipY); ctx.lineTo(-4.5, -5); ctx.lineTo(-2.5, -0.5);
+            ctx.moveTo(0, hipY); ctx.lineTo(4.5, -6); ctx.lineTo(6.5, -1.5);
             ctx.stroke();
         } else if (isMoving) {
-            // 奔跑摆腿姿势
-            const legSwing = runPhase * 9;
+            const legSwing = runPhase * 6;
             ctx.beginPath();
-            ctx.moveTo(0, hipY); ctx.lineTo(legSwing, -6); ctx.lineTo(legSwing * 1.1, 0);
-            ctx.moveTo(0, hipY); ctx.lineTo(-legSwing, -6); ctx.lineTo(-legSwing * 1.1, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(legSwing, -4.5); ctx.lineTo(legSwing * 1.1, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(-legSwing, -4.5); ctx.lineTo(-legSwing * 1.1, 0);
             ctx.stroke();
         } else {
-            // 站立姿势
             ctx.beginPath();
-            ctx.moveTo(0, hipY); ctx.lineTo(-5, 0);
-            ctx.moveTo(0, hipY); ctx.lineTo(5, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(-3.2, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(3.2, 0);
             ctx.stroke();
         }
 
-        // 2. 躯干脊柱线 (身体微向奔跑方向前倾)
-        const leanX = isMoving ? dir * 2.5 : 0;
-        const neckY = -27;
+        // 2. 纤细腰身
+        const leanX = isMoving ? dir * 1.6 : 0;
+        const neckY = -19;
         ctx.beginPath();
         ctx.moveTo(0, hipY);
         ctx.lineTo(leanX, neckY);
         ctx.stroke();
 
-        // 3. 双臂骨骼动画
-        const armSwing = isMoving ? -runPhase * 9 : 0;
+        // 3. 灵动双臂
+        const armSwing = isMoving ? -runPhase * 6 : 0;
         ctx.beginPath();
         if (!act.grounded) {
-            // 跳跃时双手高举欢呼/惊呼
-            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX - 10, neckY - 6);
-            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX + 10, neckY - 6);
+            ctx.moveTo(leanX, neckY + 1.5); ctx.lineTo(leanX - 6.5, neckY - 4);
+            ctx.moveTo(leanX, neckY + 1.5); ctx.lineTo(leanX + 6.5, neckY - 4);
         } else {
-            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX + armSwing - 5, -16);
-            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX - armSwing + 5, -16);
+            ctx.moveTo(leanX, neckY + 1.5); ctx.lineTo(leanX + armSwing - 3.5, -11.5);
+            ctx.moveTo(leanX, neckY + 1.5); ctx.lineTo(leanX - armSwing + 3.5, -11.5);
         }
         ctx.stroke();
 
-        // 4. 火柴人圆头（P1 为纯黑实心圆头配白眼神，P2 为纯白圆头配黑描边与黑眼神，一眼分清！）
+        // 4. 小巧精致圆头 (P1 为深雾灰实心头，P2 为纯白空心头)
         const headX = leanX;
-        const headY = -35;
-        const headR = 7.8;
+        const headY = -24.5;
+        const headR = 5.2;
 
-        ctx.fillStyle = isP1 ? "#191F28" : "#FFFFFF";
-        ctx.lineWidth = 3;
+        ctx.fillStyle = isP1 ? "#3B424F" : "#FFFFFF";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(headX, headY, headR, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // 灵动小眼睛（朝向移动方向）
-        ctx.fillStyle = isP1 ? "#FFFFFF" : "#191F28";
+        // 眼神点
+        ctx.fillStyle = isP1 ? "#FFFFFF" : "#3B424F";
         ctx.beginPath();
-        ctx.arc(headX + dir * 2.2 - 1.8, headY - 0.5, 1.3, 0, Math.PI * 2);
-        ctx.arc(headX + dir * 2.2 + 2.2, headY - 0.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(headX + dir * 1.5 - 1.2, headY - 0.3, 0.9, 0, Math.PI * 2);
+        ctx.arc(headX + dir * 1.5 + 1.5, headY - 0.3, 0.9, 0, Math.PI * 2);
         ctx.fill();
 
-        // 5. 头顶极简配饰（光环 / 王冠 / 耳机 / 忍者飘带 / 呆毛）
+        // 5. 极细头饰
+        ctx.lineWidth = 1.4;
         if (hatId === "halo") {
-            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.ellipse(headX, headY - 11, 7, 2, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(headX, headY - 7.5, 5, 1.5, 0, 0, Math.PI * 2); ctx.stroke();
         } else if (hatId === "crown") {
-            ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
+            ctx.fillStyle = "#FFFFFF";
             ctx.beginPath();
-            ctx.moveTo(headX - 5, headY - 7); ctx.lineTo(headX - 4, headY - 13);
-            ctx.lineTo(headX, headY - 10); ctx.lineTo(headX + 4, headY - 13); ctx.lineTo(headX + 5, headY - 7);
+            ctx.moveTo(headX - 3.8, headY - 5); ctx.lineTo(headX - 3, headY - 9.5);
+            ctx.lineTo(headX, headY - 7); ctx.lineTo(headX + 3, headY - 9.5); ctx.lineTo(headX + 3.8, headY - 5);
             ctx.closePath(); ctx.fill(); ctx.stroke();
         } else if (hatId === "band") {
-            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(headX - dir * 7, headY - 2);
-            ctx.quadraticCurveTo(headX - dir * 15, headY - 5 + runPhase * 3, headX - dir * 19, headY + 1);
+            ctx.moveTo(headX - dir * 5, headY - 1);
+            ctx.quadraticCurveTo(headX - dir * 11, headY - 3 + runPhase * 2, headX - dir * 14, headY + 1);
             ctx.stroke();
         } else if (hatId === "sprout") {
-            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(headX, headY - 8); ctx.quadraticCurveTo(headX + 3, headY - 14, headX + 1, headY - 15); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(headX, headY - 5.5); ctx.quadraticCurveTo(headX + 2, headY - 10, headX + 0.5, headY - 11); ctx.stroke();
         }
 
         ctx.restore();
 
-        // 6. 头顶超清名字牌 & 实时打字对话气泡
+        // 6. 头顶超清名字与实时对话气泡
         ctx.save();
-        ctx.font = "800 11px -apple-system, sans-serif";
+        ctx.font = "700 9.5px -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = isMine ? "#191F28" : "#6E7785";
-        const labelY = botY - 50;
+        ctx.fillStyle = isMine ? "#2D3440" : "#8B95A1";
+        const labelY = botY - 35;
         ctx.fillText(isMine ? `▼ ${act.name}` : act.name, cx, labelY);
 
         if (act.bubbleText && now < act.bubbleUntil) {
-            ctx.font = "800 12px -apple-system, sans-serif";
-            const tw = Math.min(240, Math.max(52, ctx.measureText(act.bubbleText).width + 22));
-            const bx = Math.max(8, Math.min(640 - tw - 8, cx - tw / 2));
-            const by = labelY - 30;
+            ctx.font = "700 10.5px -apple-system, sans-serif";
+            const tw = Math.min(200, Math.max(44, ctx.measureText(act.bubbleText).width + 18));
+            const bx = Math.max(6, Math.min(WORLD_W - tw - 6, cx - tw / 2));
+            const by = labelY - 24;
 
-            ctx.fillStyle = isP1 ? "#191F28" : "#FFFFFF";
-            ctx.strokeStyle = "#191F28";
-            ctx.lineWidth = 2;
+            ctx.fillStyle = isP1 ? "#3B424F" : "#FFFFFF";
+            ctx.strokeStyle = "#3B424F";
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.roundRect(bx, by, tw, 24, 12);
+            ctx.roundRect(bx, by, tw, 20, 10);
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = isP1 ? "#FFFFFF" : "#191F28";
-            ctx.fillText(act.bubbleText.slice(0, 22), bx + tw / 2, by + 16);
+            ctx.fillStyle = isP1 ? "#FFFFFF" : "#2D3440";
+            ctx.fillText(act.bubbleText.slice(0, 22), bx + tw / 2, by + 13.5);
         }
         ctx.restore();
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🧱 核心4：俄罗斯方块随机坠落、预警光柱、砸扁判定、踩方块攀爬与满行消除引擎！
-    // 舞台固定为 16 列 × 13 行 (每格 40×40px，总画布 640 × 520)
+    // 🗼 核心5：24 层摩天窄塔物理引擎 (18 列 × 24 层，每格 26×26px，高耸入云且挑战性拉满！)
     // ══════════════════════════════════════════════════════════════════════════
-    const COLS = 16, ROWS = 13, CELL = 40;
-    const WORLD_W = COLS * CELL; // 640
-    const WORLD_H = ROWS * CELL; // 520
+    const COLS = 18, ROWS = 24, CELL = 26;
+    const WORLD_W = COLS * CELL; // 468
+    const WORLD_H = ROWS * CELL; // 624
 
-    // 7 种经典俄罗斯方块形状定义 (黑白灰不同质感填充色)
+    // 空气感轻盈黑白灰俄罗斯方块色板（彻底告别沉重纯黑块！采用冰晶白、浅雾银、冷云灰半透明质感）
     const TETROMINO_SHAPES = [
-        { name: "I", cells: [[0, 0], [1, 0], [2, 0], [3, 0]], color: "#191F28", inner: "#333D4B" },
-        { name: "O", cells: [[0, 0], [1, 0], [0, 1], [1, 1]], color: "#333D4B", inner: "#4E5968" },
-        { name: "T", cells: [[0, 0], [1, 0], [2, 0], [1, 1]], color: "#4E5968", inner: "#6E7785" },
-        { name: "L", cells: [[0, 0], [0, 1], [1, 1], [2, 1]], color: "#191F28", inner: "#4E5968" },
-        { name: "Z", cells: [[0, 0], [1, 0], [1, 1], [2, 1]], color: "#333D4B", inner: "#6E7785" },
-        { name: "V", cells: [[0, 0], [0, 1], [0, 2]],          color: "#191F28", inner: "#333D4B" }
+        { name: "I", cells: [[0, 0], [1, 0], [2, 0], [3, 0]], fill: "#FFFFFF",   border: "#8B95A1" },
+        { name: "O", cells: [[0, 0], [1, 0], [0, 1], [1, 1]], fill: "#F2F4F8",   border: "#7B8594" },
+        { name: "T", cells: [[0, 0], [1, 0], [2, 0], [1, 1]], fill: "#E6E9F0",   border: "#6E7785" },
+        { name: "L", cells: [[0, 0], [0, 1], [1, 1], [2, 1]], fill: "#FFFFFF",   border: "#7B8594" },
+        { name: "Z", cells: [[0, 0], [1, 0], [1, 1], [2, 1]], fill: "#EDF0F5",   border: "#6E7785" },
+        { name: "J", cells: [[2, 0], [0, 1], [1, 1], [2, 1]], fill: "#F5F7FA",   border: "#8B95A1" },
+        { name: "V", cells: [[0, 0], [0, 1], [0, 2]],          fill: "#E2E6EE",   border: "#525C6B" }
     ];
 
     let mqttClient = null, currentTopic = "", friendOnline = false;
-    let grid = []; // ROWS × COLS 已落地的静态积木矩阵 (null 或 color)
-    let fallingPieces = []; // 当前正在空中下落的俄罗斯方块数组
-    let score = 0;
-    let gameOver = false;
+    let curLevelIdx = loadSave().levelIdx || 0;
+    let activeLvCfg = TOWER_LEVELS[0];
+    let grid = [];
+    let fallingPieces = [];
+    let risingWaterRows = 0; // 底部不断上涨的暗影湮灭潮水高度 (单位：格)
+    let stateStatus = "PLAYING"; // 'PLAYING' | 'WIN' | 'LOSE'
+    let statusReason = "";
     let spawnCooldown = 0;
     let lastNetSync = 0;
     let moveInput = { left: false, right: false };
 
-    let p1 = { x: 180, y: 440, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, name: "P1", bubbleText: "", bubbleUntil: 0 };
-    let p2 = { x: 420, y: 440, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, name: "P2", bubbleText: "", bubbleUntil: 0 };
+    let p1 = { x: 140, y: 560, vx: 0, vy: 0, w: 14, h: 28, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, atGoal: false, name: "P1", bubbleText: "", bubbleUntil: 0 };
+    let p2 = { x: 300, y: 560, vx: 0, vy: 0, w: 14, h: 28, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, atGoal: false, name: "P2", bubbleText: "", bubbleUntil: 0 };
 
-    function initGame(broadcast = false) {
-        const s = loadSave();
-        // 最底下一行 (第 12 行) 是坚固基岩地面，0~11 行是天空区域
+    function initLevel(idx, broadcast = false) {
+        curLevelIdx = (idx + TOWER_LEVELS.length) % TOWER_LEVELS.length;
+        const s = loadSave(); s.levelIdx = curLevelIdx; saveGame(s);
+        activeLvCfg = TOWER_LEVELS[curLevelIdx];
+
+        // 初始化 24 层网格（最底下第 23 层为纤细基岩底座；第 5 关以后中央掏空增加难度！）
         grid = Array.from({ length: ROWS }, (_, r) =>
-            Array.from({ length: COLS }, () => (r === ROWS - 1 ? "#191F28" : null))
+            Array.from({ length: COLS }, (__, c) => {
+                if (r === ROWS - 1) {
+                    if (curLevelIdx >= 4 && c >= 7 && c <= 10) return null; // 中央深渊断崖
+                    return { fill: "#DCE1E8", border: "#6E7785", isBase: true };
+                }
+                return null;
+            })
         );
-        fallingPieces = [];
-        score = 0;
-        gameOver = false;
-        spawnCooldown = 30;
 
-        p1 = { x: 200, y: (ROWS - 2) * CELL, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, name: s.p1Name || "P1", bubbleText: p1.bubbleText, bubbleUntil: p1.bubbleUntil };
-        p2 = { x: 400, y: (ROWS - 2) * CELL, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, name: s.p2Name || "P2", bubbleText: p2.bubbleText, bubbleUntil: p2.bubbleUntil };
+        fallingPieces = [];
+        risingWaterRows = 0;
+        stateStatus = "PLAYING";
+        statusReason = "";
+        spawnCooldown = 20;
+
+        p1 = { x: 110, y: (ROWS - 2) * CELL - 4, vx: 0, vy: 0, w: 14, h: 28, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, atGoal: false, name: s.p1Name || "P1", bubbleText: p1.bubbleText, bubbleUntil: p1.bubbleUntil };
+        p2 = { x: 340, y: (ROWS - 2) * CELL - 4, vx: 0, vy: 0, w: 14, h: 28, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, atGoal: false, name: s.p2Name || "P2", bubbleText: p2.bubbleText, bubbleUntil: p2.bubbleUntil };
 
         refreshTopHudDOM();
-        if (broadcast) publish({ type: "RESTART" });
+        if (broadcast) publish({ type: "CHANGE_LV", levelIdx: curLevelIdx });
     }
 
-    // 生成一个新的下落俄罗斯方块（主机生成并同步给队友，确保双端方块 100% 一模一样！）
     function spawnFallingTetromino(forcedPiece = null) {
-        let piece;
         if (forcedPiece) {
-            piece = forcedPiece;
-        } else {
+            fallingPieces.push(forcedPiece);
+            return;
+        }
+        const createOne = () => {
             const tpl = TETROMINO_SHAPES[Math.floor(Math.random() * TETROMINO_SHAPES.length)];
             const maxColOffset = COLS - Math.max(...tpl.cells.map((c) => c[0])) - 1;
             const startCol = Math.floor(Math.random() * (maxColOffset + 1));
-            // 随分数提升下落速度，刺激感拉满！
-            const fallSpeed = Math.min(5.2, 2.2 + Math.floor(score / 150) * 0.35);
-            piece = {
+            return {
                 id: Math.random().toString(36).slice(2, 7),
                 col: startCol,
                 y: -CELL * 2,
-                vy: fallSpeed,
+                vy: activeLvCfg.fallSpeed,
                 cells: tpl.cells,
-                color: tpl.color,
-                inner: tpl.inner,
-                warnTimer: 28 // 先在顶部闪烁预警柱 0.45 秒再加速砸下！
+                fill: tpl.fill,
+                border: tpl.border,
+                warnTimer: 22
             };
-            if (friendOnline) {
-                publish({ type: "SPAWN_PIECE", piece });
+        };
+
+        const pA = createOne();
+        fallingPieces.push(pA);
+        if (friendOnline) publish({ type: "SPAWN_PIECE", piece: pA });
+
+        // 高难关卡支持双发齐落！
+        if (activeLvCfg.doubleDrop && Math.random() < 0.55) {
+            const pB = createOne();
+            if (Math.abs(pB.col - pA.col) >= 3) {
+                fallingPieces.push(pB);
+                if (friendOnline) publish({ type: "SPAWN_PIECE", piece: pB });
             }
         }
-        fallingPieces.push(piece);
     }
 
     function publish(payload) {
@@ -504,7 +524,7 @@
 
             currentTopic = TOPIC_PREFIX + clean;
             mqttClient = mqttLib.connect("wss://broker.emqx.io:8084/mqtt", {
-                clientId: "sumoul_bd_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
+                clientId: "sumoul_bd2_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
                 clean: true, connectTimeout: 5000, reconnectPeriod: 2000
             });
             win.__smtWhackMqtt = mqttClient;
@@ -513,7 +533,7 @@
                 mqttClient.subscribe(currentTopic, { qos: 0 }, (err) => {
                     if (!err) {
                         const cur = loadSave();
-                        publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
+                        publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx, levelIdx: curLevelIdx });
                         refreshTopHudDOM();
                     }
                 });
@@ -537,27 +557,22 @@
                             cur.myRole = data.role === "P1" ? "P2" : "P1";
                             saveGame(cur);
                         }
-                        publish({ type: "ACK", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
-                        showToast("已与好友同屏连线！快躲开天上砸下来的俄罗斯方块！");
-                        initGame(false);
+                        publish({ type: "ACK", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx, levelIdx: curLevelIdx });
+                        showToast("已与好友同屏连线！一起踩着积木爬上顶部通关线！");
+                        initLevel(curLevelIdx, false);
                     } else if (data.type === "ACK" || data.type === "RENAME") {
                         refreshTopHudDOM();
                     } else if (data.type === "STATE") {
-                        if (cur.myRole === "P1" && data.p2) {
-                            Object.assign(p2, data.p2);
-                        } else if (cur.myRole === "P2" && data.p1) {
-                            Object.assign(p1, data.p1);
-                        }
+                        if (cur.myRole === "P1" && data.p2) Object.assign(p2, data.p2);
+                        else if (cur.myRole === "P2" && data.p1) Object.assign(p1, data.p1);
                     } else if (data.type === "SPAWN_PIECE" && data.piece) {
                         spawnFallingTetromino(data.piece);
                     } else if (data.type === "PUSH_PARTNER") {
                         const me = cur.myRole === "P1" ? p1 : p2;
                         me.vx = data.pushVx;
                         me.vy = -5.5;
-                        showToast("被搭档推了一把！");
-                    } else if (data.type === "RESTART") {
-                        initGame(false);
-                        showToast("新一局躲积木开始！");
+                    } else if (data.type === "CHANGE_LV" && Number.isFinite(data.levelIdx)) {
+                        initLevel(data.levelIdx, false);
                     } else if (data.type === "CHAT" && data.text) {
                         const target = data.role === "P1" ? p1 : p2;
                         target.bubbleText = data.text;
@@ -577,34 +592,32 @@
     }
 
     function doJump() {
-        if (gameOver) { initGame(true); return; }
+        if (stateStatus === "WIN") { initLevel(curLevelIdx + 1, true); return; }
+        if (stateStatus === "LOSE") { initLevel(curLevelIdx, true); return; }
         const me = loadSave().myRole === "P1" ? p1 : p2;
         if (me.grounded || me.jumps < 2) {
-            me.vy = -10.5;
+            me.vy = -8.6;
             me.grounded = false;
             me.jumps++;
         }
     }
 
-    // ⚡ 飞扑冲刺 / 贴身推队友技能
     function doDashOrPush() {
-        if (gameOver) { initGame(true); return; }
+        if (stateStatus !== "PLAYING") { initLevel(curLevelIdx, true); return; }
         const s = loadSave();
         const me = s.myRole === "P1" ? p1 : p2;
         const other = s.myRole === "P1" ? p2 : p1;
         const now = Date.now();
 
-        // 向前方瞬间飞扑闪现避开坠落方块
-        me.vx = (me.faceDir || 1) * 11.5;
-        me.dashUntil = now + 260;
+        me.vx = (me.faceDir || 1) * 9.5;
+        me.dashUntil = now + 220;
 
-        // 如果距离队友很近，顺便把队友推飞出去（既能救队友躲方块，也能互坑！）
-        if (Math.hypot(me.x - other.x, me.y - other.y) < 48) {
-            const pushVx = (me.x <= other.x ? 1 : -1) * 10;
+        if (Math.hypot(me.x - other.x, me.y - other.y) < 36) {
+            const pushVx = (me.x <= other.x ? 1 : -1) * 8.5;
             other.vx = pushVx;
-            other.vy = -5.5;
+            other.vy = -5;
             publish({ type: "PUSH_PARTNER", pushVx });
-            showToast("发动飞扑推人！");
+            showToast("发动推人！");
         }
     }
 
@@ -624,14 +637,14 @@
     win.addEventListener("resize", syncFullscreenViewport);
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎬 核心5：60FPS 物理步进与渲染主循环
+    // 🎬 核心6：60FPS 物理步进与极细空气感渲染主循环
     // ══════════════════════════════════════════════════════════════════════════
     function gameLoop() {
         if (!overlay.classList.contains("open")) {
             win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
             return;
         }
-        const cvs = doc.getElementById("bd-cvs");
+        const cvs = doc.getElementById("bd2-cvs");
         if (!cvs) {
             win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
             return;
@@ -641,53 +654,64 @@
         const role = save.myRole;
         const me = role === "P1" ? p1 : p2;
         const now = Date.now();
+        const goalRow = ROWS - 1 - activeLvCfg.targetHeight; // 顶部通关目标行坐标
+        const goalY = goalRow * CELL;
 
-        if (!gameOver) {
-            // 1. 玩家左右操控
+        if (stateStatus === "PLAYING") {
             if (now >= me.dashUntil) {
-                if (moveInput.left) { me.vx = -4.8; me.faceDir = -1; }
-                else if (moveInput.right) { me.vx = 4.8; me.faceDir = 1; }
+                if (moveInput.left) { me.vx = -3.8; me.faceDir = -1; }
+                else if (moveInput.right) { me.vx = 3.8; me.faceDir = 1; }
                 else me.vx *= 0.72;
             }
 
-            // 单人未连线时，由敏捷 AI 自动操控另一名火柴人走位躲避头顶方块！
+            // 单人未连线时，高智商登山 AI 自动躲避头顶方块并寻找最高积木往上跳！
             if (!friendOnline) {
                 const ai = role === "P1" ? p2 : p1;
-                let dangerAbove = false;
+                let danger = false;
                 for (const fp of fallingPieces) {
-                    const minX = fp.col * CELL - 12;
-                    const maxX = (fp.col + 4) * CELL + 12;
+                    const minX = fp.col * CELL - 10;
+                    const maxX = (fp.col + 4) * CELL + 10;
                     if (ai.x + ai.w > minX && ai.x < maxX) {
-                        dangerAbove = true;
-                        ai.vx = (ai.x > WORLD_W / 2) ? -4.4 : 4.4;
+                        danger = true;
+                        ai.vx = (ai.x > WORLD_W / 2) ? -3.6 : 3.6;
                         ai.faceDir = ai.vx > 0 ? 1 : -1;
                         break;
                     }
                 }
-                if (!dangerAbove) {
-                    ai.vx *= 0.8;
-                    if (Math.random() < 0.02 && ai.grounded) { ai.vy = -10; ai.grounded = false; }
+                if (!danger) {
+                    // 寻找场上最高的积木列并往那边跳着爬
+                    let bestCol = Math.floor(COLS / 2), highestR = ROWS - 1;
+                    for (let c = 1; c < COLS - 1; c++) {
+                        for (let r = 0; r < ROWS - 1; r++) {
+                            if (grid[r][c] && r < highestR) { highestR = r; bestCol = c; break; }
+                        }
+                    }
+                    const targetX = bestCol * CELL;
+                    if (Math.abs(ai.x - targetX) > 12) {
+                        ai.vx = ai.x < targetX ? 2.8 : -2.8;
+                        ai.faceDir = ai.vx > 0 ? 1 : -1;
+                    } else {
+                        ai.vx *= 0.7;
+                    }
+                    if (ai.grounded && Math.random() < 0.08) { ai.vy = -8.6; ai.grounded = false; }
                 }
             }
 
-            // 2. 更新两名火柴人与已落地积木台阶的物理碰撞
             const stepStickman = (act, isMine) => {
                 if (!isMine && friendOnline) return;
-                act.vy = Math.min(12, act.vy + 0.52);
+                act.vy = Math.min(10, act.vy + 0.44);
 
-                // 水平移动与左右积木墙阻挡
-                const nextX = Math.max(6, Math.min(WORLD_W - 6 - act.w, act.x + act.vx));
-                const topRow = Math.max(0, Math.floor((act.y + 6) / CELL));
-                const botRow = Math.min(ROWS - 1, Math.floor((act.y + act.h - 4) / CELL));
+                const nextX = Math.max(4, Math.min(WORLD_W - 4 - act.w, act.x + act.vx));
+                const topRow = Math.max(0, Math.floor((act.y + 4) / CELL));
+                const botRow = Math.min(ROWS - 1, Math.floor((act.y + act.h - 3) / CELL));
                 const checkCol = act.vx > 0 ? Math.floor((nextX + act.w) / CELL) : Math.floor(nextX / CELL);
 
                 let blockedX = false;
                 if (checkCol >= 0 && checkCol < COLS) {
                     for (let r = topRow; r <= botRow; r++) {
                         if (grid[r] && grid[r][checkCol]) {
-                            // 如果只是脚下 1 格高的台阶且玩家正在跑，自动小跳辅助翻越！
                             if (r === botRow && act.grounded && r > 0 && !grid[r - 1][checkCol]) {
-                                act.vy = -7.8;
+                                act.vy = -6.8;
                                 act.grounded = false;
                             } else {
                                 blockedX = true;
@@ -698,20 +722,19 @@
                 }
                 if (!blockedX) act.x = nextX;
 
-                // 垂直下落与积木顶部着陆
                 const prevBottom = act.y + act.h;
                 act.y += act.vy;
                 act.grounded = false;
 
-                const leftCol = Math.max(0, Math.floor((act.x + 3) / CELL));
-                const rightCol = Math.min(COLS - 1, Math.floor((act.x + act.w - 3) / CELL));
+                const leftCol = Math.max(0, Math.floor((act.x + 2) / CELL));
+                const rightCol = Math.min(COLS - 1, Math.floor((act.x + act.w - 2) / CELL));
                 const footRow = Math.floor((act.y + act.h) / CELL);
 
                 if (act.vy >= 0 && footRow >= 0 && footRow < ROWS) {
                     for (let c = leftCol; c <= rightCol; c++) {
                         if (grid[footRow] && grid[footRow][c]) {
                             const platTop = footRow * CELL;
-                            if (prevBottom <= platTop + 14) {
+                            if (prevBottom <= platTop + 12) {
                                 act.y = platTop - act.h;
                                 act.vy = 0;
                                 act.grounded = true;
@@ -721,55 +744,58 @@
                         }
                     }
                 }
+
+                // 掉进断崖或被底部上涨的暗影潮水吞没判定
+                const waterTopY = WORLD_H - risingWaterRows * CELL;
+                if (act.y + act.h > waterTopY + 6 || act.y > WORLD_H) {
+                    stateStatus = "LOSE";
+                    statusReason = `${act.name} 被底部暗影潮水吞没！挑战失败`;
+                }
             };
 
             stepStickman(p1, role === "P1");
             stepStickman(p2, role === "P2");
 
-            // 3. 定时生成新的随机俄罗斯方块 (由 P1 或单人生成并同步)
+            // 底部暗影潮水缓缓上涨
+            if (activeLvCfg.risingLavaSpeed > 0) {
+                risingWaterRows = Math.min(ROWS - 4, risingWaterRows + activeLvCfg.risingLavaSpeed * 0.15);
+            }
+
+            // 生成下落俄罗斯方块
             if (!friendOnline || role === "P1") {
                 spawnCooldown--;
                 if (spawnCooldown <= 0) {
                     spawnFallingTetromino();
-                    spawnCooldown = Math.max(38, 82 - Math.floor(score / 100) * 5);
+                    spawnCooldown = activeLvCfg.spawnRate;
                 }
             }
 
-            // 4. 更新空中下落的俄罗斯方块 & 检测是否砸中火柴人！
+            // 更新下落方块与砸扁判定
             for (let i = fallingPieces.length - 1; i >= 0; i--) {
                 const fp = fallingPieces[i];
-                if (fp.warnTimer > 0) {
-                    fp.warnTimer--;
-                    continue;
-                }
+                if (fp.warnTimer > 0) { fp.warnTimer--; continue; }
                 fp.y += fp.vy;
 
-                // A. 检测是否砸中了 P1 或 P2 的头顶！
-                [p1, p2].forEach((act, idx) => {
-                    if (now < act.squashedUntil) return; // 无敌帧内不重复扣血
+                [p1, p2].forEach((act) => {
+                    if (now < act.squashedUntil || stateStatus !== "PLAYING") return;
                     for (const [cxOff, cyOff] of fp.cells) {
                         const bx = (fp.col + cxOff) * CELL;
                         const by = fp.y + cyOff * CELL;
-                        // 碰撞框检测：方块底部砸中火柴人上半身
-                        if (act.x + act.w - 4 > bx && act.x + 4 < bx + CELL && act.y + act.h > by && act.y < by + CELL) {
+                        if (act.x + act.w - 2 > bx && act.x + 2 < bx + CELL && act.y + act.h > by && act.y < by + CELL) {
                             act.hp = Math.max(0, act.hp - 1);
-                            act.squashedUntil = now + 1300;
+                            act.squashedUntil = now + 1200;
                             refreshTopHudDOM();
-                            showToast(`💥 惨！${act.name} 被俄罗斯方块砸扁了！(剩余生命 ${act.hp}/3)`);
+                            showToast(`${act.name} 被积木砸扁了！(剩余生命 ${act.hp}/3)`);
 
                             if (act.hp <= 0) {
-                                gameOver = true;
-                                const winnerName = idx === 0 ? p2.name : p1.name;
-                                const sCur = loadSave();
-                                if (score > (sCur.bestScore || 0)) { sCur.bestScore = score; saveGame(sCur); }
-                                showToast(`🏆 游戏结束！${act.name} 被彻底砸倒，${winnerName} 获胜！(得分:${score})`);
+                                stateStatus = "LOSE";
+                                statusReason = `${act.name} 被砸倒3次耗尽体力！闯关失败`;
                             }
                             break;
                         }
                     }
                 });
 
-                // B. 检测方块是否触底或落在已有静态积木上
                 let landed = false;
                 for (const [cxOff, cyOff] of fp.cells) {
                     const c = fp.col + cxOff;
@@ -782,51 +808,38 @@
                 }
 
                 if (landed) {
-                    // 将该俄罗斯方块固化到静态地形网格中，供火柴人踩着往上跳！
                     const snapRow = Math.round(fp.y / CELL);
                     for (const [cxOff, cyOff] of fp.cells) {
                         const r = snapRow + cyOff;
                         const c = fp.col + cxOff;
                         if (r >= 0 && r < ROWS - 1 && c >= 0 && c < COLS) {
-                            grid[r][c] = fp.color;
+                            grid[r][c] = { fill: fp.fill, border: fp.border };
                         }
                     }
                     fallingPieces.splice(i, 1);
-                    score += 15;
 
-                    // 如果把火柴人卡在方块内部，自动把火柴人顶到方块表面上
                     [p1, p2].forEach((act) => {
                         const midCol = Math.floor((act.x + act.w / 2) / CELL);
-                        const bodyRow = Math.floor((act.y + act.h - 6) / CELL);
+                        const bodyRow = Math.floor((act.y + act.h - 4) / CELL);
                         if (bodyRow >= 0 && bodyRow < ROWS - 1 && grid[bodyRow][midCol]) {
                             act.y = bodyRow * CELL - act.h;
                         }
                     });
-
-                    // 检测是否有满行消除，或者堆得太高（超过第 3 行）自动消除最底下一层防止封死！
-                    let highestOccupiedRow = ROWS - 1;
-                    for (let r = 0; r < ROWS - 1; r++) {
-                        if (grid[r].some((cell) => cell !== null)) {
-                            highestOccupiedRow = Math.min(highestOccupiedRow, r);
-                        }
-                        if (grid[r].every((cell) => cell !== null)) {
-                            grid.splice(r, 1);
-                            grid.unshift(Array(COLS).fill(null));
-                            score += 100;
-                            showToast("⚡ 满行消除！+100 分");
-                        }
-                    }
-                    if (highestOccupiedRow <= 3) {
-                        // 积木堆太高了，自动消掉倒数第 2 行底座，让全场积木下沉一层！
-                        grid.splice(ROWS - 2, 1);
-                        grid.unshift(Array(COLS).fill(null));
-                    }
-
-                    refreshTopHudDOM();
                 }
             }
 
-            // 网络同步
+            // 检测双人是否同时爬到了顶部 TARGET 通关虚线之上！
+            p1.atGoal = (p1.y + p1.h <= goalY + 8) && p1.grounded;
+            p2.atGoal = (p2.y + p2.h <= goalY + 8) && p2.grounded;
+            if (p1.atGoal && p2.atGoal && stateStatus === "PLAYING") {
+                stateStatus = "WIN";
+                statusReason = `成功登顶 ${activeLvCfg.targetHeight} 层通关线！`;
+                const sCur = loadSave();
+                if (!sCur.clearedLevels.includes(curLevelIdx + 1)) sCur.clearedLevels.push(curLevelIdx + 1);
+                saveGame(sCur);
+                showToast(`🎉 恭喜通关【${activeLvCfg.name}】！点击跳跃进入下一关`);
+            }
+
             if (now - lastNetSync > 55) {
                 lastNetSync = now;
                 publish({
@@ -838,7 +851,7 @@
         }
 
         // ══════════════════════════════════════════════════════════════════════
-        // 🎨 绘制韩国极简黑白灰俄罗斯方块逃杀舞台 (640 × 520 全景无拉伸)
+        // 🤍 绘制 1.2px 极细空气感 24 层摩天高塔舞台 (468 × 624)
         // ══════════════════════════════════════════════════════════════════════
         const dpr = Math.min(2, win.devicePixelRatio || 1);
         const cssW = Math.max(300, overlay.offsetWidth || 360);
@@ -853,7 +866,7 @@
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, cssW, cssH);
 
-        const padX = 12, padY = 52;
+        const padX = 12, padY = 48;
         const fitScale = Math.min((cssW - padX * 2) / WORLD_W, (cssH - padY * 2) / WORLD_H);
         const offsetX = (cssW - WORLD_W * fitScale) / 2;
         const offsetY = (cssH - WORLD_H * fitScale) / 2;
@@ -861,101 +874,137 @@
         ctx.translate(offsetX, offsetY);
         ctx.scale(fitScale, fitScale);
 
-        // 1. 纯白圆角舞台底板 + 极浅俄罗斯方块背景网格
+        // 1. 纯白微晶高塔画框 (1.2px 极细银灰描边，通透轻盈！)
         ctx.fillStyle = "#FFFFFF";
-        ctx.strokeStyle = "#191F28";
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = "#DCE1E8";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(0, 0, WORLD_W, WORLD_H, 18);
+        ctx.roundRect(0, 0, WORLD_W, WORLD_H, 16);
         ctx.fill(); ctx.stroke();
 
-        ctx.strokeStyle = "#F2F4F7";
-        ctx.lineWidth = 1;
+        // 极细建筑网格线 (0.6px 浅雾线)
+        ctx.strokeStyle = "#F4F6F9";
+        ctx.lineWidth = 0.8;
         for (let c = 1; c < COLS; c++) { ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, WORLD_H); ctx.stroke(); }
         for (let r = 1; r < ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(WORLD_W, r * CELL); ctx.stroke(); }
 
-        // 2. 绘制即将下落的俄罗斯方块「⚠️ 垂直浅灰预警阴影光柱」（提醒底下的火柴人快跑！）
+        // 右侧楼层高度标尺 (5F, 10F, 15F, 20F)
+        ctx.fillStyle = "#C9D0DA";
+        ctx.font = "600 9px sans-serif";
+        ctx.textAlign = "right";
+        for (let h = 4; h < ROWS - 1; h += 4) {
+            const ry = (ROWS - 1 - h) * CELL;
+            ctx.fillText(`${h}F`, WORLD_W - 6, ry + 10);
+        }
+        ctx.textAlign = "left";
+
+        // 2. 绘制高空「🏁 TARGET 云端通关目标虚线」
+        ctx.save();
+        ctx.fillStyle = "rgba(59, 66, 79, 0.04)";
+        ctx.fillRect(2, 2, WORLD_W - 4, goalY);
+        ctx.strokeStyle = "#3B424F";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, goalY);
+        ctx.lineTo(WORLD_W, goalY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#3B424F";
+        ctx.font = "800 10px -apple-system, sans-serif";
+        ctx.fillText(`▲ TARGET 登顶通关线 (${activeLvCfg.targetHeight}F) · 已到位 ${(p1.atGoal ? 1 : 0) + (p2.atGoal ? 1 : 0)}/2人`, 12, goalY - 6);
+        ctx.restore();
+
+        // 3. 绘制下落方块的极淡空气感预警光束
         fallingPieces.forEach((fp) => {
             const minC = Math.min(...fp.cells.map((c) => c[0])) + fp.col;
             const maxC = Math.max(...fp.cells.map((c) => c[0])) + fp.col + 1;
-            ctx.fillStyle = fp.warnTimer > 0 ? "rgba(25, 31, 40, 0.11)" : "rgba(25, 31, 40, 0.05)";
-            ctx.fillRect(minC * CELL, 0, (maxC - minC) * CELL, (ROWS - 1) * CELL);
+            ctx.fillStyle = fp.warnTimer > 0 ? "rgba(59, 66, 79, 0.07)" : "rgba(59, 66, 79, 0.03)";
+            ctx.fillRect(minC * CELL, 0, (maxC - minC) * CELL, WORLD_H);
 
-            // 顶部坠落预警三角箭头
-            ctx.fillStyle = "#191F28";
-            ctx.font = "800 11px sans-serif";
+            ctx.fillStyle = "#8B95A1";
+            ctx.font = "700 9px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("▼ DANGER", ((minC + maxC) / 2) * CELL, 20);
+            ctx.fillText("▼", ((minC + maxC) / 2) * CELL, 14);
             ctx.textAlign = "left";
         });
 
-        // 3. 绘制已落地的静态俄罗斯方块台阶 & 底部基岩地面
+        // 4. 绘制已落地的静态轻盈几何积木 (1.2px 极细描边 + 冰晶白/雾银填充)
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
-                const colVal = grid[r][c];
-                if (!colVal) continue;
+                const cellObj = grid[r][c];
+                if (!cellObj) continue;
                 const bx = c * CELL, by = r * CELL;
 
-                if (r === ROWS - 1) {
-                    // 最底下基岩地面
-                    ctx.fillStyle = "#191F28";
-                    ctx.fillRect(bx, by, CELL + 0.5, CELL);
-                } else {
-                    // 立体黑白灰俄罗斯方块砖
-                    ctx.fillStyle = colVal;
-                    ctx.strokeStyle = "#191F28";
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 6);
-                    ctx.fill(); ctx.stroke();
+                ctx.fillStyle = cellObj.fill;
+                ctx.strokeStyle = cellObj.border;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 4);
+                ctx.fill(); ctx.stroke();
 
-                    // 方块内部极简高光内框
-                    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(bx + 6, by + 6, CELL - 12, CELL - 12);
+                if (!cellObj.isBase) {
+                    // 内部微晶细对角高光点缀
+                    ctx.strokeStyle = "rgba(139, 149, 161, 0.25)";
+                    ctx.lineWidth = 0.8;
+                    ctx.strokeRect(bx + 4.5, by + 4.5, CELL - 9, CELL - 9);
                 }
             }
         }
 
-        // 4. 绘制正在空中呼啸砸落的俄罗斯方块！
+        // 5. 绘制空中下落的轻盈俄罗斯方块
         fallingPieces.forEach((fp) => {
             fp.cells.forEach(([cxOff, cyOff]) => {
                 const bx = (fp.col + cxOff) * CELL;
                 const by = fp.y + cyOff * CELL;
                 if (by + CELL < 0) return;
 
-                ctx.fillStyle = fp.color;
-                ctx.strokeStyle = "#191F28";
-                ctx.lineWidth = 2.2;
+                ctx.fillStyle = fp.fill;
+                ctx.strokeStyle = "#3B424F";
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 6);
+                ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 4);
                 ctx.fill(); ctx.stroke();
-
-                ctx.fillStyle = fp.inner;
-                ctx.fillRect(bx + 7, by + 7, CELL - 14, CELL - 14);
             });
         });
 
-        // 5. 绘制两名灵动逃命的火柴人 (P1 实心黑火柴人 & P2 空心白火柴人)
-        const hatId = (STICK_HATS[save.hatIdx % STICK_HATS.length] || STICK_HATS[0]).id;
-        drawDynamicStickman(ctx, p1, true, hatId, role === "P1");
-        drawDynamicStickman(ctx, p2, false, hatId, role === "P2");
-
-        // 6. 如果有人被彻底砸倒游戏结束，在画面中央绘制极简结算横幅
-        if (gameOver) {
-            ctx.fillStyle = "rgba(25, 31, 40, 0.88)";
+        // 6. 绘制底部上涨的「暗影湮灭潮水」
+        if (risingWaterRows > 0) {
+            const wy = WORLD_H - risingWaterRows * CELL;
+            ctx.fillStyle = "rgba(45, 52, 64, 0.16)";
+            ctx.fillRect(0, wy, WORLD_W, risingWaterRows * CELL);
+            ctx.strokeStyle = "#3B424F";
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.roundRect(WORLD_W / 2 - 170, WORLD_H / 2 - 55, 340, 110, 20);
-            ctx.fill();
+            ctx.moveTo(0, wy);
+            ctx.lineTo(WORLD_W, wy);
+            ctx.stroke();
+        }
 
-            ctx.fillStyle = "#FFFFFF";
-            ctx.font = "800 18px -apple-system, sans-serif";
+        // 7. 绘制两名纤细灵动的火柴人
+        const hatId = (STICK_HATS[save.hatIdx % STICK_HATS.length] || STICK_HATS[0]).id;
+        drawSlenderStickman(ctx, p1, true, hatId, role === "P1");
+        drawSlenderStickman(ctx, p2, false, hatId, role === "P2");
+
+        // 8. 过关或失败结算悬浮轻卡片
+        if (stateStatus !== "PLAYING") {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+            ctx.strokeStyle = "#3B424F";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(WORLD_W / 2 - 150, WORLD_H / 2 - 50, 300, 100, 18);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#2D3440";
+            ctx.font = "800 15px -apple-system, sans-serif";
             ctx.textAlign = "center";
-            const deadName = p1.hp <= 0 ? p1.name : p2.name;
-            ctx.fillText(`${deadName} 被积木砸扁淘汰！`, WORLD_W / 2, WORLD_H / 2 - 14);
-            ctx.font = "700 13px -apple-system, sans-serif";
-            ctx.fillStyle = "#D1D6DB";
-            ctx.fillText(`本局得分: ${score} · 点击【跳跃】或【重置】再来一局`, WORLD_W / 2, WORLD_H / 2 + 22);
+            ctx.fillText(stateStatus === "WIN" ? `✦ 恭喜通关 ${activeLvCfg.name.split("·")[0]} ✦` : "✕ 闯关失败", WORLD_W / 2, WORLD_H / 2 - 12);
+            ctx.font = "600 11.5px -apple-system, sans-serif";
+            ctx.fillStyle = "#6E7785";
+            ctx.fillText(statusReason, WORLD_W / 2, WORLD_H / 2 + 10);
+            ctx.fillStyle = "#3B424F";
+            ctx.font = "700 11px -apple-system, sans-serif";
+            ctx.fillText(stateStatus === "WIN" ? "点击右下角【跳跃】进入下一关 ›" : "点击右下角【跳跃】重新挑战本关 ↻", WORLD_W / 2, WORLD_H / 2 + 32);
             ctx.textAlign = "left";
         }
 
@@ -964,30 +1013,30 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心6：全屏 HUD 界面、居中安全区菜单、自由改名与真实自由打字
+    // 🖥️ 核心7：全屏 HUD 界面 + 10大关卡选关弹窗 + 自由改名与真实自由打字
     // ══════════════════════════════════════════════════════════════════════════
     function refreshTopHudDOM() {
         const s = loadSave();
         syncFullscreenViewport();
 
-        const scEl = doc.getElementById("bd-score-txt");
-        const hp1El = doc.getElementById("bd-hp1");
-        const hp2El = doc.getElementById("bd-hp2");
-        const roleEl = doc.getElementById("bd-role-txt");
+        const lvEl = doc.getElementById("bd2-lv-txt");
+        const hp1El = doc.getElementById("bd2-hp1");
+        const hp2El = doc.getElementById("bd2-hp2");
+        const roleEl = doc.getElementById("bd2-role-txt");
 
-        if (scEl) scEl.textContent = `得分 ${score}`;
+        if (lvEl && activeLvCfg) lvEl.textContent = `${activeLvCfg.name} (目标:${activeLvCfg.targetHeight}F)`;
         if (hp1El) {
-            hp1El.innerHTML = `<span style="font-size:11px;font-weight:800;">${(p1.name || "P1").slice(0, 4)}</span>` +
+            hp1El.innerHTML = `<span style="font-size:10.5px;font-weight:700;">${(p1.name || "P1").slice(0, 4)}</span>` +
                 [1, 2, 3].map((i) => i <= p1.hp ? SVG.heartFull : SVG.heartEmpty).join("");
         }
         if (hp2El) {
-            hp2El.innerHTML = `<span style="font-size:11px;font-weight:800;">${(p2.name || "P2").slice(0, 4)}</span>` +
+            hp2El.innerHTML = `<span style="font-size:10.5px;font-weight:700;">${(p2.name || "P2").slice(0, 4)}</span>` +
                 [1, 2, 3].map((i) => i <= p2.hp ? SVG.heartFull : SVG.heartEmpty).join("");
         }
         if (roleEl) {
             roleEl.textContent = s.myRole === "P1"
-                ? `操控: ${p1.name}·黑 (点此切${p2.name}·白)`
-                : `操控: ${p2.name}·白 (点此切${p1.name}·黑)`;
+                ? `操控: ${p1.name} (切${p2.name})`
+                : `操控: ${p2.name} (切${p1.name})`;
         }
     }
 
@@ -1009,13 +1058,13 @@
     }
 
     function refreshChatListDOM() {
-        const listEl = doc.getElementById("bd-chat-list");
+        const listEl = doc.getElementById("bd2-chat-list");
         if (!listEl) return;
         const s = loadSave();
         listEl.innerHTML = (s.chatMsgs || []).slice(-6).map((m) => {
-            if (m.sender === "SYS") return `<div style="color:#8B95A1;font-size:10px;">${m.text}</div>`;
+            if (m.sender === "SYS") return `<div style="color:#8B95A1;font-size:9.5px;">${m.text}</div>`;
             return `
-                <div style="color:#191F28;word-break:break-all;">
+                <div style="color:#2D3440;word-break:break-all;">
                     <b style="font-weight:800;">${(m.name || "搭档").replace(/</g, "&lt;")}:</b>
                     <span> ${(m.text || "").replace(/</g, "&lt;")}</span>
                 </div>
@@ -1024,65 +1073,102 @@
         listEl.scrollTop = listEl.scrollHeight;
     }
 
-    function openMenuModal() {
-        const backdrop = doc.getElementById("bd-modal-backdrop");
-        const sheet = doc.getElementById("bd-modal-sheet");
+    function openMenuModal(tab = "hub") {
+        const backdrop = doc.getElementById("bd2-modal-backdrop");
+        const sheet = doc.getElementById("bd2-modal-sheet");
         if (!backdrop || !sheet) return;
         const s = loadSave();
-        const curHat = STICK_HATS[s.hatIdx % STICK_HATS.length] || STICK_HATS[0];
 
+        if (tab === "levels") {
+            const lvCards = TOWER_LEVELS.map((lv, idx) => {
+                const isCur = curLevelIdx === idx;
+                const cleared = (s.clearedLevels || []).includes(idx + 1);
+                return `
+                    <div data-picklv="${idx}" style="background:${isCur ? "#3B424F" : "#F7F8FA"};color:${isCur ? "#FFFFFF" : "#2D3440"};border:1px solid #E2E6EE;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                        <div>
+                            <div style="font-size:12px;font-weight:800;">${lv.name} · 目标高度 ${lv.targetHeight}F</div>
+                            <div style="font-size:10px;opacity:0.75;margin-top:2px;">${lv.desc}</div>
+                        </div>
+                        <span style="font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px;">
+                            ${cleared ? SVG.check : ""}<span>${cleared ? "已通关" : "挑战"}</span>
+                        </span>
+                    </div>
+                `;
+            }).join("");
+
+            sheet.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EEF0F4;padding-bottom:10px;">
+                    <span class="bd2-pill" id="bd2-back-hub">${SVG.back}<span>返回菜单</span></span>
+                    <span style="font-size:14px;font-weight:800;">10大高塔章节选关</span>
+                    <span class="bd2-pill dark" id="bd2-close-lv">关闭 ✕</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">${lvCards}</div>
+            `;
+            backdrop.classList.add("open");
+            doc.getElementById("bd2-back-hub").onclick = () => openMenuModal("hub");
+            doc.getElementById("bd2-close-lv").onclick = () => backdrop.classList.remove("open");
+            sheet.querySelectorAll("[data-picklv]").forEach((card) => {
+                card.onclick = () => {
+                    initLevel(Number(card.getAttribute("data-picklv")), true);
+                    backdrop.classList.remove("open");
+                };
+            });
+            return;
+        }
+
+        const curHat = STICK_HATS[s.hatIdx % STICK_HATS.length] || STICK_HATS[0];
         sheet.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #E5E8EB;padding-bottom:10px;">
-                <span style="font-size:15px;font-weight:800;">火柴人躲积木 · 菜单与设置</span>
-                <span class="bd-pill dark" id="bd-close-modal">返回游戏 ✕</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EEF0F4;padding-bottom:10px;">
+                <span style="font-size:14.5px;font-weight:800;">火柴人登塔躲积木 · 菜单</span>
+                <span class="bd2-pill dark" id="bd2-close-modal">返回游戏 ✕</span>
             </div>
 
-            <!-- 自由给两个火柴人取名字 -->
-            <div style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;">
+            <div style="background:#F7F8FA;border:1px solid #E2E6EE;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;">
                 <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
                     <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:11.5px;font-weight:800;min-width:68px;">黑火柴人名</span>
-                        <input type="text" id="bd-inp-p1" value="${(s.p1Name || "P1").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1.5px solid #191F28;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
+                        <span style="font-size:11px;font-weight:700;min-width:64px;">P1角色名</span>
+                        <input type="text" id="bd2-inp-p1" value="${(s.p1Name || "P1").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1px solid #D5DBE3;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:11.5px;font-weight:800;min-width:68px;">白火柴人名</span>
-                        <input type="text" id="bd-inp-p2" value="${(s.p2Name || "P2").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1.5px solid #191F28;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
+                        <span style="font-size:11px;font-weight:700;min-width:64px;">P2角色名</span>
+                        <input type="text" id="bd2-inp-p2" value="${(s.p2Name || "P2").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1px solid #D5DBE3;border-radius:8px;padding:0 8px;font-size:11.5px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
                     </div>
                 </div>
-                <span class="bd-pill dark" id="bd-save-names" style="height:34px!important;">保存名字</span>
+                <span class="bd2-pill dark" id="bd2-save-names" style="height:32px!important;">保存名字</span>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-                <div id="bd-m-orient" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
-                    <div style="font-size:13px;font-weight:800;">切换横屏 / 竖屏</div>
-                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">当前: ${s.isLandscape ? "全屏横屏模式" : "全屏竖屏模式"}</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+                <div id="bd2-m-levels" style="background:#F7F8FA;border:1px solid #E2E6EE;border-radius:14px;padding:13px;cursor:pointer;">
+                    <div style="font-size:12.5px;font-weight:800;">10大高塔章节选关</div>
+                    <div style="font-size:10px;color:#6E7785;margin-top:3px;">当前: ${activeLvCfg.name.split("·")[0]}</div>
                 </div>
-                <div id="bd-m-hat" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
-                    <div style="font-size:13px;font-weight:800;">切换火柴人头饰</div>
-                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">当前: ${curHat.name}</div>
+                <div id="bd2-m-orient" style="background:#F7F8FA;border:1px solid #E2E6EE;border-radius:14px;padding:13px;cursor:pointer;">
+                    <div style="font-size:12.5px;font-weight:800;">切换横屏 / 竖屏</div>
+                    <div style="font-size:10px;color:#6E7785;margin-top:3px;">当前: ${s.isLandscape ? "全屏横屏模式" : "全屏竖屏模式"}</div>
                 </div>
-                <div id="bd-m-room" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
-                    <div style="font-size:13px;font-weight:800;">联机房间 (#${s.roomCode})</div>
-                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">${friendOnline ? "已与好友同屏连线" : "点击修改 4 位房间号"}</div>
+                <div id="bd2-m-hat" style="background:#F7F8FA;border:1px solid #E2E6EE;border-radius:14px;padding:13px;cursor:pointer;">
+                    <div style="font-size:12.5px;font-weight:800;">切换极简头饰</div>
+                    <div style="font-size:10px;color:#6E7785;margin-top:3px;">当前: ${curHat.name}</div>
                 </div>
-                <div id="bd-m-restart" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
-                    <div style="font-size:13px;font-weight:800;">清空积木重新开局</div>
-                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">历史最高分: ${s.bestScore || 0}</div>
+                <div id="bd2-m-room" style="background:#F7F8FA;border:1px solid #E2E6EE;border-radius:14px;padding:13px;cursor:pointer;">
+                    <div style="font-size:12.5px;font-weight:800;">联机房间 (#${s.roomCode})</div>
+                    <div style="font-size:10px;color:#6E7785;margin-top:3px;">${friendOnline ? "已与好友同屏连线" : "点击修改 4 位房间号"}</div>
                 </div>
             </div>
 
-            <button type="button" id="bd-bot-close" style="height:38px;width:100%;background:#191F28;color:#FFFFFF;border:none;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;">
+            <button type="button" id="bd2-bot-close" style="height:36px;width:100%;background:#3B424F;color:#FFFFFF;border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">
                 返回游戏画面
             </button>
         `;
         backdrop.classList.add("open");
 
-        doc.getElementById("bd-close-modal").onclick = () => backdrop.classList.remove("open");
-        doc.getElementById("bd-bot-close").onclick = () => backdrop.classList.remove("open");
+        doc.getElementById("bd2-close-modal").onclick = () => backdrop.classList.remove("open");
+        doc.getElementById("bd2-bot-close").onclick = () => backdrop.classList.remove("open");
+        doc.getElementById("bd2-m-levels").onclick = () => openMenuModal("levels");
 
-        doc.getElementById("bd-save-names").onclick = () => {
-            const n1 = (doc.getElementById("bd-inp-p1")?.value || "P1").trim() || "P1";
-            const n2 = (doc.getElementById("bd-inp-p2")?.value || "P2").trim() || "P2";
+        doc.getElementById("bd2-save-names").onclick = () => {
+            const n1 = (doc.getElementById("bd2-inp-p1")?.value || "P1").trim() || "P1";
+            const n2 = (doc.getElementById("bd2-inp-p2")?.value || "P2").trim() || "P2";
             const cur = loadSave();
             cur.p1Name = n1; cur.p2Name = n2;
             p1.name = n1; p2.name = n2;
@@ -1092,7 +1178,7 @@
             showToast(`已保存名字：${n1} & ${n2}`);
         };
 
-        doc.getElementById("bd-m-orient").onclick = () => {
+        doc.getElementById("bd2-m-orient").onclick = () => {
             const cur = loadSave();
             cur.isLandscape = !cur.isLandscape;
             saveGame(cur);
@@ -1100,15 +1186,15 @@
             refreshTopHudDOM();
         };
 
-        doc.getElementById("bd-m-hat").onclick = () => {
+        doc.getElementById("bd2-m-hat").onclick = () => {
             const cur = loadSave();
             cur.hatIdx = ((cur.hatIdx || 0) + 1) % STICK_HATS.length;
             saveGame(cur);
-            publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
-            openMenuModal();
+            publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx, levelIdx: curLevelIdx });
+            openMenuModal("hub");
         };
 
-        doc.getElementById("bd-m-room").onclick = () => {
+        doc.getElementById("bd2-m-room").onclick = () => {
             const r = prompt("输入双人联机 4 位房间号：", s.roomCode || "0520");
             if (r && r.trim()) {
                 connectRoom(r.trim());
@@ -1116,119 +1202,112 @@
                 showToast(`已连接房间 #${r.trim()}`);
             }
         };
-
-        doc.getElementById("bd-m-restart").onclick = () => {
-            initGame(true);
-            backdrop.classList.remove("open");
-        };
     }
 
     function renderApp() {
         const s = loadSave();
         overlay.innerHTML = `
-            <canvas id="bd-cvs"></canvas>
+            <canvas id="bd2-cvs"></canvas>
 
-            <!-- 1. 顶部安全区极简状态栏 -->
-            <div class="bd-top-hud">
+            <div class="bd2-top-hud">
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="bd-pill" id="bd-btn-exit">${SVG.back}<span>退出</span></span>
-                    <span class="bd-pill" id="bd-hp1" style="gap:3px!important;"></span>
-                    <span class="bd-pill" id="bd-hp2" style="gap:3px!important;"></span>
+                    <span class="bd2-pill" id="bd2-btn-exit">${SVG.back}<span>退出</span></span>
+                    <span class="bd2-pill" id="bd2-lv-txt" style="cursor:pointer;"></span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="bd-pill" id="bd-score-txt">得分 0</span>
-                    <span class="bd-pill dark" id="bd-btn-menu">${SVG.menu}<span>菜单</span></span>
+                    <span class="bd2-pill" id="bd2-hp1" style="gap:3px!important;"></span>
+                    <span class="bd2-pill" id="bd2-hp2" style="gap:3px!important;"></span>
+                    <span class="bd2-pill dark" id="bd2-btn-menu">${SVG.menu}<span>菜单/选关</span></span>
                 </div>
             </div>
 
-            <!-- 2. 右下角真实打字聊天窗 -->
-            <div class="bd-chat-hud ${s.chatCollapsed ? "collapsed" : ""}" id="bd-chat-hud">
-                <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="bd-toggle-chat">
-                    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;">
-                        ${SVG.chat}<span id="bd-chat-fold-txt">${s.chatCollapsed ? "打字聊天" : "消息记录 (点此收起)"}</span>
+            <div class="bd2-chat-hud ${s.chatCollapsed ? "collapsed" : ""}" id="bd2-chat-hud">
+                <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="bd2-toggle-chat">
+                    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;">
+                        ${SVG.chat}<span id="bd2-chat-fold-txt">${s.chatCollapsed ? "打字聊天" : "消息记录 (收起)"}</span>
                     </span>
                 </div>
-                <div class="bd-chat-body" style="display:flex;flex-direction:column;gap:5px;">
-                    <div class="bd-chat-list" id="bd-chat-list"></div>
+                <div class="bd2-chat-body" style="display:flex;flex-direction:column;gap:5px;">
+                    <div class="bd2-chat-list" id="bd2-chat-list"></div>
                     <div style="display:flex;align-items:center;gap:4px;">
-                        <input type="text" class="bd-chat-inp" id="bd-chat-inp" placeholder="点此直接打字聊天…" autocomplete="off" />
-                        <span class="bd-pill" id="bd-native-prompt" title="横屏不顶歪画面快速打字" style="height:28px!important;padding:0 7px!important;">${SVG.kbd}</span>
-                        <span class="bd-pill dark" id="bd-chat-send" style="height:28px!important;padding:0 9px!important;">${SVG.send}</span>
+                        <input type="text" class="bd2-chat-inp" id="bd2-chat-inp" placeholder="点此直接打字聊天…" autocomplete="off" />
+                        <span class="bd2-pill" id="bd2-native-prompt" style="height:26px!important;padding:0 7px!important;">${SVG.kbd}</span>
+                        <span class="bd2-pill dark" id="bd2-chat-send" style="height:26px!important;padding:0 9px!important;">${SVG.send}</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. 底部操控手柄 -->
-            <div class="bd-bottom-hud">
-                <div class="bd-pad-group">
-                    <div class="bd-key" id="bd-k-left">${SVG.arrLeft}</div>
-                    <div class="bd-key" id="bd-k-right">${SVG.arrRight}</div>
+            <div class="bd2-bottom-hud">
+                <div class="bd2-pad-group">
+                    <div class="bd2-key" id="bd2-k-left">${SVG.arrLeft}</div>
+                    <div class="bd2-key" id="bd2-k-right">${SVG.arrRight}</div>
                 </div>
 
                 <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                    <span class="bd-pill dark" id="bd-btn-role" style="height:30px!important;font-size:11px!important;">
-                        <span id="bd-role-txt">切换角色</span>
+                    <span class="bd2-pill dark" id="bd2-btn-role" style="height:28px!important;font-size:10.5px!important;">
+                        <span id="bd2-role-txt">切换角色</span>
                     </span>
-                    <span id="bd-btn-reset" style="font-size:10px;font-weight:800;color:#191F28;display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
-                        ${SVG.reset}<span>重开本局</span>
+                    <span id="bd2-btn-reset" style="font-size:10px;font-weight:700;color:#6E7785;display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+                        ${SVG.reset}<span>重开本关</span>
                     </span>
                 </div>
 
-                <div class="bd-pad-group">
-                    <div class="bd-key skill" id="bd-k-dash">
+                <div class="bd2-pad-group">
+                    <div class="bd2-key skill" id="bd2-k-dash">
                         ${SVG.dash}
-                        <span style="font-size:9.5px;font-weight:800;">冲刺/推人</span>
+                        <span style="font-size:9px;font-weight:700;">冲刺/推人</span>
                     </div>
-                    <div class="bd-key" id="bd-k-jump">
+                    <div class="bd2-key" id="bd2-k-jump">
                         ${SVG.arrUp}
-                        <span style="font-size:9.5px;font-weight:800;">跳跃</span>
+                        <span style="font-size:9px;font-weight:700;">跳跃</span>
                     </div>
                 </div>
             </div>
 
-            <div class="bd-modal-backdrop" id="bd-modal-backdrop">
-                <div class="bd-modal-sheet" id="bd-modal-sheet"></div>
+            <div class="bd2-modal-backdrop" id="bd2-modal-backdrop">
+                <div class="bd2-modal-sheet" id="bd2-modal-sheet"></div>
             </div>
         `;
 
         refreshTopHudDOM();
         refreshChatListDOM();
 
-        doc.getElementById("bd-btn-exit").onclick = () => {
+        doc.getElementById("bd2-btn-exit").onclick = () => {
             overlay.classList.remove("open");
             overlay.style.display = "none";
         };
-        doc.getElementById("bd-btn-menu").onclick = openMenuModal;
-        doc.getElementById("bd-btn-reset").onclick = () => initGame(true);
+        doc.getElementById("bd2-btn-menu").onclick = () => openMenuModal("hub");
+        doc.getElementById("bd2-lv-txt").onclick = () => openMenuModal("levels");
+        doc.getElementById("bd2-btn-reset").onclick = () => initLevel(curLevelIdx, true);
 
-        doc.getElementById("bd-modal-backdrop").onclick = (e) => {
-            if (e.target.id === "bd-modal-backdrop") e.currentTarget.classList.remove("open");
+        doc.getElementById("bd2-modal-backdrop").onclick = (e) => {
+            if (e.target.id === "bd2-modal-backdrop") e.currentTarget.classList.remove("open");
         };
 
-        doc.getElementById("bd-btn-role").onclick = () => {
+        doc.getElementById("bd2-btn-role").onclick = () => {
             const cur = loadSave();
             cur.myRole = cur.myRole === "P1" ? "P2" : "P1";
             saveGame(cur);
             refreshTopHudDOM();
         };
 
-        const chatHud = doc.getElementById("bd-chat-hud");
-        doc.getElementById("bd-toggle-chat").onclick = () => {
+        const chatHud = doc.getElementById("bd2-chat-hud");
+        doc.getElementById("bd2-toggle-chat").onclick = () => {
             const cur = loadSave();
             cur.chatCollapsed = !cur.chatCollapsed;
             saveGame(cur);
             chatHud.classList.toggle("collapsed", cur.chatCollapsed);
-            const ft = doc.getElementById("bd-chat-fold-txt");
-            if (ft) ft.textContent = cur.chatCollapsed ? "打字聊天" : "消息记录 (点此收起)";
+            const ft = doc.getElementById("bd2-chat-fold-txt");
+            if (ft) ft.textContent = cur.chatCollapsed ? "打字聊天" : "消息记录 (收起)";
         };
 
-        const chatInp = doc.getElementById("bd-chat-inp");
+        const chatInp = doc.getElementById("bd2-chat-inp");
         const doSend = () => {
             if (!chatInp || !chatInp.value.trim()) return;
             sendChatMessage(chatInp.value);
             chatInp.value = "";
         };
-        doc.getElementById("bd-chat-send").onclick = doSend;
+        doc.getElementById("bd2-chat-send").onclick = doSend;
         chatInp.addEventListener("keydown", (e) => {
             e.stopPropagation();
             if (e.key === "Enter") {
@@ -1238,9 +1317,9 @@
             }
         });
 
-        doc.getElementById("bd-native-prompt").onclick = (e) => {
+        doc.getElementById("bd2-native-prompt").onclick = (e) => {
             e.stopPropagation();
-            const typed = prompt("输入你想说的话（直接浮现在火柴人头顶）：", "");
+            const typed = prompt("输入你想说的话（浮现在火柴人头顶）：", "");
             if (typed && typed.trim()) sendChatMessage(typed.trim());
         };
 
@@ -1254,14 +1333,14 @@
             el.addEventListener("mouseup", off);
             el.addEventListener("mouseleave", off);
         };
-        bindHold("bd-k-left", "left");
-        bindHold("bd-k-right", "right");
+        bindHold("bd2-k-left", "left");
+        bindHold("bd2-k-right", "right");
 
-        const jBtn = doc.getElementById("bd-k-jump");
+        const jBtn = doc.getElementById("bd2-k-jump");
         jBtn.addEventListener("touchstart", (e) => { e.preventDefault(); doJump(); }, { passive: false });
         jBtn.addEventListener("mousedown", doJump);
 
-        const dBtn = doc.getElementById("bd-k-dash");
+        const dBtn = doc.getElementById("bd2-k-dash");
         dBtn.addEventListener("touchstart", (e) => { e.preventDefault(); doDashOrPush(); }, { passive: false });
         dBtn.addEventListener("mousedown", doDashOrPush);
     }
@@ -1271,7 +1350,7 @@
         if (currentTopic !== TOPIC_PREFIX + latestRoom) connectRoom(latestRoom);
         overlay.classList.add("open");
         renderApp();
-        initGame(false);
+        initLevel(loadSave().levelIdx || 0, false);
         syncFullscreenViewport();
     }
     win.__smtOpenWhackApp = openBlockDodgeApp;
@@ -1283,18 +1362,18 @@
             const tile = sample.cloneNode(true);
             tile.id = "ab-app-whack"; tile.setAttribute("data-app", "whack");
             const zh = tile.querySelector(".ab-app-title, [class*='title']"); if (zh) zh.textContent = "躲积木";
-            const kr = tile.querySelector(".ab-app-kr, [class*='kr']"); if (kr) kr.textContent = "블록 피하기";
-            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "DODGE";
+            const kr = tile.querySelector(".ab-app-kr, [class*='kr']"); if (kr) kr.textContent = "블록 타워";
+            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "TOWER";
             const icoBox = tile.querySelector(".ab-app-icon-box, .ab-app-icon, [class*='icon']");
             if (icoBox) {
-                icoBox.innerHTML = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="6" rx="1"/><rect x="10" y="3" width="6" height="6" rx="1"/><rect x="10" y="9" width="6" height="6" rx="1"/><circle cx="8" cy="17" r="2"/><path d="M8 19v3M6 20h4"/></svg>`;
+                icoBox.innerHTML = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#3B424F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="6" rx="1"/><rect x="10" y="3" width="6" height="6" rx="1"/><rect x="10" y="9" width="6" height="6" rx="1"/><circle cx="8" cy="17" r="2"/><path d="M8 19v3M6 20h4"/></svg>`;
             }
             tile.onclick = (e) => { e.stopImmediatePropagation(); e.preventDefault(); openBlockDodgeApp(); };
             sample.parentElement.appendChild(tile);
         }
     }
 
-    initGame(false);
+    initLevel(loadSave().levelIdx || 0, false);
     mountDesktopIcon();
     win.__smtWhackMountTimer = setInterval(mountDesktopIcon, 1000);
     win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
