@@ -1,24 +1,26 @@
 // ==========================================================================
-// 🐹🔨✨ 【Sumoul 独立联机大作：《双人躲猫猫打地鼠 v2.0 · 韩国文创甜品街机重制版》】
-// 📌 用法：这是一整份 100% 完整闭合的代码！直接用它覆盖你的 whackmole.js 即可！
-// 彻底重做亮点：
-// 1. 【哈姆太郎 / 吉伊卡哇级「鼓腮帮奶fufu小仓鼠」精绘】：圆鼓鼓的双侧藏食奶膘大脸 + 蜜桃腮红 + ω小嘴 + 捧芝士小圆手 + Q弹果冻钻洞动画！
-// 2. 【立体洞穴遮罩舞台 + 软萌猫爪充气玩具锤】：地鼠真正从立体洞穴内部向上钻出、向下缩回，敲击时弹出立体猫爪充气大锤与星光震波！
-// 3. 【4套高颜值街机配色一键换（含纯正黑白灰 / 草莓奶昔 / 奶油布丁 / 海盐冰蓝）+ 6套仓鼠头套换装 + 真实双机联机 + 真实自由打字】！
+// 🧱🏃‍♂️🖤🤍 【Sumoul 独立联机大作：《双人火柴人躲积木 · 俄罗斯方块大逃杀 (블록 피하기)》v1.0】
+// 📌 用法：这是一整份 100% 完整闭合的代码！可直接覆盖 whackmole.js 或存为新文件，自动在桌面生成「躲积木」图标！
+// 核心亮点：
+// 1. 【头顶随机砸落真实俄罗斯方块 + 物理堆叠攀爬】：带顶部下落预警光柱，被砸到头直接压扁扣命！落地后的方块可踩着往上跳，满行自动消除！
+// 2. 【丝滑骨骼动画火柴人 (P1黑火柴人 × P2白火柴人)】：动态摆臂奔跑、跳跃残影、飞扑闪现冲刺、还能贴身推队友（救人或互坑）！
+// 3. 【纯正韩系黑白灰 (Monochrome) + 横竖屏全貌 0 拉伸 + 100% 真实自由打字聊天 + 双机毫秒级联机】！
 // ==========================================================================
 (function () {
     let win = window, doc = document;
     try { if (window.parent && window.parent.document) { win = window.parent; doc = window.parent.document; } } catch (e) {}
 
-    const STORE_KEY = "st_sumoul_whackmole_v2";
+    const STORE_KEY = "st_sumoul_blockdodge_v1";
     const LISTEN_KEY = "st_sumoul_netease_listen_v4";
-    const TOPIC_PREFIX = "sumoul_whack2_room_";
-    const MY_CLIENT_ID = "wk2_" + Math.random().toString(36).slice(2, 8);
+    const TOPIC_PREFIX = "sumoul_bdodge1_room_";
+    const MY_CLIENT_ID = "bd_" + Math.random().toString(36).slice(2, 8);
 
+    // 清理旧实例与全部定时器
     if (win.__smtWhackMqtt) { try { win.__smtWhackMqtt.end(true); } catch (e) {} }
     if (win.__smtWhackLoop) clearInterval(win.__smtWhackLoop);
     if (win.__smtWhackMountTimer) clearInterval(win.__smtWhackMountTimer);
     if (win.__smtWhackHbTimer) clearInterval(win.__smtWhackHbTimer);
+    if (win.__smtBdAnimLoop) cancelAnimationFrame(win.__smtBdAnimLoop);
     ["st-wk-css", "st-wk-overlay", "st-wk-toast", "ab-app-whack"].forEach((id) => {
         try { doc.getElementById(id)?.remove(); } catch (e) {}
     });
@@ -44,65 +46,35 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🎨 核心1：4 套韩国高定街机主题色板（默认 #0 为你最爱的纯正高冷黑白灰，也可随时一键切甜品色！）
+    // ✒️ 核心1：韩国 Toss 极细线性 SVG 图标库 (全界面 0 Emoji)
     // ══════════════════════════════════════════════════════════════════════════
-    const ARCADE_THEMES = [
-        {
-            id: "mono", name: "首尔黑白灰",
-            bg: "#F2F4F7", cabinet: "#FFFFFF", border: "#191F28",
-            tileBg: "#F8F9FB", tileBorder: "#D1D6DB",
-            holeBack: "#191F28", holeRim: "#E5E8EB",
-            accent: "#191F28", subText: "#6E7785",
-            hamsterPatch: "#D1D6DB", blush: "#D1D6DB",hammerCol: "#333D4B"
-        },
-        {
-            id: "straw", name: "草莓牛奶粉",
-            bg: "#FFF0F4", cabinet: "#FFFFFF", border: "#3D262E",
-            tileBg: "#FFF7F9", tileBorder: "#F4C2D0",
-            holeBack: "#4A2E38", holeRim: "#FFE0E9",
-            accent: "#FF6B8E", subText: "#9E6B7B",
-            hamsterPatch: "#F7B2C4", blush: "#FF8DA8", hammerCol: "#FF6B8E"
-        },
-        {
-            id: "pudding", name: "焦糖奶油布丁",
-            bg: "#FDF7F0", cabinet: "#FFFDFB", border: "#423127",
-            tileBg: "#FAF2E8", tileBorder: "#E5D1BD",
-            holeBack: "#423127", holeRim: "#EFE0CF",
-            accent: "#D9824C", subText: "#8C7362",
-            hamsterPatch: "#E8B98E", blush: "#FFA094", hammerCol: "#E07A5F"
-        },
-        {
-            id: "soda", name: "海盐苏打蓝",
-            bg: "#F0F7FF", cabinet: "#FFFFFF", border: "#223348",
-            tileBg: "#F5FAFF", tileBorder: "#C5DCF2",
-            holeBack: "#223348", holeRim: "#DCEBFA",
-            accent: "#4A90E2", subText: "#6482A6",
-            hamsterPatch: "#A8CFF5", blush: "#FF9EB5", hammerCol: "#5296E5"
-        }
-    ];
-
-    // 6 套软萌仓鼠头饰（免费随时切换）
-    const HAMSTER_HATS = [
-        { id: "sprout", name: "幸运小草芽" },
-        { id: "ribbon", name: "三丽鸥蝴蝶结" },
-        { id: "bunny",  name: "垂耳兔头套" },
-        { id: "crown",  name: "迷你小王冠" },
-        { id: "halo",   name: "天使星光环" },
-        { id: "pure",   name: "原味糯米团" }
-    ];
-
     const SVG = {
         back: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
-        swap: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
-        palette: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
-        heartFull: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-        heartEmpty: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#B0B8C1" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        menu: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+        arrLeft: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+        arrRight: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+        arrUp: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+        dash: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        reset: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
         chat: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-        send: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`
+        send: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+        kbd: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>`,
+        heartFull: `<svg viewBox="0 0 24 24" width="13" height="13" fill="#191F28" stroke="#191F28" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        heartEmpty: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#B0B8C1" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`
     };
 
+    // 火柴人 6 款极简高定头饰（免费随时切换）
+    const STICK_HATS = [
+        { id: "none",    name: "极简原味火柴人" },
+        { id: "halo",    name: "悬浮几何光环" },
+        { id: "crown",   name: "极简王冠" },
+        { id: "headset", name: "电竞耳机" },
+        { id: "band",    name: "忍者飘带" },
+        { id: "sprout",  name: "头顶呆毛" }
+    ];
+
     function loadSave() {
-        let rCode = "0520", mName = "我", fName = "好友";
+        let rCode = "0520", mName = "P1", fName = "P2";
         try {
             const ls = JSON.parse(localStorage.getItem(LISTEN_KEY) || "{}");
             if (ls.roomCode) rCode = ls.roomCode;
@@ -111,15 +83,14 @@
         } catch (e) {}
         const def = {
             roomCode: rCode,
-            myName: mName,
-            friendName: fName,
-            myRole: "MOLE",
-            themeIdx: 0,       // 0: 首尔黑白灰 | 1: 草莓牛奶粉 | 2: 焦糖布丁 | 3: 海盐苏打蓝
-            hatIdx: 0,         // 仓鼠头饰索引
-            myWins: 0,
-            friendWins: 0,
+            p1Name: mName,
+            p2Name: fName,
+            myRole: "P1",         // 'P1' (实心黑火柴人) | 'P2' (白芯火柴人)
+            isLandscape: false,
+            hatIdx: 0,
+            bestScore: 0,
             chatCollapsed: true,
-            chatMsgs: [{ sender: "SYS", text: "地鼠被打倒(扣光3颗心)即输，偷满100%芝士或撑过45秒即胜！" }]
+            chatMsgs: [{ sender: "SYS", text: "注意头顶灰色预警柱！别被俄罗斯方块砸扁！" }]
         };
         try {
             const s = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -133,191 +104,12 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🐹 核心2：哈姆太郎 / 吉伊卡哇级「鼓腮帮奶fufu小仓鼠」+「软萌猫爪充气锤」高精矢量插画！
-    // 为什么这次巨萌？
-    // 1. 废除丑陋大门牙雪人！采用「上窄下宽的梨形膨膨双腮帮曲线（Chubby Hamster Cheeks）」，脸颊像塞了两颗大汤圆一样圆鼓鼓！
-    // 2. 头顶有对称圆耳朵 + 哈姆太郎标志性的八字奶茶色刘海斑纹 + 超低眼位水汪汪大黑豆眼 + 小巧 ω 嘴！
-    // ══════════════════════════════════════════════════════════════════════════
-    function buildCuteChubbyHamsterSvg(state, theme, hatId) {
-        const ink = theme.border;
-        const patch = theme.hamsterPatch;
-        const blush = theme.blush;
-
-        if (state === "bomb") {
-            // 💣 伪装成小仓鼠的圆滚滚玩偶炸弹（带星星花火引线 + 呆萌纽扣眼）
-            return `
-                <svg viewBox="0 0 100 96" width="100%" height="100%">
-                    <!-- 滋滋冒星光的引线 -->
-                    <path d="M50 22 Q58 6 70 12" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
-                    <polygon points="70,4 73,10 79,11 74,15 75,21 70,17 65,21 66,15 61,11 67,10" fill="${theme.accent}" stroke="${ink}" stroke-width="1.5"/>
-                    <!-- 假仓鼠圆耳朵 -->
-                    <circle cx="26" cy="34" r="9" fill="#333D4B" stroke="${ink}" stroke-width="3"/>
-                    <circle cx="74" cy="34" r="9" fill="#333D4B" stroke="${ink}" stroke-width="3"/>
-                    <!-- 圆鼓鼓的黑灰炸弹团子身 -->
-                    <path d="M22 88 C14 76, 12 52, 24 36 C32 24, 68 24, 76 36 C88 52, 86 76, 78 88 Z" fill="#333D4B" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
-                    <!-- 呆萌纽扣叉叉眼与BOOM贴纸 -->
-                    <path d="M33 50 L41 58 M41 50 L33 58" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M59 50 L67 58 M67 50 L59 58" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                    <rect x="34" y="65" width="32" height="14" rx="7" fill="#FFFFFF"/>
-                    <text x="50" y="75" font-size="9.5" font-weight="900" fill="${ink}" text-anchor="middle">BOMB</text>
-                </svg>
-            `;
-        }
-
-        // 头顶 6 款高定萌宠头饰
-        let hatSvg = "";
-        if (hatId === "sprout") {
-            hatSvg = `
-                <path d="M50 24 Q52 12 50 8" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>
-                <ellipse cx="44" cy="9" rx="6" ry="3.5" transform="rotate(-25 44 9)" fill="${patch}" stroke="${ink}" stroke-width="2.2"/>
-                <ellipse cx="56" cy="9" rx="6" ry="3.5" transform="rotate(25 56 9)" fill="${patch}" stroke="${ink}" stroke-width="2.2"/>
-            `;
-        } else if (hatId === "ribbon") {
-            hatSvg = `
-                <path d="M36 15 L64 27 L64 15 L36 27 Z" fill="${blush}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
-                <circle cx="50" cy="21" r="4" fill="#FFFFFF" stroke="${ink}" stroke-width="2.2"/>
-            `;
-        } else if (hatId === "bunny") {
-            hatSvg = `
-                <ellipse cx="38" cy="14" rx="5.5" ry="12" transform="rotate(-12 38 14)" fill="#FFFFFF" stroke="${ink}" stroke-width="2.6"/>
-                <ellipse cx="38" cy="14" rx="2.5" ry="7" transform="rotate(-12 38 14)" fill="${blush}"/>
-                <ellipse cx="62" cy="14" rx="5.5" ry="12" transform="rotate(12 62 14)" fill="#FFFFFF" stroke="${ink}" stroke-width="2.6"/>
-                <ellipse cx="62" cy="14" rx="2.5" ry="7" transform="rotate(12 62 14)" fill="${blush}"/>
-            `;
-        } else if (hatId === "crown") {
-            hatSvg = `
-                <polygon points="37,24 39,9 50,17 61,9 63,24" fill="${patch}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
-                <circle cx="50" cy="16" r="2.2" fill="#FFFFFF"/>
-            `;
-        } else if (hatId === "halo") {
-            hatSvg = `<ellipse cx="50" cy="12" rx="14" ry="4" fill="none" stroke="${ink}" stroke-width="3"/>`;
-        }
-
-        // 防弹铁锅头盔状态
-        if (state === "shield") {
-            hatSvg = `
-                <path d="M18 46 C18 16, 82 16, 82 46 Z" fill="#333D4B" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M26 32 Q40 22 58 26" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
-                <rect x="44" y="13" width="12" height="6" rx="3" fill="#FFFFFF" stroke="${ink}" stroke-width="2.4"/>
-            `;
-        }
-
-        const isDizzy = state === "dizzy";
-
-        return `
-            <svg viewBox="0 0 100 96" width="100%" height="100%">
-                <!-- 1. 左右圆润小巧的仓鼠耳朵 (带粉嫩内耳廓) -->
-                <circle cx="25" cy="34" r="10.5" fill="${patch}" stroke="${ink}" stroke-width="3"/>
-                <circle cx="25" cy="34" r="5.5" fill="${blush}"/>
-                <circle cx="75" cy="34" r="10.5" fill="${patch}" stroke="${ink}" stroke-width="3"/>
-                <circle cx="75" cy="34" r="5.5" fill="${blush}"/>
-
-                <!-- 2. 哈姆太郎/吉伊卡哇灵魂轮廓：上窄下宽的「膨膨双奶膘大汤圆脸 + 圆肚皮」一体贝塞尔曲线！ -->
-                <path d="M22 90
-                         C10 80, 8 56, 22 40
-                         C30 24, 70 24, 78 40
-                         C92 56, 90 80, 78 90
-                         Z"
-                      fill="#FFFFFF" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
-
-                <!-- 3. 额头两侧温柔的八字布丁斑纹 (clip 在圆脸内部) -->
-                <path d="M23 39 C30 25, 46 25, 45 34 C38 40, 27 42, 23 39 Z" fill="${patch}"/>
-                <path d="M77 39 C70 25, 54 25, 55 34 C62 40, 73 42, 77 39 Z" fill="${patch}"/>
-
-                <!-- 重新描一遍脸部外轮廓确保线条丝滑 -->
-                <path d="M22 90 C10 80, 8 56, 22 40 C30 24, 70 24, 78 40 C92 56, 90 80, 78 90"
-                      fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- 4. 鼓鼓的腮帮子红晕 (Chubby Cheeks) -->
-                <ellipse cx="24" cy="59" rx="7" ry="4.2" fill="${blush}" opacity="0.75"/>
-                <ellipse cx="76" cy="59" rx="7" ry="4.2" fill="${blush}" opacity="0.75"/>
-
-                <!-- 5. 五官层（正常水汪汪双高光黑豆眼 vs 被敲晕的蚊香圈圈眼+哭哭嘴） -->
-                ${isDizzy ? `
-                    <!-- 被锤晕的 > < 痛痛眼 + 委屈波浪嘴 + 头顶旋转小星星 -->
-                    <path d="M30 48 L39 53 L30 58" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M70 48 L61 53 L70 58" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M43 63 Q46.5 59 50 63 Q53.5 67 57 63" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>
-                    <!-- 眼角一滴委屈小眼泪 -->
-                    <path d="M72 56 C76 58, 76 64, 72 64 C69 64, 69 58, 72 56 Z" fill="#76B9F0" stroke="${ink}" stroke-width="1.8"/>
-                ` : `
-                    <!-- 水汪汪双高光大黑豆眼 (低眼位黄金比例) -->
-                    <circle cx="36" cy="52" r="4.8" fill="${ink}"/>
-                    <circle cx="34.2" cy="50.2" r="1.9" fill="#FFFFFF"/>
-                    <circle cx="37.5" cy="53.5" r="0.9" fill="#FFFFFF"/>
-
-                    <circle cx="64" cy="52" r="4.8" fill="${ink}"/>
-                    <circle cx="62.2" cy="50.2" r="1.9" fill="#FFFFFF"/>
-                    <circle cx="65.5" cy="53.5" r="0.9" fill="#FFFFFF"/>
-
-                    <!-- 小巧倒三角鼻头与软萌 ω 仓鼠嘴 -->
-                    <ellipse cx="50" cy="56" rx="2.4" ry="1.7" fill="${ink}"/>
-                    <path d="M44 60 Q47 64 50 59.5 Q53 64 56 60" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                `}
-
-                <!-- 6. 胸前两只软乎乎的小圆手，捧着一块带孔三角芝士！ -->
-                <polygon points="39,77 61,72 58,87 39,87" fill="${patch}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-                <circle cx="47" cy="81" r="2" fill="#FFFFFF"/>
-                <ellipse cx="37" cy="77" rx="5.5" ry="4" transform="rotate(20 37 77)" fill="#FFFFFF" stroke="${ink}" stroke-width="2.6"/>
-                <ellipse cx="63" cy="77" rx="5.5" ry="4" transform="rotate(-20 63 77)" fill="#FFFFFF" stroke="${ink}" stroke-width="2.6"/>
-
-                <!-- 7. 头顶高定配饰或防弹铁锅盔 -->
-                ${hatSvg}
-            </svg>
-        `;
-    }
-
-    // 🔨 精绘「软萌猫爪充气大玩具锤 (Poko Toy Hammer)」SVG（敲击时弹出，带砰砰打击星芒！）
-    function buildCuteToyHammerSvg(theme) {
-        const ink = theme.border;
-        const hCol = theme.hammerCol;
-        return `
-            <svg viewBox="0 0 100 100" width="100%" height="100%">
-                <!-- 敲击砰砰漫画星芒特效 -->
-                <polygon points="18,48 8,38 22,36 20,22 32,30 42,18 44,32 58,28 48,40 56,52 42,50 34,62 28,48"
-                         fill="#FFFFFF" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
-                <g transform="rotate(-32 55 55)">
-                    <!-- 玩具锤圆润握把 -->
-                    <rect x="49" y="50" width="12" height="38" rx="6" fill="#FFFFFF" stroke="${ink}" stroke-width="3"/>
-                    <line x1="49" y1="68" x2="61" y2="68" stroke="${ink}" stroke-width="2.5"/>
-                    <!-- 胖乎乎的胶囊充气大锤头 -->
-                    <rect x="22" y="20" width="66" height="34" rx="16" fill="${hCol}" stroke="${ink}" stroke-width="3"/>
-                    <!-- 锤头两侧软胶缓冲垫 -->
-                    <ellipse cx="24" cy="37" rx="5" ry="13" fill="#FFFFFF" stroke="${ink}" stroke-width="2.8"/>
-                    <ellipse cx="86" cy="37" rx="5" ry="13" fill="#FFFFFF" stroke="${ink}" stroke-width="2.8"/>
-                    <!-- 锤头中央印着的软萌小猫爪肉垫图案 -->
-                    <ellipse cx="55" cy="40" rx="5.5" ry="4.2" fill="#FFFFFF"/>
-                    <circle cx="48" cy="33" r="2.3" fill="#FFFFFF"/>
-                    <circle cx="55" cy="31" r="2.3" fill="#FFFFFF"/>
-                    <circle cx="62" cy="33" r="2.3" fill="#FFFFFF"/>
-                </g>
-            </svg>
-        `;
-    }
-
-    // ══════════════════════════════════════════════════════════════════════════
-    // 🖤🤍 核心3：复古甜品街机厅 UI 样式 + 真实立体洞穴遮罩动画 (从洞里丝滑钻出缩回)
+    // 🖤🤍 核心2：纯正韩系黑白灰 (Monochrome) 全屏 UI 样式
     // ══════════════════════════════════════════════════════════════════════════
     const st = doc.createElement("style");
     st.id = "st-wk-css";
     st.textContent = `
-        @keyframes wkMoleSpringUp {
-            0%   { transform: translateY(100%) scale(0.85, 1.15); }
-            65%  { transform: translateY(-6%) scale(1.06, 0.94); }
-            100% { transform: translateY(0%) scale(1, 1); }
-        }
-        @keyframes wkHammerBonk {
-            0%   { transform: translate(15px, -20px) rotate(35deg) scale(0.7); opacity: 0; }
-            35%  { transform: translate(0, 0) rotate(-18deg) scale(1.12); opacity: 1; }
-            75%  { transform: translate(0, 2px) rotate(-10deg) scale(1); opacity: 1; }
-            100% { transform: translate(0, -8px) rotate(0deg) scale(0.9); opacity: 0; }
-        }
-        @keyframes wkCellShake {
-            0%, 100% { transform: translate(0, 0); }
-            25% { transform: translate(-5px, 3px); }
-            50% { transform: translate(5px, -3px); }
-            75% { transform: translate(-4px, 2px); }
-        }
+        @keyframes bdFade { 0% { opacity: 0; } 100% { opacity: 1; } }
 
         #st-wk-overlay, #st-wk-overlay *, #st-wk-toast {
             box-sizing: border-box !important; box-shadow: none !important; text-shadow: none !important;
@@ -331,181 +123,116 @@
             position: fixed !important; left: 0 !important; right: 0 !important; top: max(22px, env(safe-area-inset-top, 22px)) !important;
             margin: 0 auto !important; z-index: 2147483647 !important;
             width: min(90vw, 360px) !important; background: #191F28 !important; color: #FFFFFF !important;
-            border: 2px solid #FFFFFF !important; border-radius: 999px !important; padding: 9px 18px !important;
+            border-radius: 999px !important; padding: 9px 18px !important;
             display: none; align-items: center !important; justify-content: center !important;
             font-size: 12px !important; font-weight: 800 !important; text-align: center !important;
         }
-        #st-wk-toast.show { display: flex !important; }
+        #st-wk-toast.show { display: flex !important; animation: bdFade 0.16s ease forwards !important; }
 
         #st-wk-overlay {
-            position: fixed !important; inset: 0 !important; z-index: 2147483646 !important;
-            width: 100vw !important; height: 100dvh !important;
-            background: var(--wk-bg, #F2F4F7) !important; color: var(--wk-border, #191F28) !important;
-            display: none; flex-direction: column !important; justify-content: space-between !important; overflow: hidden !important;
+            position: fixed !important; left: 0 !important; top: 0 !important; z-index: 2147483646 !important;
+            background: #F2F4F7 !important; color: #191F28 !important;
+            display: none; overflow: hidden !important;
         }
-        #st-wk-overlay.open { display: flex !important; }
+        #st-wk-overlay.open { display: block !important; }
 
-        /* 1. 顶部安全区导航栏 */
-        #st-wk-overlay .wk-header {
-            flex: 0 0 auto !important; background: var(--wk-cabinet, #FFFFFF) !important;
-            border-bottom: 2px solid var(--wk-border, #191F28) !important;
-            padding: max(36px, env(safe-area-inset-top, 36px)) 14px 10px 14px !important;
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
+        #st-wk-overlay canvas#bd-cvs {
+            position: absolute !important; inset: 0 !important;
+            width: 100% !important; height: 100% !important; display: block !important;
+            touch-action: none !important; z-index: 1 !important;
         }
-        #st-wk-overlay .wk-pill {
-            height: 32px !important; padding: 0 11px !important; border-radius: 999px !important;
-            background: var(--wk-tile-bg, #F8F9FB) !important;
-            border: 2px solid var(--wk-border, #191F28) !important; color: var(--wk-border, #191F28) !important;
+
+        /* 顶部安全区悬浮栏 */
+        #st-wk-overlay .bd-top-hud {
+            position: absolute !important; left: 16px !important; right: 16px !important;
+            top: max(36px, env(safe-area-inset-top, 36px)) !important;
+            z-index: 20 !important; display: flex !important; align-items: center !important; justify-content: space-between !important;
+            pointer-events: none !important;
+        }
+        #st-wk-overlay.is-land .bd-top-hud { top: 12px !important; left: 20px !important; right: 20px !important; }
+        #st-wk-overlay .bd-top-hud > * { pointer-events: auto !important; }
+
+        #st-wk-overlay .bd-pill {
+            height: 32px !important; padding: 0 12px !important; border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.94) !important; backdrop-filter: blur(8px) !important;
+            border: 1.5px solid #191F28 !important; color: #191F28 !important;
             font-size: 11.5px !important; font-weight: 800 !important;
-            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
             cursor: pointer !important; white-space: nowrap !important;
         }
-        #st-wk-overlay .wk-pill.dark {
-            background: var(--wk-border, #191F28) !important; color: #FFFFFF !important;
+        #st-wk-overlay .bd-pill.dark {
+            background: #191F28 !important; color: #FFFFFF !important;
         }
-        #st-wk-overlay .wk-pill:active { transform: scale(0.95) !important; }
+        #st-wk-overlay .bd-pill:active { transform: scale(0.95) !important; }
 
-        /* 2. 中间街机主体舞台 */
-        #st-wk-overlay .wk-body {
-            flex: 1 1 0% !important; min-height: 0 !important; width: 100% !important; max-width: 460px !important;
-            margin: 0 auto !important; padding: 10px 14px !important;
-            display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 10px !important;
-        }
-
-        /* 顶部街机仪表盘卡片 */
-        #st-wk-overlay .wk-dashboard {
-            background: var(--wk-cabinet, #FFFFFF) !important;
-            border: 2.5px solid var(--wk-border, #191F28) !important; border-radius: 22px !important;
-            padding: 10px 14px !important; display: flex !important; flex-direction: column !important; gap: 7px !important;
-        }
-        #st-wk-overlay .wk-bar-track {
-            width: 100% !important; height: 12px !important; background: var(--wk-tile-bg, #F2F4F7) !important;
-            border-radius: 999px !important; overflow: hidden !important;
-            border: 2px solid var(--wk-border, #191F28) !important;
-        }
-        #st-wk-overlay .wk-bar-fill {
-            height: 100% !important; background: var(--wk-accent, #191F28) !important;
-            border-radius: 999px !important; transition: width 0.16s ease !important;
-        }
-
-        /* 🕳️ 3×3 立体街机地洞矩阵 */
-        #st-wk-overlay .wk-grid {
-            flex: 1 1 0% !important; min-height: 0 !important;
-            background: var(--wk-cabinet, #FFFFFF) !important;
-            border: 2.5px solid var(--wk-border, #191F28) !important; border-radius: 26px !important;
-            padding: 12px !important;
-            display: grid !important; grid-template-columns: repeat(3, 1fr) !important; grid-template-rows: repeat(3, 1fr) !important;
-            gap: 10px !important;
-        }
-
-        /* 单个立体曲奇洞穴地块（带底部立体厚度边框！） */
-        #st-wk-overlay .wk-hole-cell {
-            position: relative !important;
-            background: var(--wk-tile-bg, #F8F9FB) !important;
-            border: 2.2px solid var(--wk-border, #191F28) !important;
-            border-bottom-width: 5px !important;
-            border-radius: 22px !important;
-            display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important;
-            padding-bottom: 8px !important; overflow: hidden !important; cursor: pointer !important;
-        }
-        #st-wk-overlay .wk-hole-cell:active {
-            transform: translateY(2px) !important;
-            border-bottom-width: 3px !important;
-        }
-        #st-wk-overlay .wk-hole-cell.shake-hit {
-            animation: wkCellShake 0.26s ease !important;
-        }
-
-        /* 洞口后方阴影与前方遮罩：让仓鼠看起来是真正从洞穴里往上钻出来的！ */
-        #st-wk-overlay .wk-burrow-stage {
-            position: relative !important;
-            width: 86% !important; height: 88% !important;
-            display: flex !important; align-items: flex-end !important; justify-content: center !important;
-        }
-        /* 深色椭圆地洞内壁 */
-        #st-wk-overlay .wk-pit-back {
-            position: absolute !important; bottom: 2px !important;
-            width: 88% !important; height: 26px !important; border-radius: 50% !important;
-            background: var(--wk-hole-back, #191F28) !important;
-            border: 2.5px solid var(--wk-border, #191F28) !important;
-            z-index: 1 !important;
-        }
-        /* 洞口外圈立体泥土/奶油环 */
-        #st-wk-overlay .wk-pit-rim {
-            position: absolute !important; bottom: 0px !important;
-            width: 96% !important; height: 15px !important;
-            border-radius: 0 0 20px 20px !important;
-            background: var(--wk-hole-rim, #E5E8EB) !important;
-            border: 2.2px solid var(--wk-border, #191F28) !important;
-            border-top: none !important;
-            z-index: 4 !important; pointer-events: none !important;
-        }
-
-        /* 钻出来的奶fufu小仓鼠精灵 */
-        #st-wk-overlay .wk-mole-sprite {
-            position: absolute !important; bottom: 6px !important;
-            width: 78px !important; height: 75px !important;
-            z-index: 3 !important; pointer-events: none !important;
-            transform-origin: bottom center !important;
-            animation: wkMoleSpringUp 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
-        }
-
-        /* 软萌猫爪充气大锤敲击特效 */
-        #st-wk-overlay .wk-hammer-fx {
-            position: absolute !important; inset: 0 !important;
-            margin: auto !important; width: 78px !important; height: 78px !important;
-            z-index: 6 !important; pointer-events: none !important;
-            animation: wkHammerBonk 0.34s ease-out forwards !important;
-        }
-
-        /* 3. 底部心机技能栏 */
-        #st-wk-overlay .wk-footer {
-            flex: 0 0 auto !important; background: var(--wk-cabinet, #FFFFFF) !important;
-            border-top: 2px solid var(--wk-border, #191F28) !important;
-            padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 6px)) 14px !important;
-            display: flex !important; flex-direction: column !important; gap: 8px !important;
-        }
-        #st-wk-overlay .wk-skill-row {
-            display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
-        }
-        #st-wk-overlay .wk-skill-btn {
-            flex: 1 !important; height: 42px !important; border-radius: 14px !important;
-            background: var(--wk-tile-bg, #F2F4F7) !important;
-            border: 2px solid var(--wk-border, #191F28) !important;
-            border-bottom-width: 4px !important;
-            color: var(--wk-border, #191F28) !important;
-            font-size: 11.5px !important; font-weight: 800 !important;
-            display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
-            cursor: pointer !important;
-        }
-        #st-wk-overlay .wk-skill-btn.on {
-            background: var(--wk-border, #191F28) !important; color: #FFFFFF !important;
-        }
-
-        /* 右下角真实自由打字聊天悬浮窗 */
-        #st-wk-overlay .wk-chat-hud {
+        /* 右下角真实打字聊天窗（默认收起为小胶囊，0 遮挡画面！） */
+        #st-wk-overlay .bd-chat-hud {
             position: absolute !important; right: 16px !important;
-            bottom: calc(74px + env(safe-area-inset-bottom, 6px)) !important;
-            z-index: 40 !important; width: min(64vw, 248px) !important;
-            background: rgba(255, 255, 255, 0.97) !important;
-            border: 2.2px solid var(--wk-border, #191F28) !important; border-radius: 16px !important;
+            bottom: calc(70px + env(safe-area-inset-bottom, 6px)) !important;
+            z-index: 30 !important; width: min(62vw, 246px) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            border: 2px solid #191F28 !important; border-radius: 16px !important;
             padding: 8px 10px !important; display: flex !important; flex-direction: column !important; gap: 6px !important;
         }
-        #st-wk-overlay .wk-chat-hud.collapsed {
+        #st-wk-overlay.is-land .bd-chat-hud { bottom: 66px !important; right: 20px !important; width: 250px !important; }
+        #st-wk-overlay .bd-chat-hud.collapsed {
             width: auto !important; height: 30px !important; padding: 0 12px !important;
-            border-radius: 999px !important; background: var(--wk-border, #191F28) !important; justify-content: center !important;
+            border-radius: 999px !important; background: #191F28 !important; justify-content: center !important;
         }
-        #st-wk-overlay .wk-chat-hud.collapsed .wk-chat-body { display: none !important; }
-        #st-wk-overlay .wk-chat-hud.collapsed #wk-toggle-chat span { color: #FFFFFF !important; font-size: 10.5px !important; }
-        #st-wk-overlay .wk-chat-list {
-            max-height: 68px !important; overflow-y: auto !important;
+        #st-wk-overlay .bd-chat-hud.collapsed .bd-chat-body { display: none !important; }
+        #st-wk-overlay .bd-chat-hud.collapsed #bd-toggle-chat span { color: #FFFFFF !important; font-size: 10.5px !important; }
+        #st-wk-overlay .bd-chat-list {
+            max-height: 60px !important; overflow-y: auto !important;
             display: flex !important; flex-direction: column !important; gap: 3px !important; font-size: 10.5px !important;
         }
-        #st-wk-overlay .wk-chat-inp {
+        #st-wk-overlay .bd-chat-inp {
             flex: 1 !important; min-width: 0 !important; height: 28px !important;
-            background: #F2F4F7 !important; border: 1.5px solid var(--wk-border, #191F28) !important; border-radius: 8px !important;
+            background: #F2F4F7 !important; border: 1.5px solid #191F28 !important; border-radius: 8px !important;
             padding: 0 8px !important; font-size: 11.5px !important; font-weight: 700 !important; color: #191F28 !important; outline: none !important;
             user-select: text !important; -webkit-user-select: text !important;
+        }
+
+        /* 底部操控手柄 */
+        #st-wk-overlay .bd-bottom-hud {
+            position: absolute !important; left: 16px !important; right: 16px !important;
+            bottom: max(14px, env(safe-area-inset-bottom, 10px)) !important;
+            z-index: 20 !important; display: flex !important; align-items: flex-end !important; justify-content: space-between !important;
+            pointer-events: none !important;
+        }
+        #st-wk-overlay.is-land .bd-bottom-hud { bottom: 12px !important; left: 20px !important; right: 20px !important; }
+        #st-wk-overlay .bd-bottom-hud > * { pointer-events: auto !important; }
+
+        #st-wk-overlay .bd-pad-group { display: flex !important; align-items: center !important; gap: 10px !important; }
+        #st-wk-overlay .bd-key {
+            width: 58px !important; height: 52px !important; border-radius: 16px !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            border: 2px solid #191F28 !important; color: #191F28 !important;
+            display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+            gap: 2px !important; cursor: pointer !important; touch-action: none !important;
+        }
+        #st-wk-overlay .bd-key:active, #st-wk-overlay .bd-key.held {
+            background: #191F28 !important; color: #FFFFFF !important; transform: scale(0.94) !important;
+        }
+        #st-wk-overlay .bd-key.skill {
+            background: #191F28 !important; color: #FFFFFF !important;
+        }
+
+        /* 居中安全区菜单弹窗 */
+        #st-wk-overlay .bd-modal-backdrop {
+            position: absolute !important; inset: 0 !important; z-index: 60 !important;
+            background: rgba(25, 31, 40, 0.42) !important; backdrop-filter: blur(4px) !important;
+            padding: max(56px, env(safe-area-inset-top, 56px)) 16px max(24px, env(safe-area-inset-bottom, 24px)) 16px !important;
+            display: none; align-items: center !important; justify-content: center !important;
+        }
+        #st-wk-overlay.is-land .bd-modal-backdrop { padding: 16px 28px !important; }
+        #st-wk-overlay .bd-modal-backdrop.open { display: flex !important; }
+
+        #st-wk-overlay .bd-modal-sheet {
+            width: min(100%, 480px) !important; max-height: 100% !important;
+            background: #FFFFFF !important; border: 2px solid #191F28 !important;
+            border-radius: 22px !important; padding: 18px 20px !important;
+            display: flex !important; flex-direction: column !important; gap: 12px !important;
+            overflow-y: auto !important;
         }
     `;
     doc.head.appendChild(st);
@@ -527,54 +254,238 @@
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // ⚙️ 核心4：双人联机打地鼠状态机与高智商 AI 陪练
+    // 🏃‍♂️ 核心3：丝滑骨骼动画火柴人 (Stickman) 绘制引擎！
+    // P1 为纯黑实心头火柴人，P2 为纯白空心头火柴人，带四肢跑步摆动、跳跃姿势、冲刺残影与被砸扁动画！
     // ══════════════════════════════════════════════════════════════════════════
-    let mqttClient = null, currentTopic = "", friendOnline = false;
+    function drawDynamicStickman(ctx, act, isP1, hatId, isMine) {
+        const now = Date.now();
+        const cx = act.x + act.w / 2;
+        const botY = act.y + act.h;
+        const isSquashed = now < act.squashedUntil;
+        const isMoving = Math.abs(act.vx) > 0.3;
+        const runPhase = isMoving ? Math.sin(now / 45) : 0;
+        const dir = act.faceDir || 1;
 
-    let gameState = {
-        running: true,
-        timeLeft: 45,
-        moleHp: 3,
-        cheesePct: 0,
-        activeHole: 4,         // 开局默认在正中间 5 号洞探头，一眼就能看到超萌小仓鼠！
-        bombHole: -1,
-        moleShieldUntil: 0,
-        moleDizzyUntil: 0,
-        hammerStunUntil: 0,
-        placingBombMode: false,
-        lastHitHole: -1,
-        lastHitTime: 0,
-        lastBubble: "",
-        lastBubbleUntil: 0
-    };
+        ctx.save();
 
-    function applyThemeVariables() {
-        const s = loadSave();
-        const th = ARCADE_THEMES[s.themeIdx % ARCADE_THEMES.length] || ARCADE_THEMES[0];
-        overlay.style.setProperty("--wk-bg", th.bg);
-        overlay.style.setProperty("--wk-cabinet", th.cabinet);
-        overlay.style.setProperty("--wk-border", th.border);
-        overlay.style.setProperty("--wk-tile-bg", th.tileBg);
-        overlay.style.setProperty("--wk-tile-border", th.tileBorder);
-        overlay.style.setProperty("--wk-hole-back", th.holeBack);
-        overlay.style.setProperty("--wk-hole-rim", th.holeRim);
-        overlay.style.setProperty("--wk-accent", th.accent);
+        // 0. 脚下椭圆影
+        ctx.fillStyle = "rgba(25, 31, 40, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(cx, botY, isSquashed ? 18 : 11, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 如果刚被俄罗斯方块砸中，绘制「被压成纸片饼」的爆笑扁平火柴人！
+        if (isSquashed) {
+            ctx.translate(cx, botY - 4);
+            ctx.scale(1.5, 0.28);
+        } else {
+            ctx.translate(cx, botY);
+        }
+
+        // 冲刺残影特效
+        if (now < act.dashUntil) {
+            ctx.globalAlpha = 0.25;
+            ctx.strokeStyle = "#191F28";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(-dir * 14, -30, 7, 0, Math.PI * 2);
+            ctx.moveTo(-dir * 14, -23); ctx.lineTo(-dir * 14, -10);
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+        }
+
+        ctx.strokeStyle = "#191F28";
+        ctx.lineWidth = 3.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // 1. 双腿骨骼动画（跑步时前后大步交替迈腿，跳跃时屈膝腾空）
+        const hipY = -14;
+        if (!act.grounded) {
+            // 空中跳跃姿势
+            ctx.beginPath();
+            ctx.moveTo(0, hipY); ctx.lineTo(-7, -7); ctx.lineTo(-4, -1);
+            ctx.moveTo(0, hipY); ctx.lineTo(7, -8); ctx.lineTo(10, -2);
+            ctx.stroke();
+        } else if (isMoving) {
+            // 奔跑摆腿姿势
+            const legSwing = runPhase * 9;
+            ctx.beginPath();
+            ctx.moveTo(0, hipY); ctx.lineTo(legSwing, -6); ctx.lineTo(legSwing * 1.1, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(-legSwing, -6); ctx.lineTo(-legSwing * 1.1, 0);
+            ctx.stroke();
+        } else {
+            // 站立姿势
+            ctx.beginPath();
+            ctx.moveTo(0, hipY); ctx.lineTo(-5, 0);
+            ctx.moveTo(0, hipY); ctx.lineTo(5, 0);
+            ctx.stroke();
+        }
+
+        // 2. 躯干脊柱线 (身体微向奔跑方向前倾)
+        const leanX = isMoving ? dir * 2.5 : 0;
+        const neckY = -27;
+        ctx.beginPath();
+        ctx.moveTo(0, hipY);
+        ctx.lineTo(leanX, neckY);
+        ctx.stroke();
+
+        // 3. 双臂骨骼动画
+        const armSwing = isMoving ? -runPhase * 9 : 0;
+        ctx.beginPath();
+        if (!act.grounded) {
+            // 跳跃时双手高举欢呼/惊呼
+            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX - 10, neckY - 6);
+            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX + 10, neckY - 6);
+        } else {
+            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX + armSwing - 5, -16);
+            ctx.moveTo(leanX, neckY + 2); ctx.lineTo(leanX - armSwing + 5, -16);
+        }
+        ctx.stroke();
+
+        // 4. 火柴人圆头（P1 为纯黑实心圆头配白眼神，P2 为纯白圆头配黑描边与黑眼神，一眼分清！）
+        const headX = leanX;
+        const headY = -35;
+        const headR = 7.8;
+
+        ctx.fillStyle = isP1 ? "#191F28" : "#FFFFFF";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 灵动小眼睛（朝向移动方向）
+        ctx.fillStyle = isP1 ? "#FFFFFF" : "#191F28";
+        ctx.beginPath();
+        ctx.arc(headX + dir * 2.2 - 1.8, headY - 0.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(headX + dir * 2.2 + 2.2, headY - 0.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5. 头顶极简配饰（光环 / 王冠 / 耳机 / 忍者飘带 / 呆毛）
+        if (hatId === "halo") {
+            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(headX, headY - 11, 7, 2, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (hatId === "crown") {
+            ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(headX - 5, headY - 7); ctx.lineTo(headX - 4, headY - 13);
+            ctx.lineTo(headX, headY - 10); ctx.lineTo(headX + 4, headY - 13); ctx.lineTo(headX + 5, headY - 7);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (hatId === "band") {
+            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(headX - dir * 7, headY - 2);
+            ctx.quadraticCurveTo(headX - dir * 15, headY - 5 + runPhase * 3, headX - dir * 19, headY + 1);
+            ctx.stroke();
+        } else if (hatId === "sprout") {
+            ctx.strokeStyle = "#191F28"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(headX, headY - 8); ctx.quadraticCurveTo(headX + 3, headY - 14, headX + 1, headY - 15); ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // 6. 头顶超清名字牌 & 实时打字对话气泡
+        ctx.save();
+        ctx.font = "800 11px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = isMine ? "#191F28" : "#6E7785";
+        const labelY = botY - 50;
+        ctx.fillText(isMine ? `▼ ${act.name}` : act.name, cx, labelY);
+
+        if (act.bubbleText && now < act.bubbleUntil) {
+            ctx.font = "800 12px -apple-system, sans-serif";
+            const tw = Math.min(240, Math.max(52, ctx.measureText(act.bubbleText).width + 22));
+            const bx = Math.max(8, Math.min(640 - tw - 8, cx - tw / 2));
+            const by = labelY - 30;
+
+            ctx.fillStyle = isP1 ? "#191F28" : "#FFFFFF";
+            ctx.strokeStyle = "#191F28";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, 24, 12);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = isP1 ? "#FFFFFF" : "#191F28";
+            ctx.fillText(act.bubbleText.slice(0, 22), bx + tw / 2, by + 16);
+        }
+        ctx.restore();
     }
 
-    function resetRound(broadcast = false) {
-        gameState.running = true;
-        gameState.timeLeft = 45;
-        gameState.moleHp = 3;
-        gameState.cheesePct = 0;
-        gameState.activeHole = 4;
-        gameState.bombHole = -1;
-        gameState.moleShieldUntil = 0;
-        gameState.moleDizzyUntil = 0;
-        gameState.hammerStunUntil = 0;
-        gameState.placingBombMode = false;
-        refreshBoardDOM();
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🧱 核心4：俄罗斯方块随机坠落、预警光柱、砸扁判定、踩方块攀爬与满行消除引擎！
+    // 舞台固定为 16 列 × 13 行 (每格 40×40px，总画布 640 × 520)
+    // ══════════════════════════════════════════════════════════════════════════
+    const COLS = 16, ROWS = 13, CELL = 40;
+    const WORLD_W = COLS * CELL; // 640
+    const WORLD_H = ROWS * CELL; // 520
 
-        if (broadcast) publish({ type: "NEW_ROUND" });
+    // 7 种经典俄罗斯方块形状定义 (黑白灰不同质感填充色)
+    const TETROMINO_SHAPES = [
+        { name: "I", cells: [[0, 0], [1, 0], [2, 0], [3, 0]], color: "#191F28", inner: "#333D4B" },
+        { name: "O", cells: [[0, 0], [1, 0], [0, 1], [1, 1]], color: "#333D4B", inner: "#4E5968" },
+        { name: "T", cells: [[0, 0], [1, 0], [2, 0], [1, 1]], color: "#4E5968", inner: "#6E7785" },
+        { name: "L", cells: [[0, 0], [0, 1], [1, 1], [2, 1]], color: "#191F28", inner: "#4E5968" },
+        { name: "Z", cells: [[0, 0], [1, 0], [1, 1], [2, 1]], color: "#333D4B", inner: "#6E7785" },
+        { name: "V", cells: [[0, 0], [0, 1], [0, 2]],          color: "#191F28", inner: "#333D4B" }
+    ];
+
+    let mqttClient = null, currentTopic = "", friendOnline = false;
+    let grid = []; // ROWS × COLS 已落地的静态积木矩阵 (null 或 color)
+    let fallingPieces = []; // 当前正在空中下落的俄罗斯方块数组
+    let score = 0;
+    let gameOver = false;
+    let spawnCooldown = 0;
+    let lastNetSync = 0;
+    let moveInput = { left: false, right: false };
+
+    let p1 = { x: 180, y: 440, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, name: "P1", bubbleText: "", bubbleUntil: 0 };
+    let p2 = { x: 420, y: 440, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, name: "P2", bubbleText: "", bubbleUntil: 0 };
+
+    function initGame(broadcast = false) {
+        const s = loadSave();
+        // 最底下一行 (第 12 行) 是坚固基岩地面，0~11 行是天空区域
+        grid = Array.from({ length: ROWS }, (_, r) =>
+            Array.from({ length: COLS }, () => (r === ROWS - 1 ? "#191F28" : null))
+        );
+        fallingPieces = [];
+        score = 0;
+        gameOver = false;
+        spawnCooldown = 30;
+
+        p1 = { x: 200, y: (ROWS - 2) * CELL, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: 1, dashUntil: 0, squashedUntil: 0, name: s.p1Name || "P1", bubbleText: p1.bubbleText, bubbleUntil: p1.bubbleUntil };
+        p2 = { x: 400, y: (ROWS - 2) * CELL, vx: 0, vy: 0, w: 22, h: 42, hp: 3, grounded: false, jumps: 0, faceDir: -1, dashUntil: 0, squashedUntil: 0, name: s.p2Name || "P2", bubbleText: p2.bubbleText, bubbleUntil: p2.bubbleUntil };
+
+        refreshTopHudDOM();
+        if (broadcast) publish({ type: "RESTART" });
+    }
+
+    // 生成一个新的下落俄罗斯方块（主机生成并同步给队友，确保双端方块 100% 一模一样！）
+    function spawnFallingTetromino(forcedPiece = null) {
+        let piece;
+        if (forcedPiece) {
+            piece = forcedPiece;
+        } else {
+            const tpl = TETROMINO_SHAPES[Math.floor(Math.random() * TETROMINO_SHAPES.length)];
+            const maxColOffset = COLS - Math.max(...tpl.cells.map((c) => c[0])) - 1;
+            const startCol = Math.floor(Math.random() * (maxColOffset + 1));
+            // 随分数提升下落速度，刺激感拉满！
+            const fallSpeed = Math.min(5.2, 2.2 + Math.floor(score / 150) * 0.35);
+            piece = {
+                id: Math.random().toString(36).slice(2, 7),
+                col: startCol,
+                y: -CELL * 2,
+                vy: fallSpeed,
+                cells: tpl.cells,
+                color: tpl.color,
+                inner: tpl.inner,
+                warnTimer: 28 // 先在顶部闪烁预警柱 0.45 秒再加速砸下！
+            };
+            if (friendOnline) {
+                publish({ type: "SPAWN_PIECE", piece });
+            }
+        }
+        fallingPieces.push(piece);
     }
 
     function publish(payload) {
@@ -593,7 +504,7 @@
 
             currentTopic = TOPIC_PREFIX + clean;
             mqttClient = mqttLib.connect("wss://broker.emqx.io:8084/mqtt", {
-                clientId: "sumoul_wk2_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
+                clientId: "sumoul_bd_" + MY_CLIENT_ID + "_" + Math.floor(Math.random() * 999),
                 clean: true, connectTimeout: 5000, reconnectPeriod: 2000
             });
             win.__smtWhackMqtt = mqttClient;
@@ -602,8 +513,8 @@
                 mqttClient.subscribe(currentTopic, { qos: 0 }, (err) => {
                     if (!err) {
                         const cur = loadSave();
-                        publish({ type: "JOIN", name: cur.myName, role: cur.myRole, hatIdx: cur.hatIdx });
-                        refreshBoardDOM();
+                        publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
+                        refreshTopHudDOM();
                     }
                 });
             });
@@ -616,317 +527,467 @@
                     friendOnline = true;
 
                     const cur = loadSave();
-                    if (data.name) { cur.friendName = data.name; saveGame(cur); }
-                    if (Number.isFinite(data.hatIdx)) { cur.hatIdx = data.hatIdx; saveGame(cur); }
+                    if (data.p1Name) { cur.p1Name = data.p1Name; p1.name = data.p1Name; }
+                    if (data.p2Name) { cur.p2Name = data.p2Name; p2.name = data.p2Name; }
+                    if (Number.isFinite(data.hatIdx)) cur.hatIdx = data.hatIdx;
+                    saveGame(cur);
 
                     if (data.type === "JOIN") {
                         if (data.role === cur.myRole) {
-                            cur.myRole = data.role === "MOLE" ? "HAMMER" : "MOLE";
+                            cur.myRole = data.role === "P1" ? "P2" : "P1";
                             saveGame(cur);
                         }
-                        publish({ type: "ACK", name: cur.myName, role: cur.myRole, hatIdx: cur.hatIdx });
-                        showToast(`好友「${cur.friendName}」已连线！${cur.myRole === "MOLE" ? "你当小仓鼠钻洞，小心TA的锤子！" : "TA当小仓鼠，快拿猫爪锤敲TA！"}`);
-                        resetRound(false);
-                    } else if (data.type === "ACK") {
-                        refreshBoardDOM();
-                    } else if (data.type === "SWAP_ROLE") {
-                        cur.myRole = data.theirNewRole === "MOLE" ? "HAMMER" : "MOLE";
-                        saveGame(cur);
-                        showToast(`双方已互换身份！现在由你扮演：${cur.myRole === "MOLE" ? "小仓鼠地鼠" : "持锤猎人"}`);
-                        resetRound(false);
-                    } else if (data.type === "MOLE_MOVE") {
-                        gameState.activeHole = data.activeHole;
-                        gameState.bombHole = data.bombHole;
-                        gameState.moleShieldUntil = data.shieldUntil || 0;
-                        gameState.cheesePct = data.cheesePct || gameState.cheesePct;
-                        refreshBoardDOM();
-                    } else if (data.type === "HAMMER_STRIKE") {
-                        handleHammerStrikeOnHole(data.holeIdx, false);
-                    } else if (data.type === "NEW_ROUND") {
-                        resetRound(false);
-                        showToast("新一局开始！");
+                        publish({ type: "ACK", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
+                        showToast("已与好友同屏连线！快躲开天上砸下来的俄罗斯方块！");
+                        initGame(false);
+                    } else if (data.type === "ACK" || data.type === "RENAME") {
+                        refreshTopHudDOM();
+                    } else if (data.type === "STATE") {
+                        if (cur.myRole === "P1" && data.p2) {
+                            Object.assign(p2, data.p2);
+                        } else if (cur.myRole === "P2" && data.p1) {
+                            Object.assign(p1, data.p1);
+                        }
+                    } else if (data.type === "SPAWN_PIECE" && data.piece) {
+                        spawnFallingTetromino(data.piece);
+                    } else if (data.type === "PUSH_PARTNER") {
+                        const me = cur.myRole === "P1" ? p1 : p2;
+                        me.vx = data.pushVx;
+                        me.vy = -5.5;
+                        showToast("被搭档推了一把！");
+                    } else if (data.type === "RESTART") {
+                        initGame(false);
+                        showToast("新一局躲积木开始！");
                     } else if (data.type === "CHAT" && data.text) {
-                        gameState.lastBubble = `${data.name || cur.friendName}: ${data.text}`;
-                        gameState.lastBubbleUntil = Date.now() + 4500;
+                        const target = data.role === "P1" ? p1 : p2;
+                        target.bubbleText = data.text;
+                        target.bubbleUntil = Date.now() + 5000;
                         cur.chatMsgs = cur.chatMsgs || [];
-                        cur.chatMsgs.push({ sender: "FRIEND", name: data.name || cur.friendName, text: data.text });
+                        cur.chatMsgs.push({ sender: "FRIEND", name: data.name || target.name, text: data.text });
                         saveGame(cur);
                         refreshChatListDOM();
-                        refreshBoardDOM();
                     }
                 } catch (e) {}
             });
 
             win.__smtWhackHbTimer = setInterval(() => {
-                if (mqttClient && mqttClient.connected && currentTopic) publish({ type: "HB", name: loadSave().myName });
+                if (mqttClient && mqttClient.connected && currentTopic) publish({ type: "HB" });
             }, 3500);
         } catch (e) {}
     }
 
-    function handleHammerStrikeOnHole(holeIdx, isLocalClick) {
-        if (!gameState.running) return;
+    function doJump() {
+        if (gameOver) { initGame(true); return; }
+        const me = loadSave().myRole === "P1" ? p1 : p2;
+        if (me.grounded || me.jumps < 2) {
+            me.vy = -10.5;
+            me.grounded = false;
+            me.jumps++;
+        }
+    }
+
+    // ⚡ 飞扑冲刺 / 贴身推队友技能
+    function doDashOrPush() {
+        if (gameOver) { initGame(true); return; }
+        const s = loadSave();
+        const me = s.myRole === "P1" ? p1 : p2;
+        const other = s.myRole === "P1" ? p2 : p1;
         const now = Date.now();
-        if (now < gameState.hammerStunUntil) {
-            if (isLocalClick) showToast("猫爪锤被炸弹震麻中，请稍候！");
+
+        // 向前方瞬间飞扑闪现避开坠落方块
+        me.vx = (me.faceDir || 1) * 11.5;
+        me.dashUntil = now + 260;
+
+        // 如果距离队友很近，顺便把队友推飞出去（既能救队友躲方块，也能互坑！）
+        if (Math.hypot(me.x - other.x, me.y - other.y) < 48) {
+            const pushVx = (me.x <= other.x ? 1 : -1) * 10;
+            other.vx = pushVx;
+            other.vy = -5.5;
+            publish({ type: "PUSH_PARTNER", pushVx });
+            showToast("发动飞扑推人！");
+        }
+    }
+
+    function syncFullscreenViewport() {
+        if (!overlay.classList.contains("open")) return;
+        const s = loadSave();
+        const vw = win.innerWidth || doc.documentElement.clientWidth;
+        const vh = win.innerHeight || doc.documentElement.clientHeight;
+        overlay.classList.toggle("is-land", Boolean(s.isLandscape));
+
+        if (s.isLandscape && vw < vh) {
+            overlay.style.cssText = `position:fixed!important;left:0!important;top:0!important;width:${vh}px!important;height:${vw}px!important;transform-origin:top left!important;transform:rotate(90deg) translateY(-${vw}px)!important;z-index:2147483646!important;display:block!important;`;
+        } else {
+            overlay.style.cssText = `position:fixed!important;left:0!important;top:0!important;width:${vw}px!important;height:${vh}px!important;transform:none!important;z-index:2147483646!important;display:block!important;`;
+        }
+    }
+    win.addEventListener("resize", syncFullscreenViewport);
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 🎬 核心5：60FPS 物理步进与渲染主循环
+    // ══════════════════════════════════════════════════════════════════════════
+    function gameLoop() {
+        if (!overlay.classList.contains("open")) {
+            win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
+            return;
+        }
+        const cvs = doc.getElementById("bd-cvs");
+        if (!cvs) {
+            win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
             return;
         }
 
-        gameState.lastHitHole = holeIdx;
-        gameState.lastHitTime = now;
-
-        if (isLocalClick) {
-            publish({ type: "HAMMER_STRIKE", holeIdx });
-        }
-
-        if (holeIdx === gameState.bombHole) {
-            gameState.bombHole = -1;
-            gameState.hammerStunUntil = now + 2400;
-            showToast("BOOM！砸中了伪装炸弹，锤子麻痹 2.4 秒！");
-            refreshBoardDOM();
-            return;
-        }
-
-        if (holeIdx === gameState.activeHole) {
-            if (now < gameState.moleShieldUntil) {
-                gameState.moleShieldUntil = 0;
-                showToast("铛！！小仓鼠戴着【防弹铁锅盔】挡住了这一锤！");
-            } else {
-                gameState.moleHp = Math.max(0, gameState.moleHp - 1);
-                gameState.moleDizzyUntil = now + 950;
-                showToast(`暴击敲中！！小仓鼠眼冒金星，剩余生命 ${gameState.moleHp}/3`);
-
-                if (gameState.moleHp <= 0) {
-                    finishRound("HAMMER", "小仓鼠被敲晕3次打倒啦！持锤猎人获胜！");
-                    return;
-                }
-            }
-        }
-        refreshBoardDOM();
-    }
-
-    function finishRound(winnerRole, reasonMsg) {
-        if (!gameState.running) return;
-        gameState.running = false;
-        const s = loadSave();
-        if (s.myRole === winnerRole) s.myWins = (s.myWins || 0) + 1;
-        else s.friendWins = (s.friendWins || 0) + 1;
-        saveGame(s);
-        showToast(reasonMsg);
-        refreshBoardDOM();
-    }
-
-    function stepGameTick() {
-        if (!overlay.classList.contains("open") || !gameState.running) return;
+        const save = loadSave();
+        const role = save.myRole;
+        const me = role === "P1" ? p1 : p2;
         const now = Date.now();
-        const s = loadSave();
 
-        if (gameState.activeHole !== -1 && now >= gameState.moleDizzyUntil) {
-            gameState.cheesePct = Math.min(100, +(gameState.cheesePct + 2.6).toFixed(1));
-            if (gameState.cheesePct >= 100) {
-                finishRound("MOLE", "小仓鼠偷吃光了 100% 芝士！地鼠大获全胜！");
-                return;
+        if (!gameOver) {
+            // 1. 玩家左右操控
+            if (now >= me.dashUntil) {
+                if (moveInput.left) { me.vx = -4.8; me.faceDir = -1; }
+                else if (moveInput.right) { me.vx = 4.8; me.faceDir = 1; }
+                else me.vx *= 0.72;
             }
-        }
 
-        if (gameState.moleDizzyUntil > 0 && now >= gameState.moleDizzyUntil) {
-            gameState.moleDizzyUntil = 0;
-            gameState.activeHole = -1;
-        }
-
-        if (!friendOnline) {
-            if (s.myRole === "HAMMER") {
-                if (Math.random() < 0.28 && now >= gameState.moleDizzyUntil) {
-                    if (gameState.activeHole === -1 || Math.random() < 0.48) {
-                        gameState.activeHole = Math.floor(Math.random() * 9);
-                        if (Math.random() < 0.25 && gameState.bombHole === -1) {
-                            const bh = Math.floor(Math.random() * 9);
-                            if (bh !== gameState.activeHole) gameState.bombHole = bh;
-                        }
-                    } else {
-                        gameState.activeHole = -1;
+            // 单人未连线时，由敏捷 AI 自动操控另一名火柴人走位躲避头顶方块！
+            if (!friendOnline) {
+                const ai = role === "P1" ? p2 : p1;
+                let dangerAbove = false;
+                for (const fp of fallingPieces) {
+                    const minX = fp.col * CELL - 12;
+                    const maxX = (fp.col + 4) * CELL + 12;
+                    if (ai.x + ai.w > minX && ai.x < maxX) {
+                        dangerAbove = true;
+                        ai.vx = (ai.x > WORLD_W / 2) ? -4.4 : 4.4;
+                        ai.faceDir = ai.vx > 0 ? 1 : -1;
+                        break;
                     }
                 }
-            } else {
-                if (gameState.activeHole !== -1 && now >= gameState.hammerStunUntil && Math.random() < 0.22) {
-                    const target = (Math.random() < 0.70)
-                        ? gameState.activeHole
-                        : (gameState.bombHole !== -1 && Math.random() < 0.5 ? gameState.bombHole : Math.floor(Math.random() * 9));
-                    handleHammerStrikeOnHole(target, false);
+                if (!dangerAbove) {
+                    ai.vx *= 0.8;
+                    if (Math.random() < 0.02 && ai.grounded) { ai.vy = -10; ai.grounded = false; }
+                }
+            }
+
+            // 2. 更新两名火柴人与已落地积木台阶的物理碰撞
+            const stepStickman = (act, isMine) => {
+                if (!isMine && friendOnline) return;
+                act.vy = Math.min(12, act.vy + 0.52);
+
+                // 水平移动与左右积木墙阻挡
+                const nextX = Math.max(6, Math.min(WORLD_W - 6 - act.w, act.x + act.vx));
+                const topRow = Math.max(0, Math.floor((act.y + 6) / CELL));
+                const botRow = Math.min(ROWS - 1, Math.floor((act.y + act.h - 4) / CELL));
+                const checkCol = act.vx > 0 ? Math.floor((nextX + act.w) / CELL) : Math.floor(nextX / CELL);
+
+                let blockedX = false;
+                if (checkCol >= 0 && checkCol < COLS) {
+                    for (let r = topRow; r <= botRow; r++) {
+                        if (grid[r] && grid[r][checkCol]) {
+                            // 如果只是脚下 1 格高的台阶且玩家正在跑，自动小跳辅助翻越！
+                            if (r === botRow && act.grounded && r > 0 && !grid[r - 1][checkCol]) {
+                                act.vy = -7.8;
+                                act.grounded = false;
+                            } else {
+                                blockedX = true;
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (!blockedX) act.x = nextX;
+
+                // 垂直下落与积木顶部着陆
+                const prevBottom = act.y + act.h;
+                act.y += act.vy;
+                act.grounded = false;
+
+                const leftCol = Math.max(0, Math.floor((act.x + 3) / CELL));
+                const rightCol = Math.min(COLS - 1, Math.floor((act.x + act.w - 3) / CELL));
+                const footRow = Math.floor((act.y + act.h) / CELL);
+
+                if (act.vy >= 0 && footRow >= 0 && footRow < ROWS) {
+                    for (let c = leftCol; c <= rightCol; c++) {
+                        if (grid[footRow] && grid[footRow][c]) {
+                            const platTop = footRow * CELL;
+                            if (prevBottom <= platTop + 14) {
+                                act.y = platTop - act.h;
+                                act.vy = 0;
+                                act.grounded = true;
+                                act.jumps = 0;
+                                break;
+                            }
+                        }
+                    }
+                }
+            };
+
+            stepStickman(p1, role === "P1");
+            stepStickman(p2, role === "P2");
+
+            // 3. 定时生成新的随机俄罗斯方块 (由 P1 或单人生成并同步)
+            if (!friendOnline || role === "P1") {
+                spawnCooldown--;
+                if (spawnCooldown <= 0) {
+                    spawnFallingTetromino();
+                    spawnCooldown = Math.max(38, 82 - Math.floor(score / 100) * 5);
+                }
+            }
+
+            // 4. 更新空中下落的俄罗斯方块 & 检测是否砸中火柴人！
+            for (let i = fallingPieces.length - 1; i >= 0; i--) {
+                const fp = fallingPieces[i];
+                if (fp.warnTimer > 0) {
+                    fp.warnTimer--;
+                    continue;
+                }
+                fp.y += fp.vy;
+
+                // A. 检测是否砸中了 P1 或 P2 的头顶！
+                [p1, p2].forEach((act, idx) => {
+                    if (now < act.squashedUntil) return; // 无敌帧内不重复扣血
+                    for (const [cxOff, cyOff] of fp.cells) {
+                        const bx = (fp.col + cxOff) * CELL;
+                        const by = fp.y + cyOff * CELL;
+                        // 碰撞框检测：方块底部砸中火柴人上半身
+                        if (act.x + act.w - 4 > bx && act.x + 4 < bx + CELL && act.y + act.h > by && act.y < by + CELL) {
+                            act.hp = Math.max(0, act.hp - 1);
+                            act.squashedUntil = now + 1300;
+                            refreshTopHudDOM();
+                            showToast(`💥 惨！${act.name} 被俄罗斯方块砸扁了！(剩余生命 ${act.hp}/3)`);
+
+                            if (act.hp <= 0) {
+                                gameOver = true;
+                                const winnerName = idx === 0 ? p2.name : p1.name;
+                                const sCur = loadSave();
+                                if (score > (sCur.bestScore || 0)) { sCur.bestScore = score; saveGame(sCur); }
+                                showToast(`🏆 游戏结束！${act.name} 被彻底砸倒，${winnerName} 获胜！(得分:${score})`);
+                            }
+                            break;
+                        }
+                    }
+                });
+
+                // B. 检测方块是否触底或落在已有静态积木上
+                let landed = false;
+                for (const [cxOff, cyOff] of fp.cells) {
+                    const c = fp.col + cxOff;
+                    const bottomY = fp.y + (cyOff + 1) * CELL;
+                    const targetRow = Math.floor(bottomY / CELL);
+                    if (targetRow >= ROWS - 1 || (targetRow >= 0 && grid[targetRow] && grid[targetRow][c])) {
+                        landed = true;
+                        break;
+                    }
+                }
+
+                if (landed) {
+                    // 将该俄罗斯方块固化到静态地形网格中，供火柴人踩着往上跳！
+                    const snapRow = Math.round(fp.y / CELL);
+                    for (const [cxOff, cyOff] of fp.cells) {
+                        const r = snapRow + cyOff;
+                        const c = fp.col + cxOff;
+                        if (r >= 0 && r < ROWS - 1 && c >= 0 && c < COLS) {
+                            grid[r][c] = fp.color;
+                        }
+                    }
+                    fallingPieces.splice(i, 1);
+                    score += 15;
+
+                    // 如果把火柴人卡在方块内部，自动把火柴人顶到方块表面上
+                    [p1, p2].forEach((act) => {
+                        const midCol = Math.floor((act.x + act.w / 2) / CELL);
+                        const bodyRow = Math.floor((act.y + act.h - 6) / CELL);
+                        if (bodyRow >= 0 && bodyRow < ROWS - 1 && grid[bodyRow][midCol]) {
+                            act.y = bodyRow * CELL - act.h;
+                        }
+                    });
+
+                    // 检测是否有满行消除，或者堆得太高（超过第 3 行）自动消除最底下一层防止封死！
+                    let highestOccupiedRow = ROWS - 1;
+                    for (let r = 0; r < ROWS - 1; r++) {
+                        if (grid[r].some((cell) => cell !== null)) {
+                            highestOccupiedRow = Math.min(highestOccupiedRow, r);
+                        }
+                        if (grid[r].every((cell) => cell !== null)) {
+                            grid.splice(r, 1);
+                            grid.unshift(Array(COLS).fill(null));
+                            score += 100;
+                            showToast("⚡ 满行消除！+100 分");
+                        }
+                    }
+                    if (highestOccupiedRow <= 3) {
+                        // 积木堆太高了，自动消掉倒数第 2 行底座，让全场积木下沉一层！
+                        grid.splice(ROWS - 2, 1);
+                        grid.unshift(Array(COLS).fill(null));
+                    }
+
+                    refreshTopHudDOM();
+                }
+            }
+
+            // 网络同步
+            if (now - lastNetSync > 55) {
+                lastNetSync = now;
+                publish({
+                    type: "STATE",
+                    p1: role === "P1" ? { x: Math.round(p1.x), y: Math.round(p1.y), vx: p1.vx, vy: p1.vy, grounded: p1.grounded, faceDir: p1.faceDir, hp: p1.hp, squashedUntil: p1.squashedUntil } : undefined,
+                    p2: role === "P2" ? { x: Math.round(p2.x), y: Math.round(p2.y), vx: p2.vx, vy: p2.vy, grounded: p2.grounded, faceDir: p2.faceDir, hp: p2.hp, squashedUntil: p2.squashedUntil } : undefined
+                });
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════════════
+        // 🎨 绘制韩国极简黑白灰俄罗斯方块逃杀舞台 (640 × 520 全景无拉伸)
+        // ══════════════════════════════════════════════════════════════════════
+        const dpr = Math.min(2, win.devicePixelRatio || 1);
+        const cssW = Math.max(300, overlay.offsetWidth || 360);
+        const cssH = Math.max(200, overlay.offsetHeight || 260);
+        if (cvs.width !== Math.floor(cssW * dpr) || cvs.height !== Math.floor(cssH * dpr)) {
+            cvs.width = Math.floor(cssW * dpr);
+            cvs.height = Math.floor(cssH * dpr);
+        }
+
+        const ctx = cvs.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        const padX = 12, padY = 52;
+        const fitScale = Math.min((cssW - padX * 2) / WORLD_W, (cssH - padY * 2) / WORLD_H);
+        const offsetX = (cssW - WORLD_W * fitScale) / 2;
+        const offsetY = (cssH - WORLD_H * fitScale) / 2;
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(fitScale, fitScale);
+
+        // 1. 纯白圆角舞台底板 + 极浅俄罗斯方块背景网格
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#191F28";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, WORLD_W, WORLD_H, 18);
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = "#F2F4F7";
+        ctx.lineWidth = 1;
+        for (let c = 1; c < COLS; c++) { ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, WORLD_H); ctx.stroke(); }
+        for (let r = 1; r < ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(WORLD_W, r * CELL); ctx.stroke(); }
+
+        // 2. 绘制即将下落的俄罗斯方块「⚠️ 垂直浅灰预警阴影光柱」（提醒底下的火柴人快跑！）
+        fallingPieces.forEach((fp) => {
+            const minC = Math.min(...fp.cells.map((c) => c[0])) + fp.col;
+            const maxC = Math.max(...fp.cells.map((c) => c[0])) + fp.col + 1;
+            ctx.fillStyle = fp.warnTimer > 0 ? "rgba(25, 31, 40, 0.11)" : "rgba(25, 31, 40, 0.05)";
+            ctx.fillRect(minC * CELL, 0, (maxC - minC) * CELL, (ROWS - 1) * CELL);
+
+            // 顶部坠落预警三角箭头
+            ctx.fillStyle = "#191F28";
+            ctx.font = "800 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("▼ DANGER", ((minC + maxC) / 2) * CELL, 20);
+            ctx.textAlign = "left";
+        });
+
+        // 3. 绘制已落地的静态俄罗斯方块台阶 & 底部基岩地面
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const colVal = grid[r][c];
+                if (!colVal) continue;
+                const bx = c * CELL, by = r * CELL;
+
+                if (r === ROWS - 1) {
+                    // 最底下基岩地面
+                    ctx.fillStyle = "#191F28";
+                    ctx.fillRect(bx, by, CELL + 0.5, CELL);
+                } else {
+                    // 立体黑白灰俄罗斯方块砖
+                    ctx.fillStyle = colVal;
+                    ctx.strokeStyle = "#191F28";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 6);
+                    ctx.fill(); ctx.stroke();
+
+                    // 方块内部极简高光内框
+                    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(bx + 6, by + 6, CELL - 12, CELL - 12);
                 }
             }
         }
 
-        win.__wkTickCounter = (win.__wkTickCounter || 0) + 1;
-        if (win.__wkTickCounter % 5 === 0) {
-            gameState.timeLeft = Math.max(0, gameState.timeLeft - 1);
-            if (gameState.timeLeft <= 0) {
-                finishRound("MOLE", "45秒时间到！小仓鼠成功存活未被击倒，地鼠获胜！");
-                return;
-            }
+        // 4. 绘制正在空中呼啸砸落的俄罗斯方块！
+        fallingPieces.forEach((fp) => {
+            fp.cells.forEach(([cxOff, cyOff]) => {
+                const bx = (fp.col + cxOff) * CELL;
+                const by = fp.y + cyOff * CELL;
+                if (by + CELL < 0) return;
+
+                ctx.fillStyle = fp.color;
+                ctx.strokeStyle = "#191F28";
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(bx + 1, by + 1, CELL - 2, CELL - 2, 6);
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = fp.inner;
+                ctx.fillRect(bx + 7, by + 7, CELL - 14, CELL - 14);
+            });
+        });
+
+        // 5. 绘制两名灵动逃命的火柴人 (P1 实心黑火柴人 & P2 空心白火柴人)
+        const hatId = (STICK_HATS[save.hatIdx % STICK_HATS.length] || STICK_HATS[0]).id;
+        drawDynamicStickman(ctx, p1, true, hatId, role === "P1");
+        drawDynamicStickman(ctx, p2, false, hatId, role === "P2");
+
+        // 6. 如果有人被彻底砸倒游戏结束，在画面中央绘制极简结算横幅
+        if (gameOver) {
+            ctx.fillStyle = "rgba(25, 31, 40, 0.88)";
+            ctx.beginPath();
+            ctx.roundRect(WORLD_W / 2 - 170, WORLD_H / 2 - 55, 340, 110, 20);
+            ctx.fill();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "800 18px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            const deadName = p1.hp <= 0 ? p1.name : p2.name;
+            ctx.fillText(`${deadName} 被积木砸扁淘汰！`, WORLD_W / 2, WORLD_H / 2 - 14);
+            ctx.font = "700 13px -apple-system, sans-serif";
+            ctx.fillStyle = "#D1D6DB";
+            ctx.fillText(`本局得分: ${score} · 点击【跳跃】或【重置】再来一局`, WORLD_W / 2, WORLD_H / 2 + 22);
+            ctx.textAlign = "left";
         }
 
-        refreshBoardDOM();
+        ctx.restore();
+        win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 🖥️ 核心5：渲染立体地洞、哈姆太郎仓鼠精灵与猫爪玩具大锤
+    // 🖥️ 核心6：全屏 HUD 界面、居中安全区菜单、自由改名与真实自由打字
     // ══════════════════════════════════════════════════════════════════════════
-    function refreshBoardDOM() {
+    function refreshTopHudDOM() {
         const s = loadSave();
-        applyThemeVariables();
-        const th = ARCADE_THEMES[s.themeIdx % ARCADE_THEMES.length] || ARCADE_THEMES[0];
-        const hatObj = HAMSTER_HATS[s.hatIdx % HAMSTER_HATS.length] || HAMSTER_HATS[0];
+        syncFullscreenViewport();
 
-        const now = Date.now();
-        const isMeMole = s.myRole === "MOLE";
-        const molePlayerName = isMeMole ? `${s.myName}(我)` : s.friendName;
+        const scEl = doc.getElementById("bd-score-txt");
+        const hp1El = doc.getElementById("bd-hp1");
+        const hp2El = doc.getElementById("bd-hp2");
+        const roleEl = doc.getElementById("bd-role-txt");
 
-        const roleBanner = doc.getElementById("wk-role-banner");
-        if (roleBanner) {
-            roleBanner.textContent = isMeMole
-                ? `你是【小仓鼠地鼠】：点击任意洞口钻出偷吃芝士，再点一下立刻缩回洞底躲避猫爪锤！`
-                : `你是【持锤猎人】：紧盯 9 个洞口，趁「${s.friendName}」探头瞬间用猫爪锤敲晕TA！`;
+        if (scEl) scEl.textContent = `得分 ${score}`;
+        if (hp1El) {
+            hp1El.innerHTML = `<span style="font-size:11px;font-weight:800;">${(p1.name || "P1").slice(0, 4)}</span>` +
+                [1, 2, 3].map((i) => i <= p1.hp ? SVG.heartFull : SVG.heartEmpty).join("");
         }
-
-        const hpBox = doc.getElementById("wk-hp-box");
-        if (hpBox) {
-            hpBox.style.color = th.accent;
-            hpBox.innerHTML = [1, 2, 3].map((i) => i <= gameState.moleHp ? SVG.heartFull : SVG.heartEmpty).join("");
+        if (hp2El) {
+            hp2El.innerHTML = `<span style="font-size:11px;font-weight:800;">${(p2.name || "P2").slice(0, 4)}</span>` +
+                [1, 2, 3].map((i) => i <= p2.hp ? SVG.heartFull : SVG.heartEmpty).join("");
         }
-
-        const timeEl = doc.getElementById("wk-time-txt");
-        if (timeEl) timeEl.textContent = `${gameState.timeLeft}s`;
-
-        const cheeseFill = doc.getElementById("wk-cheese-fill");
-        const cheeseTxt = doc.getElementById("wk-cheese-txt");
-        if (cheeseFill) cheeseFill.style.width = `${gameState.cheesePct}%`;
-        if (cheeseTxt) cheeseTxt.textContent = `偷吃芝士进度: ${Math.floor(gameState.cheesePct)}% (满100%仓鼠胜)`;
-
-        const scoreEl = doc.getElementById("wk-score-pill");
-        if (scoreEl) scoreEl.textContent = `${s.myWins || 0} : ${s.friendWins || 0}`;
-
-        const hatBtn = doc.getElementById("wk-btn-hat");
-        if (hatBtn) hatBtn.textContent = `头饰: ${hatObj.name}`;
-
-        const bubbleBar = doc.getElementById("wk-top-bubble");
-        if (bubbleBar) {
-            if (gameState.lastBubble && now < gameState.lastBubbleUntil) {
-                bubbleBar.textContent = gameState.lastBubble;
-                bubbleBar.style.display = "block";
-            } else {
-                bubbleBar.style.display = "none";
-            }
-        }
-
-        for (let i = 0; i < 9; i++) {
-            const cell = doc.getElementById(`wk-hole-${i}`);
-            if (!cell) continue;
-
-            const isHitNow = (gameState.lastHitHole === i && now - gameState.lastHitTime < 340);
-            cell.classList.toggle("shake-hit", isHitNow);
-
-            let spriteHtml = "";
-            let badgeHtml = "";
-
-            if (gameState.activeHole === i) {
-                const mState = now < gameState.moleDizzyUntil ? "dizzy" : (now < gameState.moleShieldUntil ? "shield" : "up");
-                spriteHtml = `
-                    <div class="wk-mole-sprite">
-                        ${buildCuteChubbyHamsterSvg(mState, th, hatObj.id)}
-                    </div>
-                `;
-                badgeHtml = `
-                    <div style="position:absolute;top:5px;left:0;right:0;text-align:center;z-index:5;">
-                        <span style="background:${th.border};color:#FFFFFF;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;">
-                            ${molePlayerName.replace(/</g, "&lt;")}
-                        </span>
-                    </div>
-                `;
-            } else if (gameState.bombHole === i) {
-                spriteHtml = `
-                    <div class="wk-mole-sprite">
-                        ${buildCuteChubbyHamsterSvg("bomb", th, hatObj.id)}
-                    </div>
-                `;
-                badgeHtml = `
-                    <div style="position:absolute;top:5px;left:0;right:0;text-align:center;z-index:5;">
-                        <span style="background:${th.border};color:#FFFFFF;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;">
-                            ${(isMeMole ? "替身炸弹" : molePlayerName).replace(/</g, "&lt;")}
-                        </span>
-                    </div>
-                `;
-            }
-
-            const hammerHtml = isHitNow ? `<div class="wk-hammer-fx">${buildCuteToyHammerSvg(th)}</div>` : "";
-
-            const inner = `
-                ${badgeHtml}
-                <div class="wk-burrow-stage">
-                    <div class="wk-pit-back"></div>
-                    ${spriteHtml}
-                    <div class="wk-pit-rim"></div>
-                </div>
-                ${hammerHtml}
-            `;
-
-            const stateKey = `${s.themeIdx}_${s.hatIdx}_${gameState.activeHole === i ? (now < gameState.moleDizzyUntil ? "D" : (now < gameState.moleShieldUntil ? "S" : "U")) : ""}_${gameState.bombHole === i ? "B" : ""}_${isHitNow ? "H" : ""}_${molePlayerName}`;
-            if (cell.__lastKey !== stateKey) {
-                cell.__lastKey = stateKey;
-                cell.innerHTML = inner;
-            }
-        }
-
-        const skillRow = doc.getElementById("wk-skill-row");
-        if (skillRow) {
-            if (!gameState.running) {
-                skillRow.innerHTML = `
-                    <div class="wk-skill-btn on" id="wk-btn-restart" style="height:44px!important;font-size:13px!important;">
-                        <span>再来一局 (点此重开)</span>
-                    </div>
-                `;
-                const rb = doc.getElementById("wk-btn-restart");
-                if (rb) rb.onclick = () => resetRound(true);
-            } else if (isMeMole) {
-                const expectedMode = "MOLE_SKILLS_" + (gameState.placingBombMode ? "1" : "0");
-                if (skillRow.getAttribute("data-mode") !== expectedMode) {
-                    skillRow.setAttribute("data-mode", expectedMode);
-                    skillRow.innerHTML = `
-                        <div class="wk-skill-btn ${gameState.placingBombMode ? "on" : ""}" id="wk-sk-bomb">
-                            <span>${gameState.placingBombMode ? "点任意洞放炸弹" : "塞替身炸弹"}</span>
-                        </div>
-                        <div class="wk-skill-btn" id="wk-sk-shield">
-                            <span>戴防弹铁锅(3秒)</span>
-                        </div>
-                        <div class="wk-skill-btn" id="wk-sk-hide">
-                            <span>立刻缩回洞底</span>
-                        </div>
-                    `;
-                    doc.getElementById("wk-sk-bomb").onclick = () => {
-                        gameState.placingBombMode = !gameState.placingBombMode;
-                        refreshBoardDOM();
-                    };
-                    doc.getElementById("wk-sk-shield").onclick = () => {
-                        gameState.moleShieldUntil = Date.now() + 3000;
-                        publish({ type: "MOLE_MOVE", activeHole: gameState.activeHole, bombHole: gameState.bombHole, shieldUntil: gameState.moleShieldUntil, cheesePct: gameState.cheesePct });
-                        showToast("已戴上【防弹铁锅盔】3 秒无敌！");
-                        refreshBoardDOM();
-                    };
-                    doc.getElementById("wk-sk-hide").onclick = () => {
-                        gameState.activeHole = -1;
-                        publish({ type: "MOLE_MOVE", activeHole: -1, bombHole: gameState.bombHole, shieldUntil: gameState.moleShieldUntil, cheesePct: gameState.cheesePct });
-                        refreshBoardDOM();
-                    };
-                }
-            } else {
-                if (skillRow.getAttribute("data-mode") !== "HAMMER_SKILLS") {
-                    skillRow.setAttribute("data-mode", "HAMMER_SKILLS");
-                    skillRow.innerHTML = `
-                        <div class="wk-skill-btn on" style="pointer-events:none;">
-                            <span>点击探头的小仓鼠即可挥动猫爪锤敲击（小心避开带引线的假炸弹！）</span>
-                        </div>
-                    `;
-                }
-            }
+        if (roleEl) {
+            roleEl.textContent = s.myRole === "P1"
+                ? `操控: ${p1.name}·黑 (点此切${p2.name}·白)`
+                : `操控: ${p2.name}·白 (点此切${p1.name}·黑)`;
         }
     }
 
@@ -934,21 +995,21 @@
         const txt = String(rawText || "").trim();
         if (!txt) return;
         const s = loadSave();
-        gameState.lastBubble = `${s.myName}: ${txt}`;
-        gameState.lastBubbleUntil = Date.now() + 4500;
+        const myActor = s.myRole === "P1" ? p1 : p2;
+        myActor.bubbleText = txt;
+        myActor.bubbleUntil = Date.now() + 5000;
 
         s.chatMsgs = s.chatMsgs || [];
-        s.chatMsgs.push({ sender: "ME", name: s.myName, text: txt });
+        s.chatMsgs.push({ sender: "ME", name: myActor.name, text: txt });
         if (s.chatMsgs.length > 35) s.chatMsgs.shift();
         saveGame(s);
 
-        publish({ type: "CHAT", name: s.myName, text: txt });
+        publish({ type: "CHAT", role: s.myRole, name: myActor.name, text: txt });
         refreshChatListDOM();
-        refreshBoardDOM();
     }
 
     function refreshChatListDOM() {
-        const listEl = doc.getElementById("wk-chat-list");
+        const listEl = doc.getElementById("bd-chat-list");
         if (!listEl) return;
         const s = loadSave();
         listEl.innerHTML = (s.chatMsgs || []).slice(-6).map((m) => {
@@ -963,177 +1024,211 @@
         listEl.scrollTop = listEl.scrollHeight;
     }
 
+    function openMenuModal() {
+        const backdrop = doc.getElementById("bd-modal-backdrop");
+        const sheet = doc.getElementById("bd-modal-sheet");
+        if (!backdrop || !sheet) return;
+        const s = loadSave();
+        const curHat = STICK_HATS[s.hatIdx % STICK_HATS.length] || STICK_HATS[0];
+
+        sheet.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #E5E8EB;padding-bottom:10px;">
+                <span style="font-size:15px;font-weight:800;">火柴人躲积木 · 菜单与设置</span>
+                <span class="bd-pill dark" id="bd-close-modal">返回游戏 ✕</span>
+            </div>
+
+            <!-- 自由给两个火柴人取名字 -->
+            <div style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;">
+                <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11.5px;font-weight:800;min-width:68px;">黑火柴人名</span>
+                        <input type="text" id="bd-inp-p1" value="${(s.p1Name || "P1").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1.5px solid #191F28;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11.5px;font-weight:800;min-width:68px;">白火柴人名</span>
+                        <input type="text" id="bd-inp-p2" value="${(s.p2Name || "P2").replace(/"/g, "&quot;")}" maxlength="10" style="flex:1;height:28px;background:#FFFFFF;border:1.5px solid #191F28;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;outline:none;user-select:text;-webkit-user-select:text;" />
+                    </div>
+                </div>
+                <span class="bd-pill dark" id="bd-save-names" style="height:34px!important;">保存名字</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                <div id="bd-m-orient" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
+                    <div style="font-size:13px;font-weight:800;">切换横屏 / 竖屏</div>
+                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">当前: ${s.isLandscape ? "全屏横屏模式" : "全屏竖屏模式"}</div>
+                </div>
+                <div id="bd-m-hat" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
+                    <div style="font-size:13px;font-weight:800;">切换火柴人头饰</div>
+                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">当前: ${curHat.name}</div>
+                </div>
+                <div id="bd-m-room" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
+                    <div style="font-size:13px;font-weight:800;">联机房间 (#${s.roomCode})</div>
+                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">${friendOnline ? "已与好友同屏连线" : "点击修改 4 位房间号"}</div>
+                </div>
+                <div id="bd-m-restart" style="background:#F2F4F7;border:1.5px solid #D1D6DB;border-radius:16px;padding:14px;cursor:pointer;">
+                    <div style="font-size:13px;font-weight:800;">清空积木重新开局</div>
+                    <div style="font-size:10.5px;color:#4E5968;margin-top:3px;">历史最高分: ${s.bestScore || 0}</div>
+                </div>
+            </div>
+
+            <button type="button" id="bd-bot-close" style="height:38px;width:100%;background:#191F28;color:#FFFFFF;border:none;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;">
+                返回游戏画面
+            </button>
+        `;
+        backdrop.classList.add("open");
+
+        doc.getElementById("bd-close-modal").onclick = () => backdrop.classList.remove("open");
+        doc.getElementById("bd-bot-close").onclick = () => backdrop.classList.remove("open");
+
+        doc.getElementById("bd-save-names").onclick = () => {
+            const n1 = (doc.getElementById("bd-inp-p1")?.value || "P1").trim() || "P1";
+            const n2 = (doc.getElementById("bd-inp-p2")?.value || "P2").trim() || "P2";
+            const cur = loadSave();
+            cur.p1Name = n1; cur.p2Name = n2;
+            p1.name = n1; p2.name = n2;
+            saveGame(cur);
+            publish({ type: "RENAME", p1Name: n1, p2Name: n2 });
+            refreshTopHudDOM();
+            showToast(`已保存名字：${n1} & ${n2}`);
+        };
+
+        doc.getElementById("bd-m-orient").onclick = () => {
+            const cur = loadSave();
+            cur.isLandscape = !cur.isLandscape;
+            saveGame(cur);
+            backdrop.classList.remove("open");
+            refreshTopHudDOM();
+        };
+
+        doc.getElementById("bd-m-hat").onclick = () => {
+            const cur = loadSave();
+            cur.hatIdx = ((cur.hatIdx || 0) + 1) % STICK_HATS.length;
+            saveGame(cur);
+            publish({ type: "JOIN", p1Name: cur.p1Name, p2Name: cur.p2Name, role: cur.myRole, hatIdx: cur.hatIdx });
+            openMenuModal();
+        };
+
+        doc.getElementById("bd-m-room").onclick = () => {
+            const r = prompt("输入双人联机 4 位房间号：", s.roomCode || "0520");
+            if (r && r.trim()) {
+                connectRoom(r.trim());
+                backdrop.classList.remove("open");
+                showToast(`已连接房间 #${r.trim()}`);
+            }
+        };
+
+        doc.getElementById("bd-m-restart").onclick = () => {
+            initGame(true);
+            backdrop.classList.remove("open");
+        };
+    }
+
     function renderApp() {
         const s = loadSave();
-        const holesHtml = Array.from({ length: 9 }, (_, idx) => `
-            <div class="wk-hole-cell" id="wk-hole-${idx}" data-hidx="${idx}"></div>
-        `).join("");
-
         overlay.innerHTML = `
-            <div class="wk-header">
+            <canvas id="bd-cvs"></canvas>
+
+            <!-- 1. 顶部安全区极简状态栏 -->
+            <div class="bd-top-hud">
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="wk-pill" id="wk-btn-exit">${SVG.back}<span>退出</span></span>
-                    <span class="wk-pill" id="wk-score-pill">${s.myWins || 0} : ${s.friendWins || 0}</span>
+                    <span class="bd-pill" id="bd-btn-exit">${SVG.back}<span>退出</span></span>
+                    <span class="bd-pill" id="bd-hp1" style="gap:3px!important;"></span>
+                    <span class="bd-pill" id="bd-hp2" style="gap:3px!important;"></span>
                 </div>
-                <div style="display:flex;align-items:center;gap:5px;">
-                    <span class="wk-pill" id="wk-btn-theme">${SVG.palette}<span>换配色</span></span>
-                    <span class="wk-pill" id="wk-btn-hat">头饰</span>
-                    <span class="wk-pill" id="wk-btn-swap">${SVG.swap}<span>换身份</span></span>
-                    <span class="wk-pill dark" id="wk-btn-room">#${s.roomCode}</span>
-                </div>
-            </div>
-
-            <div class="wk-body">
-                <div class="wk-dashboard">
-                    <div style="display:flex;align-items:center;justify-content:space-between;">
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <span style="font-size:11.5px;font-weight:800;">仓鼠体力:</span>
-                            <div id="wk-hp-box" style="display:inline-flex;align-items:center;gap:4px;"></div>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <span id="wk-btn-rename" style="font-size:11px;font-weight:800;cursor:pointer;text-decoration:underline;">改名字</span>
-                            <span id="wk-time-txt" style="font-size:12.5px;font-weight:900;background:var(--wk-tile-bg);padding:2px 10px;border-radius:999px;border:2px solid var(--wk-border);">45s</span>
-                        </div>
-                    </div>
-
-                    <div class="wk-bar-track">
-                        <div class="wk-bar-fill" id="wk-cheese-fill" style="width:0%;"></div>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span id="wk-cheese-txt" style="font-size:10.5px;font-weight:800;opacity:0.8;">偷吃芝士进度: 0%</span>
-                        <span style="font-size:10px;font-weight:700;opacity:0.65;">被打晕3次即输</span>
-                    </div>
-                    <div id="wk-role-banner" style="font-size:11px;font-weight:800;background:var(--wk-tile-bg);padding:6px 10px;border-radius:12px;border:1.5px solid var(--wk-tile-border);"></div>
-                    <div id="wk-top-bubble" style="display:none;font-size:11.5px;font-weight:800;color:#FFFFFF;background:var(--wk-border);padding:5px 12px;border-radius:999px;text-align:center;"></div>
-                </div>
-
-                <div class="wk-grid" id="wk-grid">
-                    ${holesHtml}
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="bd-pill" id="bd-score-txt">得分 0</span>
+                    <span class="bd-pill dark" id="bd-btn-menu">${SVG.menu}<span>菜单</span></span>
                 </div>
             </div>
 
-            <div class="wk-chat-hud ${s.chatCollapsed ? "collapsed" : ""}" id="wk-chat-hud">
-                <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="wk-toggle-chat">
+            <!-- 2. 右下角真实打字聊天窗 -->
+            <div class="bd-chat-hud ${s.chatCollapsed ? "collapsed" : ""}" id="bd-chat-hud">
+                <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="bd-toggle-chat">
                     <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;">
-                        ${SVG.chat}<span id="wk-chat-fold-txt">${s.chatCollapsed ? "打字聊天" : "消息记录 (收起)"}</span>
+                        ${SVG.chat}<span id="bd-chat-fold-txt">${s.chatCollapsed ? "打字聊天" : "消息记录 (点此收起)"}</span>
                     </span>
                 </div>
-                <div class="wk-chat-body" style="display:flex;flex-direction:column;gap:5px;">
-                    <div class="wk-chat-list" id="wk-chat-list"></div>
+                <div class="bd-chat-body" style="display:flex;flex-direction:column;gap:5px;">
+                    <div class="bd-chat-list" id="bd-chat-list"></div>
                     <div style="display:flex;align-items:center;gap:4px;">
-                        <input type="text" class="wk-chat-inp" id="wk-chat-inp" placeholder="点此真实打字挑衅对方…" autocomplete="off" />
-                        <span class="wk-pill dark" id="wk-chat-send" style="height:28px!important;padding:0 9px!important;">${SVG.send}</span>
+                        <input type="text" class="bd-chat-inp" id="bd-chat-inp" placeholder="点此直接打字聊天…" autocomplete="off" />
+                        <span class="bd-pill" id="bd-native-prompt" title="横屏不顶歪画面快速打字" style="height:28px!important;padding:0 7px!important;">${SVG.kbd}</span>
+                        <span class="bd-pill dark" id="bd-chat-send" style="height:28px!important;padding:0 9px!important;">${SVG.send}</span>
                     </div>
                 </div>
             </div>
 
-            <div class="wk-footer">
-                <div class="wk-skill-row" id="wk-skill-row"></div>
+            <!-- 3. 底部操控手柄 -->
+            <div class="bd-bottom-hud">
+                <div class="bd-pad-group">
+                    <div class="bd-key" id="bd-k-left">${SVG.arrLeft}</div>
+                    <div class="bd-key" id="bd-k-right">${SVG.arrRight}</div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <span class="bd-pill dark" id="bd-btn-role" style="height:30px!important;font-size:11px!important;">
+                        <span id="bd-role-txt">切换角色</span>
+                    </span>
+                    <span id="bd-btn-reset" style="font-size:10px;font-weight:800;color:#191F28;display:inline-flex;align-items:center;gap:3px;cursor:pointer;">
+                        ${SVG.reset}<span>重开本局</span>
+                    </span>
+                </div>
+
+                <div class="bd-pad-group">
+                    <div class="bd-key skill" id="bd-k-dash">
+                        ${SVG.dash}
+                        <span style="font-size:9.5px;font-weight:800;">冲刺/推人</span>
+                    </div>
+                    <div class="bd-key" id="bd-k-jump">
+                        ${SVG.arrUp}
+                        <span style="font-size:9.5px;font-weight:800;">跳跃</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bd-modal-backdrop" id="bd-modal-backdrop">
+                <div class="bd-modal-sheet" id="bd-modal-sheet"></div>
             </div>
         `;
 
-        refreshBoardDOM();
+        refreshTopHudDOM();
         refreshChatListDOM();
 
-        doc.getElementById("wk-btn-exit").onclick = () => overlay.classList.remove("open");
+        doc.getElementById("bd-btn-exit").onclick = () => {
+            overlay.classList.remove("open");
+            overlay.style.display = "none";
+        };
+        doc.getElementById("bd-btn-menu").onclick = openMenuModal;
+        doc.getElementById("bd-btn-reset").onclick = () => initGame(true);
 
-        // 一键切换 4 套街机配色（首尔黑白灰 / 草莓牛奶粉 / 焦糖奶油布丁 / 海盐苏打蓝）
-        doc.getElementById("wk-btn-theme").onclick = () => {
+        doc.getElementById("bd-modal-backdrop").onclick = (e) => {
+            if (e.target.id === "bd-modal-backdrop") e.currentTarget.classList.remove("open");
+        };
+
+        doc.getElementById("bd-btn-role").onclick = () => {
             const cur = loadSave();
-            cur.themeIdx = ((cur.themeIdx || 0) + 1) % ARCADE_THEMES.length;
+            cur.myRole = cur.myRole === "P1" ? "P2" : "P1";
             saveGame(cur);
-            const th = ARCADE_THEMES[cur.themeIdx];
-            showToast(`已切换街机主题色：【${th.name}】`);
-            refreshBoardDOM();
+            refreshTopHudDOM();
         };
 
-        // 一键切换 6 套软萌仓鼠头饰
-        doc.getElementById("wk-btn-hat").onclick = () => {
-            const cur = loadSave();
-            cur.hatIdx = ((cur.hatIdx || 0) + 1) % HAMSTER_HATS.length;
-            saveGame(cur);
-            publish({ type: "JOIN", name: cur.myName, role: cur.myRole, hatIdx: cur.hatIdx });
-            showToast(`已为小仓鼠换上：【${HAMSTER_HATS[cur.hatIdx].name}】`);
-            refreshBoardDOM();
-        };
-
-        doc.getElementById("wk-btn-swap").onclick = () => {
-            const cur = loadSave();
-            cur.myRole = cur.myRole === "MOLE" ? "HAMMER" : "MOLE";
-            saveGame(cur);
-            publish({ type: "SWAP_ROLE", theirNewRole: cur.myRole });
-            showToast(`已切换身份！现在由你扮演：${cur.myRole === "MOLE" ? "小仓鼠地鼠" : "持锤猎人"}`);
-            resetRound(false);
-        };
-
-        doc.getElementById("wk-btn-room").onclick = () => {
-            const r = prompt("输入双人联机 4 位房间号：", loadSave().roomCode || "0520");
-            if (r && r.trim()) {
-                connectRoom(r.trim());
-                showToast(`已进入打地鼠房间 #${r.trim()}`);
-            }
-        };
-
-        doc.getElementById("wk-btn-rename").onclick = () => {
-            const cur = loadSave();
-            const n = prompt("输入你的专属昵称：", cur.myName || "我");
-            if (n && n.trim()) {
-                cur.myName = n.trim();
-                saveGame(cur);
-                publish({ type: "JOIN", name: cur.myName, role: cur.myRole, hatIdx: cur.hatIdx });
-                refreshBoardDOM();
-            }
-        };
-
-        overlay.querySelectorAll("[data-hidx]").forEach((cell) => {
-            cell.onclick = () => {
-                if (!gameState.running) return;
-                const hIdx = Number(cell.getAttribute("data-hidx"));
-                const cur = loadSave();
-
-                if (cur.myRole === "MOLE") {
-                    if (Date.now() < gameState.moleDizzyUntil) {
-                        showToast("正在眼冒金星晕眩中，暂时动不了！");
-                        return;
-                    }
-                    if (gameState.placingBombMode) {
-                        gameState.bombHole = hIdx;
-                        gameState.placingBombMode = false;
-                        showToast(`已在 ${hIdx + 1} 号洞布下【伪装炸弹】！`);
-                    } else {
-                        gameState.activeHole = (gameState.activeHole === hIdx) ? -1 : hIdx;
-                    }
-                    publish({
-                        type: "MOLE_MOVE",
-                        activeHole: gameState.activeHole,
-                        bombHole: gameState.bombHole,
-                        shieldUntil: gameState.moleShieldUntil,
-                        cheesePct: gameState.cheesePct
-                    });
-                    refreshBoardDOM();
-                } else {
-                    handleHammerStrikeOnHole(hIdx, true);
-                }
-            };
-        });
-
-        const chatHud = doc.getElementById("wk-chat-hud");
-        doc.getElementById("wk-toggle-chat").onclick = () => {
+        const chatHud = doc.getElementById("bd-chat-hud");
+        doc.getElementById("bd-toggle-chat").onclick = () => {
             const cur = loadSave();
             cur.chatCollapsed = !cur.chatCollapsed;
             saveGame(cur);
             chatHud.classList.toggle("collapsed", cur.chatCollapsed);
-            const ft = doc.getElementById("wk-chat-fold-txt");
-            if (ft) ft.textContent = cur.chatCollapsed ? "打字聊天" : "消息记录 (收起)";
+            const ft = doc.getElementById("bd-chat-fold-txt");
+            if (ft) ft.textContent = cur.chatCollapsed ? "打字聊天" : "消息记录 (点此收起)";
         };
 
-        const chatInp = doc.getElementById("wk-chat-inp");
+        const chatInp = doc.getElementById("bd-chat-inp");
         const doSend = () => {
             if (!chatInp || !chatInp.value.trim()) return;
             sendChatMessage(chatInp.value);
             chatInp.value = "";
         };
-        doc.getElementById("wk-chat-send").onclick = doSend;
+        doc.getElementById("bd-chat-send").onclick = doSend;
         chatInp.addEventListener("keydown", (e) => {
             e.stopPropagation();
             if (e.key === "Enter") {
@@ -1142,16 +1237,44 @@
                 chatInp.blur();
             }
         });
+
+        doc.getElementById("bd-native-prompt").onclick = (e) => {
+            e.stopPropagation();
+            const typed = prompt("输入你想说的话（直接浮现在火柴人头顶）：", "");
+            if (typed && typed.trim()) sendChatMessage(typed.trim());
+        };
+
+        const bindHold = (id, k) => {
+            const el = doc.getElementById(id);
+            const on = (e) => { e.preventDefault(); el.classList.add("held"); moveInput[k] = true; };
+            const off = () => { el.classList.remove("held"); moveInput[k] = false; };
+            el.addEventListener("touchstart", on, { passive: false });
+            el.addEventListener("touchend", off);
+            el.addEventListener("mousedown", on);
+            el.addEventListener("mouseup", off);
+            el.addEventListener("mouseleave", off);
+        };
+        bindHold("bd-k-left", "left");
+        bindHold("bd-k-right", "right");
+
+        const jBtn = doc.getElementById("bd-k-jump");
+        jBtn.addEventListener("touchstart", (e) => { e.preventDefault(); doJump(); }, { passive: false });
+        jBtn.addEventListener("mousedown", doJump);
+
+        const dBtn = doc.getElementById("bd-k-dash");
+        dBtn.addEventListener("touchstart", (e) => { e.preventDefault(); doDashOrPush(); }, { passive: false });
+        dBtn.addEventListener("mousedown", doDashOrPush);
     }
 
-    function openWhackApp() {
+    function openBlockDodgeApp() {
         const latestRoom = loadSave().roomCode || "0520";
         if (currentTopic !== TOPIC_PREFIX + latestRoom) connectRoom(latestRoom);
         overlay.classList.add("open");
         renderApp();
-        resetRound(false);
+        initGame(false);
+        syncFullscreenViewport();
     }
-    win.__smtOpenWhackApp = openWhackApp;
+    win.__smtOpenWhackApp = openBlockDodgeApp;
 
     function mountDesktopIcon() {
         if (doc.getElementById("ab-app-whack")) return;
@@ -1159,21 +1282,22 @@
         if (sample && sample.parentElement) {
             const tile = sample.cloneNode(true);
             tile.id = "ab-app-whack"; tile.setAttribute("data-app", "whack");
-            const zh = tile.querySelector(".ab-app-title, [class*='title']"); if (zh) zh.textContent = "打地鼠";
-            const kr = tile.querySelector(".ab-app-kr, [class*='kr']"); if (kr) kr.textContent = "두더지 대결";
-            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "1V1";
+            const zh = tile.querySelector(".ab-app-title, [class*='title']"); if (zh) zh.textContent = "躲积木";
+            const kr = tile.querySelector(".ab-app-kr, [class*='kr']"); if (kr) kr.textContent = "블록 피하기";
+            const bd = tile.querySelector(".ab-app-floating-badge, [class*='badge']"); if (bd) bd.textContent = "DODGE";
             const icoBox = tile.querySelector(".ab-app-icon-box, .ab-app-icon, [class*='icon']");
             if (icoBox) {
-                icoBox.innerHTML = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="2.5"/><circle cx="17" cy="9" r="2.5"/><path d="M5 19c-1-4 0-9 7-9s8 5 7 9"/><ellipse cx="12" cy="19" rx="9" ry="2.5"/><circle cx="9.5" cy="14" r="1" fill="#191F28"/><circle cx="14.5" cy="14" r="1" fill="#191F28"/></svg>`;
+                icoBox.innerHTML = `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="6" rx="1"/><rect x="10" y="3" width="6" height="6" rx="1"/><rect x="10" y="9" width="6" height="6" rx="1"/><circle cx="8" cy="17" r="2"/><path d="M8 19v3M6 20h4"/></svg>`;
             }
-            tile.onclick = (e) => { e.stopImmediatePropagation(); e.preventDefault(); openWhackApp(); };
+            tile.onclick = (e) => { e.stopImmediatePropagation(); e.preventDefault(); openBlockDodgeApp(); };
             sample.parentElement.appendChild(tile);
         }
     }
 
+    initGame(false);
     mountDesktopIcon();
     win.__smtWhackMountTimer = setInterval(mountDesktopIcon, 1000);
-    win.__smtWhackLoop = setInterval(stepGameTick, 200);
+    win.__smtBdAnimLoop = requestAnimationFrame(gameLoop);
 
     setTimeout(() => connectRoom(loadSave().roomCode || "0520"), 400);
 })();
